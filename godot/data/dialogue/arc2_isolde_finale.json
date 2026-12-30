@@ -1,35 +1,39 @@
 {
   "id": "arc2_isolde_finale",
-  "title": "Grand Tourney Final — Lady Isolde Vael",
+  "title": "Grand Tourney Final — Princess Isolde & Lord Cassian",
   "lines": [
     {
-      "speaker": "Lady Isolde Vael",
-      "text": "Hold your breath, Nameless Knight. The High Gallery watches every step—and the Register watches every spark."
+      "speaker": "Princess Isolde",
+      "text": "Step back from the brazier, Nameless Knight. I cannot hold a spark of Ember myself—so I read the court instead. Cassian knows who you are."
     },
     {
       "speaker": "Rook Halden",
-      "text": "House Vael holds the seal to Vaunt's upper ward. Win or lose, tell me where they moved Lise."
+      "text": "Then he's come to drag me to the Register in chains."
     },
     {
-      "speaker": "Lady Isolde Vael",
-      "text": "She sits in the glass gallery unharmed—for now. Defeat Silver Eclipse under dusk sky, and I will carry your petition inside the walls myself."
+      "speaker": "Princess Isolde",
+      "text": "No. If he wanted you in chains he would have whispered your name to the Inquisitors last night. He chose the lists instead. Break his iron guard—and I will open the capital gate for you."
+    },
+    {
+      "speaker": "Lord Cassian Veyre",
+      "text": "I won't report an Unwritten man who stood beside his father's grave. Draw that spade, Rook Halden. Earn the road to Vaunt."
     }
   ],
   "choices": [
     {
-      "id": "respect_vael",
-      "label": "[Station +10] Pledge an honorable blade without hidden fire.",
+      "id": "respect_cassian",
+      "label": "[Station +10] Salute Cassian and thank Princess Isolde.",
       "station_delta": 10,
       "legend_delta": 4,
-      "reply": "Isolde draws her froststeel estoc cleanly. 'Good. Show me what Gallowmere taught you.'"
+      "reply": "Isolde steps up to the gallery rail. Cassian lowers his visor and lifts his estoc."
     },
     {
       "id": "truth_unwritten",
-      "label": "[Legend +12] Refuse to hide behind a noble's parchment.",
+      "label": "[Legend +12] Declare you fight for Gallowmere, not a forged name.",
       "station_delta": -2,
       "legend_delta": 12,
-      "reply": "A faint, sharp smile crosses her face. 'Then let the realm remember the man with no Name.'"
+      "reply": "Cassian's breath steadies. 'Good. I'd rather duel the gravedigger than a ghost on parchment.'"
     }
   ],
-  "charred_warning_line": "Isolde looks at my wrist—as if she recognizes the buried ring mark... [Journal Overburn >= 65%: Memory charred!]"
+  "charred_warning_line": "Isolde studies my wrist with quiet suspicion, hiding behind the gallery pillar... [Journal Overburn >= 65%: Memory charred!]"
 }

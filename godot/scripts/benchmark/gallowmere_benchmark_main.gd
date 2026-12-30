@@ -17,7 +17,6 @@ var _quality_idx: int = 1
 
 
 func _ready() -> void:
-	hud.lighting_cycle_requested.connect(_on_cycle_lighting)
 	hud.quality_cycle_requested.connect(_on_cycle_quality)
 	hud.dialogue_advance_requested.connect(_on_advance_dialogue)
 	bailiff.enemy_defeated.connect(_on_bailiff_defeated)
@@ -37,8 +36,9 @@ func _start_intro_dialogue() -> void:
 	else:
 		hud.hide_dialogue()
 		bailiff.begin_duel()
+		hud.bind_active_enemy(bailiff)
 
-
+	
 func _on_advance_dialogue() -> void:
 	_dialogue_idx += 1
 	if _dialogue_idx < _dialogue_lines.size():
@@ -48,6 +48,7 @@ func _on_advance_dialogue() -> void:
 		hud.hide_dialogue()
 		GameState.set_objective("Duel: Parry the Bailiff's iron strikes & break posture with Mourner or Echo Step.")
 		bailiff.begin_duel()
+		hud.bind_active_enemy(bailiff)
 
 
 func _on_bailiff_defeated(_enemy_id: String = "") -> void:
@@ -58,11 +59,6 @@ func _on_bailiff_defeated(_enemy_id: String = "") -> void:
 		0
 	)
 	GameState.set_objective("Step 1 Duel Complete! Test Noon / Rain / Candlelight lighting & report FPS.")
-
-
-func _on_cycle_lighting() -> void:
-	if env_ctrl and env_ctrl.has_method("cycle_preset"):
-		env_ctrl.cycle_preset()
 
 
 func _on_cycle_quality() -> void:

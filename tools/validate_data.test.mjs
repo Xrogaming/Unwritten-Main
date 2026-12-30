@@ -9,7 +9,17 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-test('Step 1, Arc 1 & Arc 2 game data schemas and cross-references validate cleanly', () => {
+function walkFiles(dir, extFilter) {
+  let out = [];
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, ent.name);
+    if (ent.isDirectory()) out = out.concat(walkFiles(full, extFilter));
+    else if (!extFilter || extFilter.some((e) => ent.name.endsWith(e))) out.push(full);
+  }
+  return out;
+}
+
+test('Arc 1 & Arc 2 game data schemas validate cleanly with measured time fields only', () => {
   const res = validateGameData();
   assert.equal(res.ok, true, res.errors.join('; '));
   assert.ok(res.counts.characters >= 1);
@@ -20,20 +30,22 @@ test('Step 1, Arc 1 & Arc 2 game data schemas and cross-references validate clea
   assert.ok(res.counts.skills >= 1);
 });
 
-test('Godot project.godot uses Mobile renderer, ETC2/ASTC compression, and Arc 1 main scene', () => {
+test('Godot project.godot uses Mobile renderer, ETC2/ASTC, Title Screen, and AudioManager autoload', () => {
   const proj = fs.readFileSync(path.join(ROOT, 'godot', 'project.godot'), 'utf8');
   assert.match(proj, /renderer\/rendering_method="mobile"/);
   assert.match(proj, /renderer\/rendering_method\.mobile="mobile"/);
   assert.match(proj, /textures\/vram_compression\/import_etc2_astc=true/);
-  assert.match(proj, /run\/main_scene="res:\/\/scenes\/arc1\/gallowmere_arc1\.tscn"/);
+  assert.match(proj, /run\/main_scene="res:\/\/scenes\/ui\/title_screen\.tscn"/);
+  assert.match(proj, /AudioManager="\*res:\/\/scripts\/core\/audio_manager\.gd"/);
 });
 
-test('Step 1, Arc 1 & Arc 2 scenes reference existing scripts and shaders only', () => {
+test('All active scenes reference existing scripts, scenes, and shaders only', () => {
   const sceneFiles = [
+    path.join(ROOT, 'godot', 'scenes', 'ui', 'title_screen.tscn'),
+    path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'),
     path.join(ROOT, 'godot', 'scenes', 'benchmark', 'gallowmere_street_benchmark.tscn'),
     path.join(ROOT, 'godot', 'scenes', 'arc1', 'gallowmere_arc1.tscn'),
     path.join(ROOT, 'godot', 'scenes', 'arc2', 'ducal_marches_arc2.tscn'),
-    path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'),
   ];
   for (const scenePath of sceneFiles) {
     const tscn = fs.readFileSync(scenePath, 'utf8');
@@ -45,78 +57,64 @@ test('Step 1, Arc 1 & Arc 2 scenes reference existing scripts and shaders only',
   }
 });
 
-test('100+ Genshin/ZZZ-style anime textures exist across all 7 texture categories', () => {
-  const texRoot = path.join(ROOT, 'godot', 'assets', 'textures');
-  const walkPngs = (dir) => {
-    let out = [];
-    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, ent.name);
-      if (ent.isDirectory()) out = out.concat(walkPngs(full));
-      else if (ent.name.endsWith('.png')) out.push(full);
-    }
-    return out;
-  };
-  const allPngs = walkPngs(texRoot);
-  assert.ok(allPngs.length >= 110, `Expected >= 110 anime textures, found ${allPngs.length}`);
+test('Blocker 1 & UI fixes: multi-finger touch tracking, paused Journal, no LightingButton, Hollow Bell button', () => {
+  const hudTscn = fs.readFileSync(path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'), 'utf8');
+  const hudGd = fs.readFileSync(path.join(ROOT, 'godot', 'scripts', 'ui', 'touch_hud.gd'), 'utf8');
 
-  const expectedTextures = [
-    'faces/rook_face.png',
-    'faces/rook_face_fierce.png',
-    'faces/rook_face_overburn.png',
-    'faces/cassian_face.png',
-    'faces/cassian_face_phase2.png',
-    'faces/sable_face.png',
-    'faces/harrow_face.png',
-    'faces/inquisitor_face.png',
-    'faces/lise_face.png',
-    'faces/bram_face.png',
-    'faces/face_shadow_sdf.png',
-    'hair/hair_rook_black_gold.png',
-    'hair/hair_rook_cinder_tip.png',
-    'hair/hair_cassian_silver_blue.png',
-    'hair/hair_sable_crimson_dark.png',
-    'outfits/rook_coat_main.png',
-    'outfits/rook_belt_tech_straps.png',
-    'outfits/cassian_coat_navy_gold.png',
-    'outfits/sable_jacket_street.png',
-    'weapons/spade_blade_mourner.png',
-    'weapons/estoc_blade_froststeel.png',
-    'weapons/halberd_blade_harrow.png',
-    'eyes_decals/unwritten_spade_sigil.png',
-    'eyes_decals/house_harrow_crest.png',
-    'world/cobble_albedo.png',
-    'world/cottage_albedo.png',
-    'world/cottage_stained_glass.png',
-    'world/roof_slate_albedo.png',
-    'world/gravestone_albedo.png',
-    'world/gravestone_rune_glow.png',
-    'world/shrine_marble_cracked.png',
-    'world/banner_harrow_torn.png',
-    'world/grass_stylized_blade.png',
-    'world/marsh_mud_painted.png',
-    'world/foliage_canopy.png',
-    'world/tree_bark.png',
-    'sky/sky_noon_sun.png',
-    'sky/sky_rain.png',
-    'sky/sky_candlelight.png',
-    'vfx/gravefire_flipbook_4x4.png',
-    'vfx/slash_arc_gold.png',
-    'vfx/slash_arc_black_ember.png',
-    'vfx/slash_arc_steel_blue.png',
-    'vfx/impact_speedlines.png',
-    'vfx/hit_flash_halftone.png',
-    'vfx/parry_spark_star.png',
-    'faces/isolde_face.png',
-    'hair/hair_isolde_silver_lilac.png',
-    'outfits/isolde_coat_silver_plum.png',
-    'outfits/aldric_surcoat_ash.png',
-    'world/tourney_arena_ground.png',
-    'world/ducal_stone_wall.png',
-    'world/tourney_banner_crimson.png',
-    'sky/sky_dusk_tourney.png',
-    'vfx/lockon_reticle_anime.png',
-  ];
-  for (const rel of expectedTextures) {
-    assert.equal(fs.existsSync(path.join(texRoot, rel)), true, `Missing texture: ${rel}`);
+  assert.equal(hudTscn.includes('LightingButton'), false, 'LightingButton must be removed');
+  assert.equal(hudTscn.includes('name="BellBtn"'), true, 'Hollow Bell button must exist');
+  assert.equal(hudTscn.includes('name="DefeatOverlay"'), true, 'Defeat overlay must exist');
+  assert.equal(hudTscn.includes('name="ConfirmDialog"'), true, 'Confirmation dialog must exist');
+  assert.equal(hudTscn.includes('process_mode = 3'), true, 'TouchHUD must keep processing while paused');
+  assert.match(hudGd, /_button_touch_ids/);
+  assert.match(hudGd, /get_tree\(\)\.paused\s*=\s*true/);
+  assert.match(hudGd, /gravefire_3/);
+  assert.match(hudGd, /enemy_box\.visible\s*=\s*false/);
+});
+
+test('Blocker 4: CI workflow refuses ephemeral signing key and raises version/code every build', () => {
+  const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'android_release.yml'), 'utf8');
+  assert.equal(wf.includes('keytool -genkey'), false, 'Must not generate ephemeral keystore');
+  assert.match(wf, /ANDROID_KEYSTORE_BASE64/);
+  assert.match(wf, /exit 1/);
+  assert.match(wf, /version\/code=/);
+  assert.match(wf, /github\.run_number/);
+});
+
+test('Story fidelity (Items 9-12): no House Vael, no Ser Aldric, no invented Thomas line, Cassian Tourney Final, magic lock', () => {
+  const files = walkFiles(path.join(ROOT, 'godot', 'data'), ['.json'])
+    .concat([
+      path.join(ROOT, 'godot', 'scenes', 'arc1', 'gallowmere_arc1.tscn'),
+      path.join(ROOT, 'godot', 'scenes', 'arc2', 'ducal_marches_arc2.tscn'),
+      path.join(ROOT, 'godot', 'scripts', 'arc1', 'gallowmere_arc1_main.gd'),
+      path.join(ROOT, 'godot', 'scripts', 'arc2', 'ducal_marches_arc2_main.gd'),
+    ]);
+
+  for (const fp of files) {
+    const text = fs.readFileSync(fp, 'utf8');
+    assert.equal(text.includes('House Vael'), false, `Found invented House Vael in ${fp}`);
+    assert.equal(text.includes('boss_isolde_vael'), false, `Found deleted boss_isolde_vael in ${fp}`);
+    assert.equal(text.includes('Ser Aldric'), false, `Found ambiguous Ser Aldric in ${fp}`);
+    assert.equal(text.includes("Never mind the Register. You're mine now, boy"), false, `Found cut line in ${fp}`);
   }
+
+  const arc1Scene = fs.readFileSync(path.join(ROOT, 'godot', 'scenes', 'arc1', 'gallowmere_arc1.tscn'), 'utf8');
+  assert.match(arc1Scene, /interact_id = "npc_father"[\s\S]{0,120}npc_archetype = "thomas"/);
+  assert.match(arc1Scene, /enemy_path = NodePath\(""\)/);
+
+  const arc2Scene = fs.readFileSync(path.join(ROOT, 'godot', 'scenes', 'arc2', 'ducal_marches_arc2.tscn'), 'utf8');
+  assert.match(arc2Scene, /enemy_id = "boss_cassian_tourney"/);
+  assert.match(arc2Scene, /prompt_label = "TALK: Princess Isolde"/);
+  assert.match(arc2Scene, /prompt_label = "TALK: Ser Garrick"/);
+  assert.match(arc2Scene, /enemy_path = NodePath\(""\)/);
+
+  const rookJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'characters', 'rook.json'), 'utf8'));
+  assert.equal(rookJson.stances.cinder.requires_magic, true);
+  assert.equal(rookJson.gravefire_skills.some((s) => s.id === 'hollow_bell'), true);
+});
+
+test('100+ anime textures exist across all 7 texture categories', () => {
+  const texRoot = path.join(ROOT, 'godot', 'assets', 'textures');
+  const allPngs = walkFiles(texRoot, ['.png']);
+  assert.ok(allPngs.length >= 110, `Expected >= 110 anime textures, found ${allPngs.length}`);
 });

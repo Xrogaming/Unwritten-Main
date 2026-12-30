@@ -9,11 +9,13 @@
     "tint": "#2a2936"
   },
   "stats": {
-    "max_hp": 220,
-    "max_posture": 100,
+    "max_hp": 440,
+    "max_posture": 170,
     "move_speed": 4.2,
-    "aggro_range": 20.0,
-    "attack_range": 2.3
+    "aggro_range": 20,
+    "attack_range": 2.3,
+    "guard_chance": 0.44,
+    "dodge_chance": 0.22
   },
   "attacks": [
     {

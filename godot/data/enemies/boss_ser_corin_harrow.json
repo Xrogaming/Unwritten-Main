@@ -12,11 +12,13 @@
     "tint": "#4f1e22"
   },
   "stats": {
-    "max_hp": 490,
-    "max_posture": 185,
+    "max_hp": 620,
+    "max_posture": 215,
     "move_speed": 4.2,
-    "aggro_range": 19.0,
-    "attack_range": 2.95
+    "aggro_range": 19,
+    "attack_range": 2.95,
+    "guard_chance": 0.5,
+    "dodge_chance": 0.2
   },
   "attacks": [
     {
@@ -41,13 +43,14 @@
     },
     {
       "id": "blood_tempest",
-      "name": "Blood Oath Execution",
+      "name": "Blood Oath Execution (DODGE!)",
       "windup_sec": 0.8,
       "active_sec": 0.24,
       "recovery_sec": 0.72,
       "damage": 42,
       "posture_damage": 48,
-      "parryable": true
+      "parryable": false,
+      "dodge_only": true
     }
   ],
   "rewards": {

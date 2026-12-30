@@ -1,6 +1,5 @@
 extends CanvasLayer
 
-signal lighting_cycle_requested
 signal quality_cycle_requested
 signal dialogue_advance_requested
 signal dialogue_choice_selected(choice_data: Dictionary)
@@ -10,23 +9,25 @@ signal save_requested
 signal load_requested
 signal new_game_requested
 signal chapter_switch_requested(scene_path: String)
+signal retry_checkpoint_requested
 
 @export var player_path: NodePath
 @export var enemy_path: NodePath
 
-@onready var hp_bar: ProgressBar = $TopLeft/VBox/HPBar
-@onready var posture_bar: ProgressBar = $TopLeft/VBox/PostureBar
-@onready var ember_bar: ProgressBar = $TopLeft/VBox/EmberBar
+@onready var hp_bar: ProgressBar = $TopLeft/VBox/HPRow/HPBar
+@onready var posture_bar: ProgressBar = $TopLeft/VBox/PostureRow/PostureBar
+@onready var ember_bar: ProgressBar = $TopLeft/VBox/EmberRow/EmberBar
 @onready var status_label: Label = $TopLeft/VBox/StatusLabel
 
 @onready var enemy_box: VBoxContainer = $TopCenter/EnemyBox
 @onready var enemy_name_label: Label = $TopCenter/EnemyBox/EnemyName
-@onready var enemy_hp_bar: ProgressBar = $TopCenter/EnemyBox/EnemyHPBar
-@onready var enemy_posture_bar: ProgressBar = $TopCenter/EnemyBox/EnemyPostureBar
+@onready var enemy_hp_bar: ProgressBar = $TopCenter/EnemyBox/EnemyHPRow/EnemyHPBar
+@onready var enemy_posture_bar: ProgressBar = $TopCenter/EnemyBox/EnemyPosRow/EnemyPostureBar
+@onready var enemy_hint_label: Label = $TopCenter/EnemyBox/EnemyHint
 
 @onready var objective_label: Label = $TopRight/VBox/ObjectiveLabel
 @onready var menu_btn: Button = $TopRight/VBox/Buttons/MenuButton
-@onready var benchmark_btn: Button = $TopRight/VBox/Buttons/LightingButton
+@onready var settings_btn: Button = $TopRight/VBox/Buttons/SettingsButton
 @onready var quality_btn: Button = $TopRight/VBox/Buttons/QualityButton
 @onready var fps_label: Label = $TopRight/VBox/FPSLabel
 
@@ -46,7 +47,16 @@ signal chapter_switch_requested(scene_path: String)
 @onready var tab_journal_btn: Button = $JournalMenu/Margin/VBox/Tabs/TabJournalBtn
 @onready var tab_skills_btn: Button = $JournalMenu/Margin/VBox/Tabs/TabSkillsBtn
 @onready var tab_save_btn: Button = $JournalMenu/Margin/VBox/Tabs/TabSaveBtn
+@onready var tab_settings_btn: Button = $JournalMenu/Margin/VBox/Tabs/TabSettingsBtn
 @onready var menu_content_box: VBoxContainer = $JournalMenu/Margin/VBox/Scroll/ContentBox
+
+@onready var confirm_dialog: PanelContainer = $ConfirmDialog
+@onready var confirm_text: Label = $ConfirmDialog/Margin/VBox/ConfirmText
+@onready var confirm_yes_btn: Button = $ConfirmDialog/Margin/VBox/BtnRow/ConfirmYesBtn
+@onready var confirm_no_btn: Button = $ConfirmDialog/Margin/VBox/BtnRow/ConfirmNoBtn
+
+@onready var defeat_overlay: ColorRect = $DefeatOverlay
+@onready var retry_btn: Button = $DefeatOverlay/Center/VBox/RetryBtn
 
 @onready var touch_controls: Control = $TouchControls
 @onready var stick_base: Panel = $TouchControls/LeftStickBase
@@ -58,12 +68,15 @@ signal chapter_switch_requested(scene_path: String)
 @onready var dodge_btn: Button = $TouchControls/Buttons/DodgeBtn
 @onready var skill_btn: Button = $TouchControls/Buttons/SkillBtn
 @onready var skill2_btn: Button = $TouchControls/Buttons/Skill2Btn
+@onready var bell_btn: Button = $TouchControls/Buttons/BellBtn
 @onready var interact_btn: Button = $TouchControls/Buttons/InteractBtn
 @onready var stance_btn: Button = $TouchControls/Buttons/StanceBtn
 @onready var lock_btn: Button = $TouchControls/Buttons/LockBtn
 
 var _stick_touch_id: int = -1
 var _look_touch_id: int = -1
+var _button_touch_ids: Dictionary = {}
+var _mouse_active_btn: Button = null
 var _stick_radius: float = 90.0
 var _stick_home_pos: Vector2 = Vector2.ZERO
 var _player: Node = null
@@ -72,39 +85,58 @@ var _combat_buttons: Array[Button] = []
 var _cold_lines: Array = []
 var _cold_idx: int = 0
 var _active_menu_tab: String = "journal"
+var _pending_confirm_action: Callable = Callable()
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	enemy_box.visible = false
+
 	_player = get_node_or_null(player_path)
 	if _player != null:
 		_player.connect("stats_changed", _on_player_stats)
 		if _player.has_signal("enemy_locked"):
 			_player.connect("enemy_locked", _on_enemy_locked)
-	_enemy = get_node_or_null(enemy_path)
-	if _enemy != null:
-		_enemy.connect("enemy_stats_changed", _on_enemy_stats)
+
+	if not enemy_path.is_empty():
+		var init_en: Node = get_node_or_null(enemy_path)
+		if init_en != null and bool(init_en.get("combat_engaged")):
+			bind_active_enemy(init_en)
 
 	GameState.connect("meters_changed", _on_meters_changed)
 	GameState.connect("quality_preset_changed", _on_quality_changed)
 	GameState.connect("quest_step_updated", _on_objective_updated)
 	GameState.connect("skills_changed", _on_skills_or_journal_changed)
 	GameState.connect("journal_updated", _on_skills_or_journal_changed)
+	GameState.connect("story_flags_changed", _on_skills_or_journal_changed)
 
-	menu_btn.pressed.connect(_open_journal_menu)
+	menu_btn.pressed.connect(func(): _open_journal_menu("journal"))
+	settings_btn.pressed.connect(func(): _open_journal_menu("settings"))
 	close_menu_btn.pressed.connect(_close_journal_menu)
 	tab_journal_btn.pressed.connect(func(): _switch_menu_tab("journal"))
 	tab_skills_btn.pressed.connect(func(): _switch_menu_tab("skills"))
 	tab_save_btn.pressed.connect(func(): _switch_menu_tab("save"))
+	tab_settings_btn.pressed.connect(func(): _switch_menu_tab("settings"))
 
-	benchmark_btn.pressed.connect(func(): emit_signal("lighting_cycle_requested"))
-	quality_btn.pressed.connect(func(): emit_signal("quality_cycle_requested"))
-	next_dialogue_btn.pressed.connect(func(): emit_signal("dialogue_advance_requested"))
+	quality_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui")
+		emit_signal("quality_cycle_requested")
+	)
+	next_dialogue_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui")
+		emit_signal("dialogue_advance_requested")
+	)
 	next_cold_btn.pressed.connect(_on_next_cold_line)
 	skip_cold_btn.pressed.connect(_finish_cold_open)
+	confirm_yes_btn.pressed.connect(_on_confirm_yes)
+	confirm_no_btn.pressed.connect(_on_confirm_no)
+	retry_btn.pressed.connect(_on_retry_pressed)
 
-	_combat_buttons = [light_btn, heavy_btn, parry_btn, dodge_btn, skill_btn, skill2_btn, interact_btn, stance_btn, lock_btn]
+	_combat_buttons = [
+		light_btn, heavy_btn, parry_btn, dodge_btn,
+		skill_btn, skill2_btn, bell_btn, interact_btn, stance_btn, lock_btn,
+	]
 	_style_touch_controls()
-	_wire_action_buttons()
 	_sync_skill_button_visibility()
 	_refresh_labels()
 	call_deferred("_cache_stick_home")
@@ -114,7 +146,7 @@ func bind_active_enemy(enemy_node: Node) -> void:
 	if _enemy != null and is_instance_valid(_enemy) and _enemy.is_connected("enemy_stats_changed", _on_enemy_stats):
 		_enemy.disconnect("enemy_stats_changed", _on_enemy_stats)
 	_enemy = enemy_node
-	if _enemy != null and is_instance_valid(_enemy):
+	if _enemy != null and is_instance_valid(_enemy) and bool(_enemy.get("combat_engaged")) and int(_enemy.get("hp")) > 0:
 		_enemy.connect("enemy_stats_changed", _on_enemy_stats)
 		var e_name: String = String(_enemy.get("enemy_name"))
 		var e_hp: int = int(_enemy.get("hp"))
@@ -122,9 +154,30 @@ func bind_active_enemy(enemy_node: Node) -> void:
 		var e_pos: float = float(_enemy.get("posture"))
 		var e_mpos: float = float(_enemy.get("max_posture"))
 		var e_brk: bool = bool(_enemy.get("is_posture_broken"))
-		_on_enemy_stats(e_name, e_hp, e_mhp, e_pos, e_mpos, e_brk)
+		var e_hint: String = String(_enemy.get("_hint_text"))
+		_on_enemy_stats(e_name, e_hp, e_mhp, e_pos, e_mpos, e_brk, e_hint)
 	else:
 		enemy_box.visible = false
+		enemy_hint_label.text = ""
+
+
+func show_defeat_screen() -> void:
+	_clear_all_touch_holds()
+	defeat_overlay.visible = true
+	touch_controls.visible = false
+	get_tree().paused = true
+
+
+func hide_defeat_screen() -> void:
+	defeat_overlay.visible = false
+	get_tree().paused = false
+	touch_controls.visible = not cold_open_overlay.visible and not dialogue_panel.visible and not journal_menu.visible
+
+
+func _on_retry_pressed() -> void:
+	AudioManager.play_sfx("ui")
+	hide_defeat_screen()
+	emit_signal("retry_checkpoint_requested")
 
 
 func _cache_stick_home() -> void:
@@ -153,6 +206,7 @@ func _style_touch_controls() -> void:
 	_apply_circle_button_style(dodge_btn, Color(0.48, 0.9, 0.72, 0.88), Color(0.08, 0.15, 0.14, 0.76))
 	_apply_circle_button_style(skill_btn, Color(0.96, 0.66, 0.24, 0.9), Color(0.14, 0.1, 0.08, 0.76))
 	_apply_circle_button_style(skill2_btn, Color(0.96, 0.52, 0.2, 0.92), Color(0.15, 0.09, 0.07, 0.8))
+	_apply_circle_button_style(bell_btn, Color(0.86, 0.72, 0.98, 0.94), Color(0.15, 0.10, 0.19, 0.82))
 	_apply_circle_button_style(interact_btn, Color(0.98, 0.86, 0.4, 0.98), Color(0.22, 0.17, 0.08, 0.88))
 	_apply_circle_button_style(stance_btn, Color(0.78, 0.78, 0.86, 0.78), Color(0.1, 0.11, 0.15, 0.74))
 	_apply_circle_button_style(lock_btn, Color(0.78, 0.78, 0.86, 0.78), Color(0.1, 0.11, 0.15, 0.74))
@@ -181,51 +235,49 @@ func _apply_circle_button_style(btn: Button, border_col: Color, bg_col: Color) -
 
 func _process(_delta: float) -> void:
 	if fps_label:
-		fps_label.text = "FPS: %d | %s" % [Engine.get_frames_per_second(), GameState.active_lighting_preset.to_upper()]
+		fps_label.text = "FPS: %d" % [Engine.get_frames_per_second()]
 
 
-func _wire_action_buttons() -> void:
-	light_btn.button_down.connect(func():
+func _trigger_button_down(btn: Button) -> void:
+	if btn == light_btn:
 		if _player: _player.queue_action("attack_light")
-	)
-	heavy_btn.button_down.connect(func():
+	elif btn == heavy_btn:
 		if _player: _player.queue_action("attack_heavy")
-	)
-	parry_btn.button_down.connect(func():
+	elif btn == parry_btn:
 		if _player: _player.set_blocking(true)
-	)
-	parry_btn.button_up.connect(func():
-		if _player: _player.set_blocking(false)
-	)
-	dodge_btn.button_down.connect(func():
+	elif btn == dodge_btn:
 		if _player: _player.queue_action("dodge")
-	)
-	skill_btn.button_down.connect(func():
+	elif btn == skill_btn:
 		if _player: _player.queue_action("gravefire_1")
-	)
-	skill2_btn.button_down.connect(func():
+	elif btn == skill2_btn:
 		if _player: _player.queue_action("gravefire_2")
-	)
-	interact_btn.button_down.connect(func():
+	elif btn == bell_btn:
+		if _player: _player.queue_action("gravefire_3")
+	elif btn == interact_btn:
+		AudioManager.play_sfx("ui")
 		emit_signal("interact_pressed")
-	)
-	stance_btn.button_down.connect(func():
+	elif btn == stance_btn:
 		if _player: _player.cycle_stance()
-	)
-	lock_btn.button_down.connect(func():
+	elif btn == lock_btn:
 		if _player: _player.toggle_lock_on()
-	)
 
 
-func _is_point_over_interactive_ui(pos: Vector2) -> bool:
-	if cold_open_overlay.visible or journal_menu.visible:
-		return true
+func _trigger_button_up(btn: Button) -> void:
+	if btn == parry_btn and _player:
+		_player.set_blocking(false)
+
+
+func _find_combat_button_at(pos: Vector2) -> Button:
 	for btn: Button in _combat_buttons:
-		if btn.visible and btn.get_global_rect().grow(8.0).has_point(pos):
-			return true
+		if btn.visible and btn.get_global_rect().grow(10.0).has_point(pos):
+			return btn
+	return null
+
+
+func _is_point_over_top_ui(pos: Vector2) -> bool:
 	if menu_btn.visible and menu_btn.get_global_rect().grow(6.0).has_point(pos):
 		return true
-	if benchmark_btn.visible and benchmark_btn.get_global_rect().grow(6.0).has_point(pos):
+	if settings_btn.visible and settings_btn.get_global_rect().grow(6.0).has_point(pos):
 		return true
 	if quality_btn.visible and quality_btn.get_global_rect().grow(6.0).has_point(pos):
 		return true
@@ -234,14 +286,43 @@ func _is_point_over_interactive_ui(pos: Vector2) -> bool:
 	return false
 
 
+func _is_modal_open() -> bool:
+	return cold_open_overlay.visible or journal_menu.visible or defeat_overlay.visible or confirm_dialog.visible
+
+
+func _clear_all_touch_holds() -> void:
+	for k: Variant in _button_touch_ids.keys():
+		var b: Button = _button_touch_ids[k] as Button
+		if is_instance_valid(b):
+			b.button_pressed = false
+			_trigger_button_up(b)
+	_button_touch_ids.clear()
+	if _mouse_active_btn != null and is_instance_valid(_mouse_active_btn):
+		_mouse_active_btn.button_pressed = false
+		_trigger_button_up(_mouse_active_btn)
+	_mouse_active_btn = null
+	_stick_touch_id = -1
+	_look_touch_id = -1
+	if is_instance_valid(stick_base) and is_instance_valid(stick_knob):
+		stick_base.position = _stick_home_pos
+		stick_knob.position = stick_base.size * 0.5 - stick_knob.size * 0.5
+	if _player:
+		_player.set_touch_move(Vector2.ZERO)
+
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var t: InputEventScreenTouch = event as InputEventScreenTouch
 		var view_size: Vector2 = get_viewport().get_visible_rect().size
 		if t.pressed:
-			if _is_point_over_interactive_ui(t.position):
+			if _is_modal_open() or not touch_controls.visible or _is_point_over_top_ui(t.position):
 				return
-			if not touch_controls.visible:
+			# Multi-finger fix: check combat buttons FIRST by finger index, regardless of stick hold!
+			var hit_btn: Button = _find_combat_button_at(t.position)
+			if hit_btn != null:
+				_button_touch_ids[t.index] = hit_btn
+				hit_btn.button_pressed = true
+				_trigger_button_down(hit_btn)
 				return
 			if t.position.x < view_size.x * 0.45 and t.position.y > view_size.y * 0.22 and _stick_touch_id == -1:
 				_stick_touch_id = t.index
@@ -250,7 +331,13 @@ func _input(event: InputEvent) -> void:
 			elif t.position.x >= view_size.x * 0.35 and _look_touch_id == -1:
 				_look_touch_id = t.index
 		else:
-			if t.index == _stick_touch_id:
+			if _button_touch_ids.has(t.index):
+				var rel_btn: Button = _button_touch_ids[t.index] as Button
+				_button_touch_ids.erase(t.index)
+				if is_instance_valid(rel_btn):
+					rel_btn.button_pressed = false
+					_trigger_button_up(rel_btn)
+			elif t.index == _stick_touch_id:
 				_stick_touch_id = -1
 				stick_base.position = _stick_home_pos
 				stick_knob.position = stick_base.size * 0.5 - stick_knob.size * 0.5
@@ -264,6 +351,28 @@ func _input(event: InputEvent) -> void:
 			_update_stick(d.position)
 		elif d.index == _look_touch_id and _player:
 			_player.rotate_camera_by(d.relative)
+	elif event is InputEventMouseButton:
+		# Desktop mouse fallback (ignored when multi-touch fingers are active)
+		if _button_touch_ids.size() > 0 or _stick_touch_id != -1:
+			return
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		if mb.pressed:
+			if _is_modal_open() or not touch_controls.visible or _is_point_over_top_ui(mb.position):
+				return
+			var m_btn: Button = _find_combat_button_at(mb.position)
+			if m_btn != null:
+				_mouse_active_btn = m_btn
+				m_btn.button_pressed = true
+				_trigger_button_down(m_btn)
+		else:
+			if _mouse_active_btn != null:
+				var rel_m: Button = _mouse_active_btn
+				_mouse_active_btn = null
+				if is_instance_valid(rel_m):
+					rel_m.button_pressed = false
+					_trigger_button_up(rel_m)
 
 
 func _recenter_stick_at(touch_pos: Vector2, view_size: Vector2) -> void:
@@ -313,13 +422,14 @@ func start_cold_open(lines: Array) -> void:
 
 
 func _show_cold_line() -> void:
-	var line: Dictionary = _cold_lines[_cold_idx]
+	var line: Dictionary = _cold_lines[_cold_idx] as Dictionary
 	var spk: String = String(line.get("speaker", ""))
 	var txt: String = String(line.get("text", ""))
 	cold_body_label.text = txt if spk == "Narration" or spk == "" else ("%s: %s" % [spk, txt])
 
 
 func _on_next_cold_line() -> void:
+	AudioManager.play_sfx("ui")
 	_cold_idx += 1
 	if _cold_idx < _cold_lines.size():
 		_show_cold_line()
@@ -328,12 +438,14 @@ func _on_next_cold_line() -> void:
 
 
 func _finish_cold_open() -> void:
+	AudioManager.play_sfx("ui")
 	cold_open_overlay.visible = false
-	touch_controls.visible = not dialogue_panel.visible and not journal_menu.visible
+	touch_controls.visible = not dialogue_panel.visible and not journal_menu.visible and not defeat_overlay.visible
 	emit_signal("cold_open_finished")
 
 
 func show_dialogue_line(speaker: String, text: String, choices: Array = []) -> void:
+	_clear_all_touch_holds()
 	dialogue_panel.visible = true
 	touch_controls.visible = false
 	speaker_label.text = speaker
@@ -349,13 +461,16 @@ func show_dialogue_line(speaker: String, text: String, choices: Array = []) -> v
 		choice_box.visible = true
 		next_dialogue_btn.visible = false
 		for ch_var: Variant in choices:
-			var ch: Dictionary = ch_var
+			var ch: Dictionary = ch_var as Dictionary
 			var b := Button.new()
 			b.custom_minimum_size = Vector2(0, 50)
 			b.focus_mode = Control.FOCUS_NONE
 			b.add_theme_font_size_override("font_size", 16)
 			b.text = String(ch.get("label", "Choose"))
-			b.pressed.connect(func(): emit_signal("dialogue_choice_selected", ch))
+			b.pressed.connect(func():
+				AudioManager.play_sfx("ui")
+				emit_signal("dialogue_choice_selected", ch)
+			)
 			choice_box.add_child(b)
 
 
@@ -363,25 +478,55 @@ func hide_dialogue() -> void:
 	dialogue_panel.visible = false
 	choice_box.visible = false
 	next_dialogue_btn.visible = true
-	touch_controls.visible = not cold_open_overlay.visible and not journal_menu.visible
+	touch_controls.visible = not cold_open_overlay.visible and not journal_menu.visible and not defeat_overlay.visible
 
 
-func _open_journal_menu() -> void:
+func _open_journal_menu(tab_name: String = "journal") -> void:
+	AudioManager.play_sfx("ui")
+	_clear_all_touch_holds()
+	_active_menu_tab = tab_name
 	journal_menu.visible = true
 	touch_controls.visible = false
+	get_tree().paused = true
 	if _player:
 		_player.set("movement_frozen", true)
 	_rebuild_menu_content()
 
 
 func _close_journal_menu() -> void:
+	AudioManager.play_sfx("ui")
 	journal_menu.visible = false
-	touch_controls.visible = not cold_open_overlay.visible and not dialogue_panel.visible
-	if _player:
+	confirm_dialog.visible = false
+	if not defeat_overlay.visible:
+		get_tree().paused = false
+	touch_controls.visible = not cold_open_overlay.visible and not dialogue_panel.visible and not defeat_overlay.visible
+	if _player and not defeat_overlay.visible:
 		_player.set("movement_frozen", false)
 
 
+func _request_confirmation(prompt: String, action: Callable) -> void:
+	confirm_text.text = prompt
+	_pending_confirm_action = action
+	confirm_dialog.visible = true
+
+
+func _on_confirm_yes() -> void:
+	AudioManager.play_sfx("ui")
+	confirm_dialog.visible = false
+	var act: Callable = _pending_confirm_action
+	_pending_confirm_action = Callable()
+	if act.is_valid():
+		act.call()
+
+
+func _on_confirm_no() -> void:
+	AudioManager.play_sfx("ui")
+	confirm_dialog.visible = false
+	_pending_confirm_action = Callable()
+
+
 func _switch_menu_tab(tab_name: String) -> void:
+	AudioManager.play_sfx("ui")
 	_active_menu_tab = tab_name
 	_rebuild_menu_content()
 
@@ -393,7 +538,10 @@ func _on_skills_or_journal_changed() -> void:
 
 
 func _sync_skill_button_visibility() -> void:
-	skill2_btn.visible = GameState.has_skill("gravefire_buried_hands") or GameState.has_skill("gravefire_hollow_bell")
+	var magic_ready: bool = GameState.has_magic_awakened()
+	skill_btn.visible = magic_ready
+	skill2_btn.visible = magic_ready and GameState.has_skill("gravefire_buried_hands")
+	bell_btn.visible = magic_ready and GameState.has_skill("gravefire_hollow_bell")
 
 
 func _rebuild_menu_content() -> void:
@@ -404,15 +552,18 @@ func _rebuild_menu_content() -> void:
 		_build_journal_tab()
 	elif _active_menu_tab == "skills":
 		_build_skills_tab()
+	elif _active_menu_tab == "settings":
+		_build_settings_tab()
 	else:
 		_build_save_tab()
 
 
 func _build_journal_tab() -> void:
 	var q_data: Dictionary = DataRegistry.get_quest(GameState.active_quest_id)
-	var q_title: String = String(q_data.get("title", "Arc 1 Complete"))
+	var q_title: String = String(q_data.get("title", "Chapter Complete"))
 	_add_menu_heading("Active Quest: " + q_title)
 	_add_menu_text("Objective: " + GameState.current_objective)
+	_add_menu_text("Playtime (this quest): " + GameState.get_measured_quest_label(GameState.active_quest_id))
 
 	if GameState.is_journal_charred():
 		_add_menu_heading("WARNING: OVERBURN >= 65% — PAGES CHARRED")
@@ -431,16 +582,18 @@ func _build_journal_tab() -> void:
 
 func _build_skills_tab() -> void:
 	_add_menu_heading("Available Skill Points: %d" % GameState.skill_points)
+	if not GameState.has_magic_awakened():
+		_add_menu_text("Gravefire is sealed until Thomas falls defending the graveyard.")
 	var tree: Dictionary = DataRegistry.get_skill_tree("rook_skill_trees")
-	var branches: Dictionary = tree.get("branches", {})
+	var branches: Dictionary = tree.get("branches", {}) as Dictionary
 	for branch_id: String in ["steel", "gravefire", "station"]:
 		if not branches.has(branch_id):
 			continue
-		var branch: Dictionary = branches[branch_id]
+		var branch: Dictionary = branches[branch_id] as Dictionary
 		_add_menu_heading("%s — %s" % [String(branch.get("label", branch_id)), String(branch.get("description", ""))])
-		var nodes: Array = branch.get("nodes", [])
+		var nodes: Array = branch.get("nodes", []) as Array
 		for n_var: Variant in nodes:
-			var n: Dictionary = n_var
+			var n: Dictionary = n_var as Dictionary
 			var sid: String = String(n.get("id", ""))
 			var cost: int = int(n.get("cost", 1))
 			var owned: bool = GameState.has_skill(sid)
@@ -465,9 +618,11 @@ func _build_skills_tab() -> void:
 				btn.text = "Story Unlock"
 				btn.disabled = true
 			else:
-				btn.text = "Unlock (%d SP)" % cost
-				btn.disabled = GameState.skill_points < cost
+				var magic_locked: bool = (branch_id == "gravefire" and not GameState.has_magic_awakened())
+				btn.text = "Sealed" if magic_locked else ("Unlock (%d SP)" % cost)
+				btn.disabled = magic_locked or GameState.skill_points < cost
 				btn.pressed.connect(func():
+					AudioManager.play_sfx("ui")
 					GameState.unlock_skill(sid, cost)
 				)
 			row.add_child(btn)
@@ -475,12 +630,13 @@ func _build_skills_tab() -> void:
 
 
 func _build_save_tab() -> void:
+	var in_arc2: bool = (GameState.active_scene_path == GameState.ARC2_SCENE_PATH)
 	_add_menu_heading("Royal Hierarchy & Standing")
 	_add_menu_text("Current Rung: %s (Station %d)" % [GameState.get_station_rank_name(), GameState.station])
 	_add_menu_text("People's Legend: %d | Public Suspicion: %d%% | Overburn: %d%%" % [
 		GameState.legend, GameState.suspicion, int(GameState.overburn)
 	])
-	_add_menu_text("Villages Freed (Return the Ember): %d | Completed Quests: %d" % [
+	_add_menu_text("Villages Freed: %d | Completed Quests: %d" % [
 		GameState.villages_freed.size(), GameState.completed_quests.size()
 	])
 
@@ -488,27 +644,40 @@ func _build_save_tab() -> void:
 	btn_row.add_theme_constant_override("separation", 14)
 
 	var save_b := Button.new()
-	save_b.custom_minimum_size = Vector2(180, 52)
+	save_b.custom_minimum_size = Vector2(160, 52)
 	save_b.focus_mode = Control.FOCUS_NONE
-	save_b.add_theme_font_size_override("font_size", 17)
+	save_b.add_theme_font_size_override("font_size", 16)
 	save_b.text = "Save Game"
-	save_b.pressed.connect(func(): emit_signal("save_requested"))
+	save_b.pressed.connect(func():
+		AudioManager.play_sfx("ui")
+		emit_signal("save_requested")
+	)
 	btn_row.add_child(save_b)
 
 	var load_b := Button.new()
-	load_b.custom_minimum_size = Vector2(180, 52)
+	load_b.custom_minimum_size = Vector2(160, 52)
 	load_b.focus_mode = Control.FOCUS_NONE
-	load_b.add_theme_font_size_override("font_size", 17)
+	load_b.add_theme_font_size_override("font_size", 16)
 	load_b.text = "Load Save"
-	load_b.pressed.connect(func(): emit_signal("load_requested"))
+	load_b.pressed.connect(func():
+		AudioManager.play_sfx("ui")
+		_close_journal_menu()
+		emit_signal("load_requested")
+	)
 	btn_row.add_child(load_b)
 
 	var reset_b := Button.new()
-	reset_b.custom_minimum_size = Vector2(190, 52)
+	reset_b.custom_minimum_size = Vector2(180, 52)
 	reset_b.focus_mode = Control.FOCUS_NONE
-	reset_b.add_theme_font_size_override("font_size", 17)
-	reset_b.text = "Restart Arc 1"
-	reset_b.pressed.connect(func(): emit_signal("new_game_requested"))
+	reset_b.add_theme_font_size_override("font_size", 16)
+	reset_b.text = "Restart Arc 2" if in_arc2 else "Restart Arc 1"
+	var reset_msg: String = "Restart Arc 2 from quest 1? Your Arc 1 progress and skills stay intact." if in_arc2 else "Erase your save and restart Arc 1 from the beginning?"
+	reset_b.pressed.connect(func():
+		_request_confirmation(reset_msg, func():
+			_close_journal_menu()
+			emit_signal("new_game_requested")
+		)
+	)
 	btn_row.add_child(reset_b)
 
 	menu_content_box.add_child(btn_row)
@@ -516,30 +685,115 @@ func _build_save_tab() -> void:
 	var chap_row := HBoxContainer.new()
 	chap_row.add_theme_constant_override("separation", 14)
 
+	var title_b := Button.new()
+	title_b.custom_minimum_size = Vector2(160, 52)
+	title_b.focus_mode = Control.FOCUS_NONE
+	title_b.add_theme_font_size_override("font_size", 16)
+	title_b.text = "Title Screen"
+	title_b.pressed.connect(func():
+		_close_journal_menu()
+		emit_signal("chapter_switch_requested", "res://scenes/ui/title_screen.tscn")
+	)
+	chap_row.add_child(title_b)
+
 	var arc1_b := Button.new()
-	arc1_b.custom_minimum_size = Vector2(210, 52)
+	arc1_b.custom_minimum_size = Vector2(180, 52)
 	arc1_b.focus_mode = Control.FOCUS_NONE
 	arc1_b.add_theme_font_size_override("font_size", 16)
-	arc1_b.text = "Return to Arc 1"
+	arc1_b.text = "Go to Arc 1"
+	arc1_b.disabled = not in_arc2
 	arc1_b.pressed.connect(func():
+		GameState.active_scene_path = GameState.ARC1_SCENE_PATH
+		GameState.save_game()
 		_close_journal_menu()
-		emit_signal("chapter_switch_requested", "res://scenes/arc1/gallowmere_arc1.tscn")
+		emit_signal("chapter_switch_requested", GameState.ARC1_SCENE_PATH)
 	)
 	chap_row.add_child(arc1_b)
 
 	var arc2_b := Button.new()
-	arc2_b.custom_minimum_size = Vector2(260, 52)
+	arc2_b.custom_minimum_size = Vector2(230, 52)
 	arc2_b.focus_mode = Control.FOCUS_NONE
 	arc2_b.add_theme_font_size_override("font_size", 16)
-	arc2_b.text = "Play Arc 2 (Grand Tourney)"
+	var unlocked: bool = GameState.is_arc2_unlocked()
+	arc2_b.text = "Continue Arc 2" if unlocked else "Arc 2 (Finish Arc 1)"
+	arc2_b.disabled = not unlocked or in_arc2
 	arc2_b.pressed.connect(func():
-		GameState.start_arc2_chapter()
-		_close_journal_menu()
-		emit_signal("chapter_switch_requested", "res://scenes/arc2/ducal_marches_arc2.tscn")
+		if GameState.enter_arc2_preserving_progress():
+			_close_journal_menu()
+			emit_signal("chapter_switch_requested", GameState.ARC2_SCENE_PATH)
 	)
 	chap_row.add_child(arc2_b)
 
 	menu_content_box.add_child(chap_row)
+
+
+func _build_settings_tab() -> void:
+	_add_menu_heading("Audio, Controls & Display")
+
+	var music_row := HBoxContainer.new()
+	var m_lbl := Label.new()
+	m_lbl.custom_minimum_size = Vector2(200, 0)
+	m_lbl.text = "Music Volume"
+	music_row.add_child(m_lbl)
+	var m_sl := HSlider.new()
+	m_sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m_sl.max_value = 1.0
+	m_sl.step = 0.05
+	m_sl.value = GameState.music_volume
+	m_sl.value_changed.connect(func(v: float):
+		GameState.music_volume = v
+		AudioManager.apply_volumes()
+		GameState.save_settings()
+	)
+	music_row.add_child(m_sl)
+	menu_content_box.add_child(music_row)
+
+	var sfx_row := HBoxContainer.new()
+	var s_lbl := Label.new()
+	s_lbl.custom_minimum_size = Vector2(200, 0)
+	s_lbl.text = "SFX Volume"
+	sfx_row.add_child(s_lbl)
+	var s_sl := HSlider.new()
+	s_sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s_sl.max_value = 1.0
+	s_sl.step = 0.05
+	s_sl.value = GameState.sfx_volume
+	s_sl.value_changed.connect(func(v: float):
+		GameState.sfx_volume = v
+		AudioManager.apply_volumes()
+		GameState.save_settings()
+	)
+	sfx_row.add_child(s_sl)
+	menu_content_box.add_child(sfx_row)
+
+	var parry_row := HBoxContainer.new()
+	var p_lbl := Label.new()
+	p_lbl.custom_minimum_size = Vector2(200, 0)
+	p_lbl.text = "Parry Assist (+s)"
+	parry_row.add_child(p_lbl)
+	var p_sl := HSlider.new()
+	p_sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p_sl.max_value = 0.14
+	p_sl.step = 0.02
+	p_sl.value = GameState.parry_window_bonus
+	p_sl.value_changed.connect(func(v: float):
+		GameState.parry_window_bonus = v
+		GameState.save_settings()
+	)
+	parry_row.add_child(p_sl)
+	menu_content_box.add_child(parry_row)
+
+	var vib := CheckButton.new()
+	vib.focus_mode = Control.FOCUS_NONE
+	vib.text = "Vibration Feedback"
+	vib.button_pressed = GameState.vibration_enabled
+	vib.toggled.connect(func(on: bool):
+		GameState.vibration_enabled = on
+		GameState.save_settings()
+		if on:
+			AudioManager.vibrate(35)
+	)
+	menu_content_box.add_child(vib)
 
 
 func _add_menu_heading(txt: String) -> void:
@@ -581,13 +835,17 @@ func _on_enemy_locked(target: Node3D) -> void:
 		_apply_circle_button_style(lock_btn, Color(0.78, 0.78, 0.86, 0.78), Color(0.1, 0.11, 0.15, 0.74))
 
 
-func _on_enemy_stats(e_name: String, hp: int, m_hp: int, pos: float, m_pos: float, broken: bool) -> void:
-	enemy_box.visible = hp > 0
+func _on_enemy_stats(e_name: String, hp: int, m_hp: int, pos: float, m_pos: float, broken: bool, hint_text: String) -> void:
+	var show_bar: bool = (_enemy != null and is_instance_valid(_enemy) and bool(_enemy.get("combat_engaged")) and hp > 0)
+	enemy_box.visible = show_bar
+	if not show_bar:
+		return
 	enemy_name_label.text = e_name + (" [POSTURE BROKEN — FINISH!]" if broken else "")
 	enemy_hp_bar.max_value = m_hp
 	enemy_hp_bar.value = hp
 	enemy_posture_bar.max_value = m_pos
 	enemy_posture_bar.value = pos
+	enemy_hint_label.text = hint_text
 
 
 func _on_meters_changed(_st: int, _lg: int, _su: int, _ob: float) -> void:

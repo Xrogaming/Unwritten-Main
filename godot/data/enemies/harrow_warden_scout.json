@@ -8,11 +8,13 @@
     "weapon_path": "res://assets/weapons/harrow_halberd.glb"
   },
   "stats": {
-    "max_hp": 180,
-    "max_posture": 90,
+    "max_hp": 260,
+    "max_posture": 120,
     "move_speed": 3.4,
-    "aggro_range": 14.0,
-    "attack_range": 2.4
+    "aggro_range": 14,
+    "attack_range": 2.4,
+    "guard_chance": 0.36,
+    "dodge_chance": 0.12
   },
   "attacks": [
     {

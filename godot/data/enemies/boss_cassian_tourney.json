@@ -1,0 +1,75 @@
+{
+  "id": "boss_cassian_tourney",
+  "name": "Lord Cassian Veyre (Tourney Final)",
+  "house": "Harrow",
+  "magic_school": "iron",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "HEIR OF HARROW — IRON TEMPER",
+  "visual": {
+    "vrm_path": "res://assets/characters/cassian/cassian.vrm",
+    "weapon_path": "res://assets/weapons/cassian_estoc.glb",
+    "tint": "#263656"
+  },
+  "stats": {
+    "max_hp": 720,
+    "max_posture": 230,
+    "move_speed": 4.85,
+    "aggro_range": 24.0,
+    "attack_range": 2.9,
+    "guard_chance": 0.52,
+    "dodge_chance": 0.25
+  },
+  "attacks": [
+    {
+      "id": "harrow_feint_lunge",
+      "name": "Harrow Lunge",
+      "windup_sec": 0.42,
+      "active_sec": 0.16,
+      "recovery_sec": 0.42,
+      "damage": 28,
+      "posture_damage": 32,
+      "parryable": true,
+      "dodge_only": false
+    },
+    {
+      "id": "noble_riposte_flurry",
+      "name": "Silver Riposte",
+      "windup_sec": 0.36,
+      "active_sec": 0.16,
+      "recovery_sec": 0.48,
+      "damage": 30,
+      "posture_damage": 36,
+      "parryable": true,
+      "dodge_only": false
+    },
+    {
+      "id": "crimson_iron_breaker",
+      "name": "Ironbreaker Thrust (DODGE!)",
+      "windup_sec": 0.72,
+      "active_sec": 0.22,
+      "recovery_sec": 0.7,
+      "damage": 48,
+      "posture_damage": 65,
+      "parryable": false,
+      "dodge_only": true
+    },
+    {
+      "id": "iron_tempest",
+      "name": "Iron Tempest (PARRY!)",
+      "windup_sec": 0.68,
+      "active_sec": 0.24,
+      "recovery_sec": 0.68,
+      "damage": 42,
+      "posture_damage": 50,
+      "parryable": true,
+      "dodge_only": false
+    }
+  ],
+  "rewards": {
+    "station_delta": 18,
+    "legend_delta": 40,
+    "suspicion_on_gravefire": 35,
+    "skill_points": 3
+  }
+}

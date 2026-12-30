@@ -130,9 +130,9 @@ emission_energy_multiplier = 2.2
 
 [sub_resource type="CylinderMesh" id="Mesh_beacon_pillar"]
 material = SubResource("Mat_beacon_gold")
-top_radius = 0.22
-bottom_radius = 0.45
-height = 2.4
+top_radius = 0.08
+bottom_radius = 0.14
+height = 0.55
 
 [node name="DucalMarchesArc2" type="Node3D"]
 script = ExtResource("1_main")
@@ -298,32 +298,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
 [node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/TourneyQualifier/VisualRoot/WeaponPivot"]
 mesh = SubResource("BoxMesh_spade")
 
-[node name="SerAldric" type="CharacterBody3D" parent="Enemies"]
+[node name="SerGarrick" type="CharacterBody3D" parent="Enemies"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 0.2, -16.5)
 collision_layer = 4
 script = ExtResource("4_enemy")
 enemy_id = "hedge_knight_ash"
 player_path = NodePath("../../Rook")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/SerAldric"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/SerGarrick"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("CapShape_char")
 
-[node name="VisualRoot" type="Node3D" parent="Enemies/SerAldric"]
+[node name="VisualRoot" type="Node3D" parent="Enemies/SerGarrick"]
 
-[node name="FallbackBody" type="MeshInstance3D" parent="Enemies/SerAldric/VisualRoot"]
+[node name="FallbackBody" type="MeshInstance3D" parent="Enemies/SerGarrick/VisualRoot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 mesh = SubResource("CapMesh_enemy")
 
-[node name="TelegraphRing" type="MeshInstance3D" parent="Enemies/SerAldric/VisualRoot"]
+[node name="TelegraphRing" type="MeshInstance3D" parent="Enemies/SerGarrick/VisualRoot"]
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
 mesh = SubResource("QuadMesh_vfx")
 
-[node name="WeaponPivot" type="Node3D" parent="Enemies/SerAldric/VisualRoot"]
+[node name="WeaponPivot" type="Node3D" parent="Enemies/SerGarrick/VisualRoot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
 
-[node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/SerAldric/VisualRoot/WeaponPivot"]
+[node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/SerGarrick/VisualRoot/WeaponPivot"]
 mesh = SubResource("BoxMesh_spade")
 
 [node name="SerCorinHarrow" type="CharacterBody3D" parent="Enemies"]
@@ -354,32 +354,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
 [node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/SerCorinHarrow/VisualRoot/WeaponPivot"]
 mesh = SubResource("BoxMesh_spade")
 
-[node name="LadyIsoldeVael" type="CharacterBody3D" parent="Enemies"]
+[node name="CassianFinal" type="CharacterBody3D" parent="Enemies"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -16.5)
 collision_layer = 4
 script = ExtResource("4_enemy")
-enemy_id = "boss_isolde_vael"
+enemy_id = "boss_cassian_tourney"
 player_path = NodePath("../../Rook")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/LadyIsoldeVael"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/CassianFinal"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("CapShape_char")
 
-[node name="VisualRoot" type="Node3D" parent="Enemies/LadyIsoldeVael"]
+[node name="VisualRoot" type="Node3D" parent="Enemies/CassianFinal"]
 
-[node name="FallbackBody" type="MeshInstance3D" parent="Enemies/LadyIsoldeVael/VisualRoot"]
+[node name="FallbackBody" type="MeshInstance3D" parent="Enemies/CassianFinal/VisualRoot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 mesh = SubResource("CapMesh_enemy")
 
-[node name="TelegraphRing" type="MeshInstance3D" parent="Enemies/LadyIsoldeVael/VisualRoot"]
+[node name="TelegraphRing" type="MeshInstance3D" parent="Enemies/CassianFinal/VisualRoot"]
 visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
 mesh = SubResource("QuadMesh_vfx")
 
-[node name="WeaponPivot" type="Node3D" parent="Enemies/LadyIsoldeVael/VisualRoot"]
+[node name="WeaponPivot" type="Node3D" parent="Enemies/CassianFinal/VisualRoot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
 
-[node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/LadyIsoldeVael/VisualRoot/WeaponPivot"]
+[node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/CassianFinal/VisualRoot/WeaponPivot"]
 mesh = SubResource("BoxMesh_spade")
 
 [node name="Interactables" type="Node3D" parent="."]
@@ -416,14 +416,14 @@ npc_archetype = "corin"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 mesh = SubResource("Mesh_beacon_pillar")
 
-[node name="AldricBeacon" type="Node3D" parent="Interactables"]
+[node name="GarrickBeacon" type="Node3D" parent="Interactables"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.1, -13.5)
 script = ExtResource("5_beacon")
-interact_id = "npc_aldric"
-prompt_label = "TALK: Ser Aldric"
-npc_archetype = "aldric"
+interact_id = "npc_garrick"
+prompt_label = "TALK: Ser Garrick"
+npc_archetype = "garrick"
 
-[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/AldricBeacon"]
+[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/GarrickBeacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 mesh = SubResource("Mesh_beacon_pillar")
 
@@ -452,7 +452,7 @@ mesh = SubResource("Mesh_beacon_pillar")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -14.0)
 script = ExtResource("5_beacon")
 interact_id = "npc_isolde"
-prompt_label = "FACE LADY ISOLDE"
+prompt_label = "TALK: Princess Isolde"
 npc_archetype = "isolde"
 
 [node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/IsoldeBeacon"]
@@ -463,4 +463,4 @@ mesh = SubResource("Mesh_beacon_pillar")
 
 [node name="TouchHUD" parent="." instance=ExtResource("10_hud_scn")]
 player_path = NodePath("../Rook")
-enemy_path = NodePath("../Enemies/TourneyQualifier")
+enemy_path = NodePath("")

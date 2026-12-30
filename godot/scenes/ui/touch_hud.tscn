@@ -3,37 +3,74 @@
 [ext_resource type="Script" path="res://scripts/ui/touch_hud.gd" id="1_hud"]
 
 [node name="TouchHUD" type="CanvasLayer"]
+process_mode = 3
 layer = 10
 script = ExtResource("1_hud")
 
 [node name="TopLeft" type="MarginContainer" parent="."]
-offset_left = 24.0
-offset_top = 18.0
-offset_right = 500.0
-offset_bottom = 172.0
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 460.0
+offset_bottom = 178.0
 mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="TopLeft"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 5
 mouse_filter = 2
 
-[node name="HPBar" type="ProgressBar" parent="TopLeft/VBox"]
-custom_minimum_size = Vector2(320, 20)
+[node name="HPRow" type="HBoxContainer" parent="TopLeft/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="HPLabel" type="Label" parent="TopLeft/VBox/HPRow"]
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.42, 0.36, 1)
+theme_override_font_sizes/font_size = 13
+text = "HP"
+
+[node name="HPBar" type="ProgressBar" parent="TopLeft/VBox/HPRow"]
+custom_minimum_size = Vector2(260, 18)
 layout_mode = 2
 mouse_filter = 2
 value = 100.0
 show_percentage = false
 
-[node name="PostureBar" type="ProgressBar" parent="TopLeft/VBox"]
-custom_minimum_size = Vector2(280, 12)
+[node name="PostureRow" type="HBoxContainer" parent="TopLeft/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="PostureLabel" type="Label" parent="TopLeft/VBox/PostureRow"]
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.38, 1)
+theme_override_font_sizes/font_size = 13
+text = "POSTURE"
+
+[node name="PostureBar" type="ProgressBar" parent="TopLeft/VBox/PostureRow"]
+custom_minimum_size = Vector2(240, 12)
 layout_mode = 2
 mouse_filter = 2
 value = 0.0
 show_percentage = false
 
-[node name="EmberBar" type="ProgressBar" parent="TopLeft/VBox"]
-custom_minimum_size = Vector2(280, 14)
+[node name="EmberRow" type="HBoxContainer" parent="TopLeft/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+mouse_filter = 2
+
+[node name="EmberLabel" type="Label" parent="TopLeft/VBox/EmberRow"]
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.62, 0.24, 1)
+theme_override_font_sizes/font_size = 13
+text = "EMBER"
+
+[node name="EmberBar" type="ProgressBar" parent="TopLeft/VBox/EmberRow"]
+custom_minimum_size = Vector2(240, 13)
 layout_mode = 2
 mouse_filter = 2
 value = 100.0
@@ -41,96 +78,129 @@ show_percentage = false
 
 [node name="StatusLabel" type="Label" parent="TopLeft/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Unwritten | Stance: Digger | Overburn: 0% | Suspicion: 0%"
+theme_override_font_sizes/font_size = 14
+text = "Unwritten | Digger | Overburn: 0% | Suspicion: 0%"
 
 [node name="TopCenter" type="CenterContainer" parent="."]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -210.0
-offset_top = 18.0
-offset_right = 210.0
-offset_bottom = 96.0
+offset_left = -220.0
+offset_top = 14.0
+offset_right = 220.0
+offset_bottom = 114.0
 grow_horizontal = 2
 mouse_filter = 2
 
 [node name="EnemyBox" type="VBoxContainer" parent="TopCenter"]
-custom_minimum_size = Vector2(360, 0)
+visible = false
+custom_minimum_size = Vector2(390, 0)
 layout_mode = 2
+theme_override_constants/separation = 3
 mouse_filter = 2
 
 [node name="EnemyName" type="Label" parent="TopCenter/EnemyBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "House Harrow Bailiff"
+theme_override_font_sizes/font_size = 17
+text = "Enemy"
 horizontal_alignment = 1
 
-[node name="EnemyHPBar" type="ProgressBar" parent="TopCenter/EnemyBox"]
-custom_minimum_size = Vector2(360, 16)
+[node name="EnemyHPRow" type="HBoxContainer" parent="TopCenter/EnemyBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="TopCenter/EnemyBox/EnemyHPRow"]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.42, 0.36, 1)
+theme_override_font_sizes/font_size = 12
+text = "HP"
+
+[node name="EnemyHPBar" type="ProgressBar" parent="TopCenter/EnemyBox/EnemyHPRow"]
+custom_minimum_size = Vector2(320, 15)
 layout_mode = 2
 mouse_filter = 2
 value = 100.0
 show_percentage = false
 
-[node name="EnemyPostureBar" type="ProgressBar" parent="TopCenter/EnemyBox"]
-custom_minimum_size = Vector2(360, 10)
+[node name="EnemyPosRow" type="HBoxContainer" parent="TopCenter/EnemyBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="TopCenter/EnemyBox/EnemyPosRow"]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.82, 0.38, 1)
+theme_override_font_sizes/font_size = 12
+text = "POS"
+
+[node name="EnemyPostureBar" type="ProgressBar" parent="TopCenter/EnemyBox/EnemyPosRow"]
+custom_minimum_size = Vector2(320, 10)
 layout_mode = 2
 mouse_filter = 2
 value = 0.0
 show_percentage = false
 
+[node name="EnemyHint" type="Label" parent="TopCenter/EnemyBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.72, 0.32, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
+
 [node name="TopRight" type="MarginContainer" parent="."]
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -540.0
-offset_top = 18.0
-offset_right = -24.0
-offset_bottom = 184.0
+offset_left = -460.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = 160.0
 grow_horizontal = 0
 mouse_filter = 2
 
 [node name="VBox" type="VBoxContainer" parent="TopRight"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 6
 mouse_filter = 2
 
 [node name="FPSLabel" type="Label" parent="TopRight/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "FPS: 60 | RAIN"
+theme_override_font_sizes/font_size = 14
+text = "FPS: 60"
 horizontal_alignment = 2
 
 [node name="ObjectiveLabel" type="Label" parent="TopRight/VBox"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-text = "Walk Old Parish Row."
+theme_override_font_sizes/font_size = 14
+text = "Speak with Lise."
 horizontal_alignment = 2
 autowrap_mode = 2
 
 [node name="Buttons" type="HBoxContainer" parent="TopRight/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 alignment = 2
 mouse_filter = 2
 
 [node name="MenuButton" type="Button" parent="TopRight/VBox/Buttons"]
-custom_minimum_size = Vector2(140, 44)
+custom_minimum_size = Vector2(118, 44)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
-text = "Journal / Skills"
+text = "Journal"
 
-[node name="LightingButton" type="Button" parent="TopRight/VBox/Buttons"]
-custom_minimum_size = Vector2(138, 44)
+[node name="SettingsButton" type="Button" parent="TopRight/VBox/Buttons"]
+custom_minimum_size = Vector2(112, 44)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
-text = "Lighting"
+text = "Settings"
 
 [node name="QualityButton" type="Button" parent="TopRight/VBox/Buttons"]
-custom_minimum_size = Vector2(165, 44)
+custom_minimum_size = Vector2(158, 44)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 15
@@ -254,19 +324,19 @@ visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 70.0
-offset_top = 42.0
-offset_right = -70.0
-offset_bottom = -42.0
+offset_left = 60.0
+offset_top = 34.0
+offset_right = -60.0
+offset_bottom = -34.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Margin" type="MarginContainer" parent="JournalMenu"]
 layout_mode = 2
 theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
+theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
+theme_override_constants/margin_bottom = 18
 
 [node name="VBox" type="VBoxContainer" parent="JournalMenu/Margin"]
 layout_mode = 2
@@ -280,39 +350,46 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.78, 0.36, 1)
 theme_override_font_sizes/font_size = 24
-text = "Rook's Journal & Skill Trees"
+text = "Rook's Journal — Paused"
 
 [node name="CloseMenuBtn" type="Button" parent="JournalMenu/Margin/VBox/Header"]
 custom_minimum_size = Vector2(130, 48)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 17
-text = "Close"
+text = "Resume"
 
 [node name="Tabs" type="HBoxContainer" parent="JournalMenu/Margin/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="TabJournalBtn" type="Button" parent="JournalMenu/Margin/VBox/Tabs"]
-custom_minimum_size = Vector2(170, 46)
+custom_minimum_size = Vector2(146, 46)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
-text = "Journal & Clues"
+text = "Journal"
 
 [node name="TabSkillsBtn" type="Button" parent="JournalMenu/Margin/VBox/Tabs"]
-custom_minimum_size = Vector2(170, 46)
+custom_minimum_size = Vector2(146, 46)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
 text = "Skill Trees"
 
 [node name="TabSaveBtn" type="Button" parent="JournalMenu/Margin/VBox/Tabs"]
-custom_minimum_size = Vector2(170, 46)
+custom_minimum_size = Vector2(146, 46)
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 16
-text = "Hierarchy & Save"
+text = "Save & Arcs"
+
+[node name="TabSettingsBtn" type="Button" parent="JournalMenu/Margin/VBox/Tabs"]
+custom_minimum_size = Vector2(146, 46)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 16
+text = "Settings"
 
 [node name="Scroll" type="ScrollContainer" parent="JournalMenu/Margin/VBox"]
 layout_mode = 2
@@ -322,6 +399,101 @@ size_flags_vertical = 3
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
+
+[node name="ConfirmDialog" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -120.0
+offset_right = 260.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="ConfirmDialog"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="ConfirmDialog/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ConfirmText" type="Label" parent="ConfirmDialog/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Confirm action?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnRow" type="HBoxContainer" parent="ConfirmDialog/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="ConfirmYesBtn" type="Button" parent="ConfirmDialog/Margin/VBox/BtnRow"]
+custom_minimum_size = Vector2(160, 50)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+text = "Confirm"
+
+[node name="ConfirmNoBtn" type="Button" parent="ConfirmDialog/Margin/VBox/BtnRow"]
+custom_minimum_size = Vector2(160, 50)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 17
+text = "Cancel"
+
+[node name="DefeatOverlay" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.02, 0.02, 0.88)
+
+[node name="Center" type="CenterContainer" parent="DefeatOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="DefeatOverlay/Center"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="DefeatTitle" type="Label" parent="DefeatOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.3, 0.25, 1)
+theme_override_font_sizes/font_size = 42
+text = "YOU FELL"
+horizontal_alignment = 1
+
+[node name="DefeatSub" type="Label" parent="DefeatOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "The lantern guttered out. Return to the checkpoint and try again."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="RetryBtn" type="Button" parent="DefeatOverlay/Center/VBox"]
+custom_minimum_size = Vector2(240, 58)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "Retry Checkpoint"
 
 [node name="TouchControls" type="Control" parent="."]
 layout_mode = 3
@@ -357,93 +529,124 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -560.0
-offset_top = -410.0
-offset_right = -24.0
-offset_bottom = -20.0
+offset_left = -590.0
+offset_top = -418.0
+offset_right = -20.0
+offset_bottom = -18.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
 [node name="LightBtn" type="Button" parent="TouchControls/Buttons"]
-offset_left = 374.0
-offset_top = 224.0
-offset_right = 514.0
-offset_bottom = 364.0
+offset_left = 408.0
+offset_top = 236.0
+offset_right = 548.0
+offset_bottom = 376.0
 focus_mode = 0
-theme_override_font_sizes/font_size = 22
+mouse_filter = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 21
 text = "ATTACK"
 
 [node name="HeavyBtn" type="Button" parent="TouchControls/Buttons"]
-offset_left = 404.0
-offset_top = 94.0
-offset_right = 508.0
-offset_bottom = 198.0
+offset_left = 434.0
+offset_top = 104.0
+offset_right = 538.0
+offset_bottom = 208.0
 focus_mode = 0
+mouse_filter = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 18
 text = "HEAVY"
 
 [node name="ParryBtn" type="Button" parent="TouchControls/Buttons"]
-offset_left = 240.0
-offset_top = 244.0
-offset_right = 350.0
-offset_bottom = 354.0
+offset_left = 272.0
+offset_top = 252.0
+offset_right = 384.0
+offset_bottom = 364.0
 focus_mode = 0
-theme_override_font_sizes/font_size = 19
+mouse_filter = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 18
 text = "PARRY"
 
 [node name="DodgeBtn" type="Button" parent="TouchControls/Buttons"]
-offset_left = 260.0
-offset_top = 114.0
-offset_right = 364.0
-offset_bottom = 218.0
+offset_left = 294.0
+offset_top = 122.0
+offset_right = 398.0
+offset_bottom = 226.0
 focus_mode = 0
+mouse_filter = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 18
 text = "DODGE"
 
 [node name="SkillBtn" type="Button" parent="TouchControls/Buttons"]
-offset_left = 132.0
-offset_top = 184.0
-offset_right = 226.0
-offset_bottom = 278.0
+visible = false
+offset_left = 158.0
+offset_top = 192.0
+offset_right = 252.0
+offset_bottom = 286.0
 focus_mode = 0
+mouse_filter = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 17
 text = "ECHO"
 
 [node name="Skill2Btn" type="Button" parent="TouchControls/Buttons"]
 visible = false
-offset_left = 16.0
-offset_top = 214.0
-offset_right = 110.0
-offset_bottom = 308.0
+offset_left = 44.0
+offset_top = 218.0
+offset_right = 138.0
+offset_bottom = 312.0
 focus_mode = 0
+mouse_filter = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 16
 text = "BURIED"
 
+[node name="BellBtn" type="Button" parent="TouchControls/Buttons"]
+visible = false
+offset_left = 154.0
+offset_top = 298.0
+offset_right = 252.0
+offset_bottom = 390.0
+focus_mode = 0
+mouse_filter = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 16
+text = "BELL"
+
 [node name="InteractBtn" type="Button" parent="TouchControls/Buttons"]
 visible = false
-offset_left = 24.0
+offset_left = 34.0
 offset_top = 92.0
-offset_right = 120.0
+offset_right = 158.0
 offset_bottom = 188.0
 focus_mode = 0
-theme_override_font_sizes/font_size = 15
+mouse_filter = 2
+toggle_mode = true
+theme_override_font_sizes/font_size = 14
 text = "TALK"
 
 [node name="StanceBtn" type="Button" parent="TouchControls/Buttons"]
-offset_left = 144.0
-offset_top = 62.0
-offset_right = 238.0
-offset_bottom = 156.0
+offset_left = 174.0
+offset_top = 68.0
+offset_right = 268.0
+offset_bottom = 162.0
 focus_mode = 0
+mouse_filter = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 16
 text = "Digger"
 
 [node name="LockBtn" type="Button" parent="TouchControls/Buttons"]
-offset_left = 280.0
-offset_top = 10.0
-offset_right = 370.0
-offset_bottom = 90.0
+offset_left = 310.0
+offset_top = 12.0
+offset_right = 400.0
+offset_bottom = 94.0
 focus_mode = 0
+mouse_filter = 2
+toggle_mode = true
 theme_override_font_sizes/font_size = 16
 text = "LOCK"

@@ -4,8 +4,6 @@
   "arc": 1,
   "order": 1,
   "region": "gallowmere_arc1",
-  "estimated_minutes": 45,
-  "real_minutes": null,
   "dialogue_id": "arc1_parish_lise",
   "steps": [
     {
@@ -32,5 +30,7 @@
     "station_delta": -4,
     "legend_delta": 15,
     "skill_points": 1
-  }
+  },
+  "measured_seconds": null,
+  "measured_minutes": null
 }

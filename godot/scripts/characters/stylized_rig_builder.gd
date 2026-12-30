@@ -1065,21 +1065,34 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"trousers": Color(0.16, 0.14, 0.13, 1.0),
 				"rim": Color(0.95, 0.78, 0.46, 1.0),
 			}
+		"thomas":
+			return {
+				"scale": 1.04,
+				"face_tex": "res://assets/textures/faces/bram_face.png",
+				"hair_tex": "res://assets/textures/hair/hair_lise_chestnut_warm.png",
+				"coat_tex": "res://assets/textures/outfits/cloth_weave_dark.png",
+				"inner_tex": "res://assets/textures/outfits/leather_worn_straps.png",
+				"trim_tex": "res://assets/textures/outfits/rook_belt_tech_straps.png",
+				"scarf_tex": "res://assets/textures/outfits/cloth_weave_dark.png",
+				"crest_tex": "res://assets/textures/eyes_decals/unwritten_spade_sigil.png",
+				"skin": Color.html("#d7a685"),
+				"trousers": Color(0.14, 0.12, 0.11, 1.0),
+				"rim": Color(0.88, 0.72, 0.44, 1.0),
+			}
 		"isolde":
 			return {
-				"scale": 0.99,
+				"scale": 0.96,
 				"face_tex": "res://assets/textures/faces/isolde_face.png",
 				"hair_tex": "res://assets/textures/hair/hair_isolde_silver_lilac.png",
 				"coat_tex": "res://assets/textures/outfits/isolde_coat_silver_plum.png",
 				"inner_tex": "res://assets/textures/outfits/cloth_weave_ivory.png",
-				"trim_tex": "res://assets/textures/outfits/cassian_pauldron_silver.png",
+				"trim_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
 				"scarf_tex": "res://assets/textures/outfits/cassian_cape_filigree.png",
-				"armor_tex": "res://assets/textures/outfits/cassian_pauldron_silver.png",
 				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
 				"skin": Color.html("#f1d6cc"),
 				"trousers": Color(0.16, 0.14, 0.22, 1.0),
-				"armored": true,
-				"rim": Color(0.76, 0.72, 1.0, 1.0),
+				"armored": false,
+				"rim": Color(0.86, 0.78, 0.98, 1.0),
 			}
 		"herald":
 			return {
@@ -1095,7 +1108,7 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"trousers": Color(0.12, 0.12, 0.18, 1.0),
 				"rim": Color(0.95, 0.80, 0.45, 1.0),
 			}
-		"aldric":
+		"garrick":
 			return {
 				"scale": 1.08,
 				"face_tex": "res://assets/textures/faces/harrow_face.png",

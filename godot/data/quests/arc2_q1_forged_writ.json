@@ -4,8 +4,6 @@
   "arc": 2,
   "order": 1,
   "region": "ducal_marches_arc2",
-  "estimated_minutes": 120,
-  "real_minutes": null,
   "dialogue_id": "arc2_herald_writ",
   "steps": [
     {
@@ -26,5 +24,7 @@
     "station_delta": 8,
     "legend_delta": 10,
     "skill_points": 1
-  }
+  },
+  "measured_seconds": null,
+  "measured_minutes": null
 }

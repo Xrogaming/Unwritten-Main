@@ -9,11 +9,13 @@
     "tint": "#6e262b"
   },
   "stats": {
-    "max_hp": 260,
-    "max_posture": 120,
+    "max_hp": 400,
+    "max_posture": 165,
     "move_speed": 3.7,
-    "aggro_range": 15.0,
-    "attack_range": 2.6
+    "aggro_range": 15,
+    "attack_range": 2.6,
+    "guard_chance": 0.48,
+    "dodge_chance": 0.15
   },
   "attacks": [
     {
@@ -38,13 +40,14 @@
     },
     {
       "id": "warden_slam",
-      "name": "Groundbreaker Seal",
+      "name": "Groundbreaker Seal (DODGE!)",
       "windup_sec": 0.9,
       "active_sec": 0.24,
       "recovery_sec": 0.9,
       "damage": 38,
       "posture_damage": 48,
-      "parryable": true
+      "parryable": false,
+      "dodge_only": true
     }
   ],
   "rewards": {

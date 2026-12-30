@@ -22,7 +22,7 @@ jobs:
       GODOT_VERSION: "4.3-stable"
       GODOT_TEMPLATE_FOLDER: "4.3.stable"
       GODOT_PROJECT_DIR: "godot"
-      APK_NAME: "unwritten-arc1.apk"
+      APK_NAME: "unwritten-arc1-arc2.apk"
 
     steps:
       - name: Checkout Repository with Git LFS
@@ -88,16 +88,12 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          mkdir -p "${HOME}/.android" "${HOME}/.config/godot"
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "ANDROID_KEYSTORE_BASE64 secret not set; generating ephemeral debug keystore for CI verification only."
-            keytool -genkey -v -keystore "${HOME}/.android/release.keystore" \
-              -alias "${KEY_ALIAS:-unwritten}" -keyalg RSA -keysize 2048 -validity 10000 \
-              -storepass "${KEYSTORE_PASSWORD:-android}" -keypass "${KEYSTORE_PASSWORD:-android}" \
-              -dname "CN=Unwritten,OU=Dev,O=Indie,L=City,S=State,C=IN"
-          else
-            echo "$KEYSTORE_BASE64" | base64 --decode > "${HOME}/.android/release.keystore"
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Missing required signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS). Refusing to generate an ephemeral key so APK updates stay installable."
+            exit 1
           fi
+          mkdir -p "${HOME}/.android" "${HOME}/.config/godot"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "${HOME}/.android/release.keystore"
 
           SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           for SETTINGS_FILE in editor_settings-4.tres editor_settings-4.3.tres; do
@@ -108,8 +104,8 @@ jobs:
           export/android/android_sdk_path = "${SDK_PATH}"
           export/android/java_sdk_path = "${JAVA_HOME}"
           export/android/debug_keystore = "${HOME}/.android/release.keystore"
-          export/android/debug_keystore_user = "${KEY_ALIAS:-unwritten}"
-          export/android/debug_keystore_pass = "${KEYSTORE_PASSWORD:-android}"
+          export/android/debug_keystore_user = "${KEY_ALIAS}"
+          export/android/debug_keystore_pass = "${KEYSTORE_PASSWORD}"
           EOF
           done
 
@@ -120,8 +116,10 @@ jobs:
         run: |
           mkdir -p "${{ github.workspace }}/build/android"
           KS_PATH="${HOME}/.android/release.keystore"
-          KS_USER="${KEY_ALIAS:-unwritten}"
-          KS_PASS="${KEYSTORE_PASSWORD:-android}"
+          KS_USER="${KEY_ALIAS}"
+          KS_PASS="${KEYSTORE_PASSWORD}"
+          VERSION_CODE=$((10 + ${{ github.run_number }}))
+          VERSION_NAME="0.3.${{ github.run_number }}"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${KS_PATH}"
           export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${KS_USER}"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${KS_PASS}"
@@ -129,9 +127,12 @@ jobs:
           export GODOT_ANDROID_KEYSTORE_DEBUG_USER="${KS_USER}"
           export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="${KS_PASS}"
 
+          sed -i "s|^version/code=.*|version/code=${VERSION_CODE}|" "${GODOT_PROJECT_DIR}/export_presets.cfg"
+          sed -i "s|^version/name=.*|version/name=\"${VERSION_NAME}\"|" "${GODOT_PROJECT_DIR}/export_presets.cfg"
           sed -i "s|__RELEASE_KEYSTORE_PATH__|${KS_PATH}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
           sed -i "s|__RELEASE_KEYSTORE_USER__|${KS_USER}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
           sed -i "s|__RELEASE_KEYSTORE_PASS__|${KS_PASS}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
+          echo "Building versionCode=${VERSION_CODE}, versionName=${VERSION_NAME}"
 
           set +e
           timeout 180s godot --headless --verbose --path "${GODOT_PROJECT_DIR}" --export-release "Android" "${{ github.workspace }}/build/android/${APK_NAME}" > export.log 2>&1
@@ -157,7 +158,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('build-{0}', github.run_number) }}
-          name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('Unwritten Arc 1 (Build {0})', github.run_number) }}
+          name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('Unwritten Arcs 1-2 (Build {0})', github.run_number) }}
           files: build/android/${{ env.APK_NAME }}
           fail_on_unmatched_files: true
           generate_release_notes: true

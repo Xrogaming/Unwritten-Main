@@ -1,8 +1,9 @@
 extends Node3D
 
-# Orchestrates Arc 1: The Gravedigger (5-quest vertical chapter)
-# Connects Cold Open, 5 data-driven quests, Station/Legend choices, Grave Echoes,
-# Buried Hands unlock, Suspicion/Inquisitor ambush, Cassian 2-phase duel, and Save/Load.
+# Orchestrates Arc 1: The Gravedigger (5-quest chapter)
+# Enforces blueprint fidelity: Thomas falls and is removed, Lise is taken, magic locked until Thomas falls,
+# mid-fight save/load restores encounters, Rook defeat triggers checkpoint retry, and Arc 1 completion
+# unlocks and auto-continues into Arc 2.
 
 const QUEST_ORDER: Array[String] = [
 	"arc1_q1_parish_parley",
@@ -12,7 +13,6 @@ const QUEST_ORDER: Array[String] = [
 	"arc1_q5_marsh_sanctuary",
 ]
 
-@onready var env_ctrl: Node = $BenchmarkEnvironment
 @onready var hud: CanvasLayer = $TouchHUD
 @onready var impact_ctrl: CanvasLayer = $ImpactFrameController
 @onready var rook: CharacterBody3D = $Rook
@@ -34,6 +34,8 @@ const QUEST_ORDER: Array[String] = [
 
 var _all_beacons: Array[Node3D] = []
 var _nearest_beacon: Node3D = null
+var _active_enemy_node: CharacterBody3D = null
+var _checkpoint_pos: Vector3 = Vector3(0.0, 0.2, 16.0)
 
 var _dialogue_lines: Array = []
 var _dialogue_choices: Array = []
@@ -43,12 +45,13 @@ var _quality_idx: int = 1
 
 
 func _ready() -> void:
+	get_tree().paused = false
+	AudioManager.set_track("gallowmere")
 	_all_beacons = [
 		beacon_lise, beacon_ledger, beacon_bell, beacon_father,
 		beacon_echo, beacon_cassian, beacon_bram, beacon_brazier,
 	]
 
-	hud.lighting_cycle_requested.connect(_on_cycle_lighting)
 	hud.quality_cycle_requested.connect(_on_cycle_quality)
 	hud.dialogue_advance_requested.connect(_on_advance_dialogue)
 	hud.dialogue_choice_selected.connect(_on_dialogue_choice_selected)
@@ -58,33 +61,39 @@ func _ready() -> void:
 	hud.load_requested.connect(_on_load_requested)
 	hud.new_game_requested.connect(_on_new_game_requested)
 	hud.chapter_switch_requested.connect(_on_chapter_switch_requested)
+	hud.retry_checkpoint_requested.connect(_on_retry_checkpoint)
 	rook.interact_requested.connect(_on_interact_triggered)
+	rook.player_defeated.connect(_on_player_defeated)
 
 	for en: CharacterBody3D in [enemy_bailiff, enemy_captain, enemy_cassian, enemy_inquisitor]:
 		en.add_to_group("harrow_enemies")
 		en.enemy_defeated.connect(_on_any_enemy_defeated)
-		en.visible = false
-		en.set_physics_process(false)
-		en.collision_layer = 0
+		_deactivate_enemy(en)
 
 	enemy_cassian.boss_phase_changed.connect(_on_boss_phase_changed)
 	GameState.inquisitor_alerted.connect(_on_inquisitor_alerted)
 
 	_mount_optional_village_kit()
 	GameState.load_game()
-	if GameState.has_saved_pos:
+	GameState.active_scene_path = GameState.ARC1_SCENE_PATH
+	if GameState.has_saved_pos and not GameState.active_quest_id.begins_with("arc2_"):
 		rook.global_position = GameState.saved_player_pos
+		_checkpoint_pos = GameState.saved_player_pos
+	else:
+		_checkpoint_pos = rook.global_position
 
 	_sync_world_to_quest_state()
+	_restore_encounter_from_state()
 
 	if not GameState.cold_open_seen:
 		var cold: Dictionary = DataRegistry.get_dialogue("cold_open")
-		hud.start_cold_open(cold.get("lines", []))
+		hud.start_cold_open(cold.get("lines", []) as Array)
 	else:
 		_sync_objective_text()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	GameState.record_play_tick(delta)
 	_update_nearest_interactable()
 
 
@@ -132,10 +141,13 @@ func _on_interact_triggered() -> void:
 		"npc_father":
 			_start_dialogue("arc1_fathers_stand")
 		"echo_thomas_lantern":
+			GameState.mark_father_fallen()
+			GameState.mark_thomas_removed()
+			beacon_father.set_npc_removed(true)
 			GameState.record_clue(
 				"echo_thomas_lantern",
 				"Grave Echo — Thomas Halden",
-				"'Never mind the Register. You're mine now, boy.' Black-gold Gravefire erupts from the spade."
+				"Beneath the autumn stone, Thomas's final defiance erupts in black-gold Gravefire from the spade."
 			)
 			GameState.grant_skill_direct("gravefire_buried_hands")
 			GameState.add_overburn(24.0)
@@ -161,17 +173,18 @@ func _start_dialogue(dialogue_id: String) -> void:
 	if dlg.is_empty():
 		return
 	_active_dialogue_id = dialogue_id
-	_dialogue_lines = dlg.get("lines", []).duplicate()
+	var raw_lines: Array = dlg.get("lines", []) as Array
+	_dialogue_lines = raw_lines.duplicate()
 	if GameState.is_journal_charred() and dlg.has("charred_warning_line"):
 		_dialogue_lines.append({
 			"speaker": "Memory Ash",
 			"text": String(dlg.get("charred_warning_line", "")),
 		})
-	_dialogue_choices = dlg.get("choices", [])
+	_dialogue_choices = dlg.get("choices", []) as Array
 	_dialogue_idx = 0
 	rook.movement_frozen = true
 	if not _dialogue_lines.is_empty():
-		var line: Dictionary = _dialogue_lines[0]
+		var line: Dictionary = _dialogue_lines[0] as Dictionary
 		var show_choices: Array = _dialogue_choices if (_dialogue_lines.size() == 1) else []
 		hud.show_dialogue_line(String(line.get("speaker", "")), String(line.get("text", "")), show_choices)
 
@@ -179,7 +192,7 @@ func _start_dialogue(dialogue_id: String) -> void:
 func _on_advance_dialogue() -> void:
 	_dialogue_idx += 1
 	if _dialogue_idx < _dialogue_lines.size():
-		var line: Dictionary = _dialogue_lines[_dialogue_idx]
+		var line: Dictionary = _dialogue_lines[_dialogue_idx] as Dictionary
 		var is_last: bool = (_dialogue_idx == _dialogue_lines.size() - 1)
 		var show_choices: Array = _dialogue_choices if (is_last and not _dialogue_choices.is_empty()) else []
 		hud.show_dialogue_line(String(line.get("speaker", "")), String(line.get("text", "")), show_choices)
@@ -211,12 +224,15 @@ func _finish_active_dialogue() -> void:
 			_advance_step_if("reach_tithe_shrine")
 			_activate_enemy(enemy_captain, "harrow_warden_captain")
 		"arc1_fathers_stand":
+			GameState.mark_father_fallen()
+			beacon_father.set_npc_fallen(true)
 			GameState.record_clue(
 				"clue_autumn_candle",
 				"Autumn Candle Stone",
 				"Thomas never marked Rook's birthday—only lit one candle every autumn over a small buried ring."
 			)
 			_advance_step_if("enter_graveyard")
+			GameState.save_game()
 		"arc1_cassian_duel":
 			_advance_step_if("confront_cassian")
 			_activate_enemy(enemy_cassian, "boss_cassian_veyre")
@@ -225,18 +241,82 @@ func _finish_active_dialogue() -> void:
 	_sync_world_to_quest_state()
 
 
+func _deactivate_enemy(en: CharacterBody3D) -> void:
+	en.set("combat_engaged", false)
+	en.visible = false
+	en.set_physics_process(false)
+	en.collision_layer = 0
+
+
 func _activate_enemy(en: CharacterBody3D, enemy_id_str: String) -> void:
+	_checkpoint_pos = rook.global_position
+	_active_enemy_node = en
 	en.visible = true
 	en.set_physics_process(true)
 	en.collision_layer = 4
 	en.load_enemy_config(enemy_id_str)
 	en.begin_duel()
+	GameState.set_active_encounter(enemy_id_str, true)
 	rook.set_target_enemy(en)
 	hud.bind_active_enemy(en)
+	GameState.save_game()
+
+
+func _restore_encounter_from_state() -> void:
+	for en: CharacterBody3D in [enemy_bailiff, enemy_captain, enemy_cassian, enemy_inquisitor]:
+		_deactivate_enemy(en)
+	_active_enemy_node = null
+
+	var eid: String = GameState.active_enemy_id
+	var qid: String = GameState.active_quest_id
+	var sidx: int = GameState.active_step_idx
+
+	if not GameState.active_enemy_engaged or eid == "":
+		if qid == "arc1_q1_parish_parley" and sidx >= 2:
+			eid = "harrow_warden_scout"
+		elif qid == "arc1_q2_return_the_ember" and sidx >= 1:
+			eid = "harrow_warden_captain"
+		elif qid == "arc1_q4_cassian_duel" and sidx >= 1:
+			eid = "boss_cassian_veyre"
+		elif GameState.inquisitor_spawned and GameState.father_fallen and eid == "tithe_inquisitor":
+			eid = "tithe_inquisitor"
+
+	match eid:
+		"harrow_warden_scout":
+			_activate_enemy(enemy_bailiff, "harrow_warden_scout")
+		"harrow_warden_captain":
+			_activate_enemy(enemy_captain, "harrow_warden_captain")
+		"boss_cassian_veyre":
+			_activate_enemy(enemy_cassian, "boss_cassian_veyre")
+		"tithe_inquisitor":
+			_activate_enemy(enemy_inquisitor, "tithe_inquisitor")
+		_:
+			GameState.set_active_encounter("", false)
+			hud.bind_active_enemy(null)
+
+
+func _on_player_defeated() -> void:
+	hud.show_defeat_screen()
+
+
+func _on_retry_checkpoint() -> void:
+	rook.reset_after_defeat(_checkpoint_pos)
+	if _active_enemy_node != null and is_instance_valid(_active_enemy_node):
+		_active_enemy_node.reset_for_checkpoint()
+		rook.set_target_enemy(_active_enemy_node)
+		hud.bind_active_enemy(_active_enemy_node)
+	else:
+		hud.bind_active_enemy(null)
 
 
 func _on_any_enemy_defeated(defeated_id: String) -> void:
-	var rewards: Dictionary = DataRegistry.get_enemy(defeated_id).get("rewards", {})
+	if _active_enemy_node != null and String(_active_enemy_node.get("enemy_id")) == defeated_id:
+		_active_enemy_node = null
+	GameState.set_active_encounter("", false)
+	hud.bind_active_enemy(null)
+
+	var en_data: Dictionary = DataRegistry.get_enemy(defeated_id)
+	var rewards: Dictionary = en_data.get("rewards", {}) as Dictionary
 	GameState.adjust_meters(
 		int(rewards.get("station_delta", 0)),
 		int(rewards.get("legend_delta", 10)),
@@ -255,6 +335,8 @@ func _on_any_enemy_defeated(defeated_id: String) -> void:
 			impact_ctrl.trigger_finisher_cutin("GALLOWMERE EMBER RETURNED", rook.camera)
 		_complete_current_quest()
 	elif defeated_id == "boss_cassian_veyre" and GameState.active_quest_id == "arc1_q4_cassian_duel":
+		GameState.mark_lise_taken()
+		beacon_lise.set_npc_removed(true)
 		if impact_ctrl and impact_ctrl.has_method("trigger_finisher_cutin"):
 			impact_ctrl.trigger_finisher_cutin("LISE TAKEN TO VAUNT", rook.camera)
 		_complete_current_quest()
@@ -266,6 +348,8 @@ func _on_boss_phase_changed(_phase_num: int, cutin_title: String) -> void:
 
 
 func _on_inquisitor_alerted() -> void:
+	if not GameState.father_fallen:
+		return
 	if int(enemy_inquisitor.get("hp")) <= 0 or not enemy_inquisitor.visible:
 		enemy_inquisitor.global_position = rook.global_position + Vector3(0.0, 0.2, -9.0)
 		_activate_enemy(enemy_inquisitor, "tithe_inquisitor")
@@ -274,9 +358,9 @@ func _on_inquisitor_alerted() -> void:
 
 func _advance_step_if(step_id: String) -> void:
 	var q: Dictionary = DataRegistry.get_quest(GameState.active_quest_id)
-	var steps: Array = q.get("steps", [])
+	var steps: Array = q.get("steps", []) as Array
 	if GameState.active_step_idx < steps.size():
-		var cur_step: Dictionary = steps[GameState.active_step_idx]
+		var cur_step: Dictionary = steps[GameState.active_step_idx] as Dictionary
 		if String(cur_step.get("id", "")) == step_id:
 			GameState.active_step_idx += 1
 	_sync_objective_text()
@@ -286,7 +370,7 @@ func _advance_step_if(step_id: String) -> void:
 func _complete_current_quest() -> void:
 	var cur_id: String = GameState.active_quest_id
 	var q: Dictionary = DataRegistry.get_quest(cur_id)
-	var rewards: Dictionary = q.get("rewards", {})
+	var rewards: Dictionary = q.get("rewards", {}) as Dictionary
 	if not rewards.is_empty():
 		GameState.adjust_meters(
 			int(rewards.get("station_delta", 0)),
@@ -305,22 +389,34 @@ func _complete_current_quest() -> void:
 	GameState.complete_quest_and_advance(cur_id, next_id)
 	GameState.saved_player_pos = rook.global_position
 	GameState.save_game()
+
+	# Auto-continue directly into Arc 2 once Arc 1 finishes!
+	if cur_id == "arc1_q5_marsh_sanctuary":
+		if GameState.enter_arc2_preserving_progress():
+			get_tree().change_scene_to_file(GameState.ARC2_SCENE_PATH)
+			return
+
 	_sync_objective_text()
 	_sync_world_to_quest_state()
 
 
 func _sync_objective_text() -> void:
 	if GameState.active_quest_id == "arc1_complete":
-		GameState.set_objective("Arc 1 Complete! Open Menu → Save → Play Arc 2 (Grand Tourney).")
+		GameState.set_objective("Arc 1 Complete! Continue to Arc 2: The Nameless Knight.")
 		return
 	var q: Dictionary = DataRegistry.get_quest(GameState.active_quest_id)
-	var steps: Array = q.get("steps", [])
+	var steps: Array = q.get("steps", []) as Array
 	if GameState.active_step_idx >= 0 and GameState.active_step_idx < steps.size():
-		var step: Dictionary = steps[GameState.active_step_idx]
+		var step: Dictionary = steps[GameState.active_step_idx] as Dictionary
 		GameState.set_objective("[%s] %s" % [String(q.get("title", "Arc 1")), String(step.get("objective", ""))])
 
 
 func _sync_world_to_quest_state() -> void:
+	beacon_father.set_npc_removed(GameState.thomas_removed)
+	if not GameState.thomas_removed:
+		beacon_father.set_npc_fallen(GameState.father_fallen)
+	beacon_lise.set_npc_removed(GameState.lise_taken)
+
 	for b: Node3D in _all_beacons:
 		if b != null and b.has_method("set_beacon_active"):
 			b.set_beacon_active(false)
@@ -354,34 +450,41 @@ func _sync_world_to_quest_state() -> void:
 
 func _on_save_requested() -> void:
 	GameState.saved_player_pos = rook.global_position
+	GameState.active_scene_path = GameState.ARC1_SCENE_PATH
 	GameState.save_game()
 
 
 func _on_load_requested() -> void:
 	if GameState.load_game():
+		if GameState.active_scene_path == GameState.ARC2_SCENE_PATH:
+			get_tree().change_scene_to_file(GameState.ARC2_SCENE_PATH)
+			return
 		if GameState.has_saved_pos:
 			rook.global_position = GameState.saved_player_pos
+			_checkpoint_pos = GameState.saved_player_pos
 		_sync_objective_text()
 		_sync_world_to_quest_state()
+		_restore_encounter_from_state()
 
 
 func _on_new_game_requested() -> void:
 	GameState.reset_new_game()
-	rook.global_position = Vector3(0.0, 0.2, 16.0)
+	rook.reset_after_defeat(Vector3(0.0, 0.2, 16.0))
+	_checkpoint_pos = rook.global_position
+	for en: CharacterBody3D in [enemy_bailiff, enemy_captain, enemy_cassian, enemy_inquisitor]:
+		_deactivate_enemy(en)
+	_active_enemy_node = null
+	hud.bind_active_enemy(null)
 	_sync_objective_text()
 	_sync_world_to_quest_state()
 	var cold: Dictionary = DataRegistry.get_dialogue("cold_open")
-	hud.start_cold_open(cold.get("lines", []))
-
-
-func _on_cycle_lighting() -> void:
-	if env_ctrl and env_ctrl.has_method("cycle_preset"):
-		env_ctrl.cycle_preset()
+	hud.start_cold_open(cold.get("lines", []) as Array)
 
 
 func _on_cycle_quality() -> void:
 	_quality_idx = (_quality_idx + 1) % 3
 	GameState.apply_quality_preset(_quality_idx)
+	GameState.save_settings()
 
 
 func _on_chapter_switch_requested(scene_path: String) -> void:
@@ -391,7 +494,7 @@ func _on_chapter_switch_requested(scene_path: String) -> void:
 
 func _mount_optional_village_kit() -> void:
 	var dir_path: String = "res://assets/environments/gallowmere_village"
-	var dir := DirAccess.open(dir_path)
+	var dir: DirAccess = DirAccess.open(dir_path)
 	if dir == null:
 		return
 	var offset_x: float = -12.0

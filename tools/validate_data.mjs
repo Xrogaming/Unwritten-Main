@@ -96,8 +96,14 @@ export function validateGameData() {
   }
 
   for (const [id, { data }] of quests) {
-    if (typeof data.estimated_minutes !== 'number' || data.estimated_minutes <= 0) {
-      errors.push(`Quest '${id}' missing positive estimated_minutes`);
+    if ('estimated_minutes' in data) {
+      errors.push(`Quest '${id}' still contains estimated_minutes; use measured_seconds/measured_minutes instead`);
+    }
+    if (!('measured_seconds' in data) || (data.measured_seconds !== null && (typeof data.measured_seconds !== 'number' || data.measured_seconds < 0))) {
+      errors.push(`Quest '${id}' must have measured_seconds as null or non-negative number`);
+    }
+    if (!('measured_minutes' in data) || (data.measured_minutes !== null && (typeof data.measured_minutes !== 'number' || data.measured_minutes < 0))) {
+      errors.push(`Quest '${id}' must have measured_minutes as null or non-negative number`);
     }
     if (data.region && !areas.has(data.region)) {
       errors.push(`Quest '${id}' references unknown area '${data.region}'`);

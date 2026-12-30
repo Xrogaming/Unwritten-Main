@@ -11,7 +11,7 @@
     "res://data/enemies/tourney_halberdier.json",
     "res://data/enemies/hedge_knight_ash.json",
     "res://data/enemies/boss_ser_corin_harrow.json",
-    "res://data/enemies/boss_isolde_vael.json"
+    "res://data/enemies/boss_cassian_tourney.json"
   ],
   "areas": [
     "res://data/areas/gallowmere_street_01.json",

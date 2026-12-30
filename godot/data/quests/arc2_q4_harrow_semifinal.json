@@ -4,8 +4,6 @@
   "arc": 2,
   "order": 4,
   "region": "ducal_marches_arc2",
-  "estimated_minutes": 150,
-  "real_minutes": null,
   "dialogue_id": "arc2_corin_semifinal",
   "steps": [
     {
@@ -26,5 +24,7 @@
     "station_delta": 10,
     "legend_delta": 32,
     "skill_points": 2
-  }
+  },
+  "measured_seconds": null,
+  "measured_minutes": null
 }

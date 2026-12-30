@@ -4,8 +4,6 @@
   "arc": 1,
   "order": 2,
   "region": "gallowmere_arc1",
-  "estimated_minutes": 70,
-  "real_minutes": null,
   "dialogue_id": "arc1_warden_camp",
   "steps": [
     {
@@ -26,5 +24,7 @@
     "station_delta": -6,
     "legend_delta": 25,
     "skill_points": 1
-  }
+  },
+  "measured_seconds": null,
+  "measured_minutes": null
 }

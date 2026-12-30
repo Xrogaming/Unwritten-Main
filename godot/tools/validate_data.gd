@@ -19,7 +19,7 @@ func _init() -> void:
 			errors.append("Missing data folder: " + folder)
 			continue
 		dir.list_dir_begin()
-		var fname := dir.get_next()
+		var fname: String = dir.get_next()
 		while fname != "":
 			if not dir.current_is_dir() and fname.ends_with(".json"):
 				var path: String = folder.path_join(fname)

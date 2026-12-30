@@ -3,8 +3,6 @@
   "title": "Ash on the Spade",
   "arc": 1,
   "region": "gallowmere_street_01",
-  "estimated_minutes": 10,
-  "real_minutes": null,
   "dialogue_id": "gallowmere_intro",
   "steps": [
     {
@@ -23,5 +21,7 @@
       "enemy_id": "harrow_warden_scout",
       "trigger_type": "enemy_defeated"
     }
-  ]
+  ],
+  "measured_seconds": null,
+  "measured_minutes": null
 }

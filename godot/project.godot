@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Unwritten: The Gravedigger's Crown"
 config/description="Arc 1: The Gravedigger — Gallowmere, Core Combat, Gravefire & Cassian Duel"
-run/main_scene="res://scenes/arc1/gallowmere_arc1.tscn"
+run/main_scene="res://scenes/ui/title_screen.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
 
@@ -20,6 +20,7 @@ config/icon="res://icon.svg"
 
 DataRegistry="*res://scripts/core/data_registry.gd"
 GameState="*res://scripts/core/game_state.gd"
+AudioManager="*res://scripts/core/audio_manager.gd"
 
 [display]
 

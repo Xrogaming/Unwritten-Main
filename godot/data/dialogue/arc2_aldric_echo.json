@@ -1,9 +1,9 @@
 {
   "id": "arc2_aldric_echo",
-  "title": "Ash Crypt — Ser Aldric the Ash-Oath",
+  "title": "Ash Crypt — Ser Garrick the Ash-Oath",
   "lines": [
     {
-      "speaker": "Ser Aldric",
+      "speaker": "Ser Garrick",
       "text": "Twenty winters ago a knight knelt here with no Name on the Register. They broke his shield and buried his bell in ash."
     },
     {
@@ -11,7 +11,7 @@
       "text": "I'm not kneeling. And I won't leave my sister to the same silence."
     },
     {
-      "speaker": "Ser Aldric",
+      "speaker": "Ser Garrick",
       "text": "Then earn the bell's toll against cold steel, Nameless boy."
     }
   ],
@@ -21,14 +21,14 @@
       "label": "[Legend +10] Swear to keep the crypt unmarked from tithe men.",
       "station_delta": 0,
       "legend_delta": 10,
-      "reply": "Aldric lowers his visor slowly. 'Then let the dead judge your edge.'"
+      "reply": "Garrick lowers his visor slowly. 'Then let the dead judge your edge.'"
     },
     {
       "id": "vow_name",
       "label": "[Station +6] Demand his sworn testimony for the herald.",
       "station_delta": 6,
       "legend_delta": 0,
-      "reply": "Aldric smiles grimly. 'Court ink fades faster than ash. Show me steel first.'"
+      "reply": "Garrick smiles grimly. 'Court ink fades faster than ash. Show me steel first.'"
     }
   ],
   "charred_warning_line": "A cracked bell... echoing inside my own ribs... [Journal Overburn >= 65%: Memory charred!]"

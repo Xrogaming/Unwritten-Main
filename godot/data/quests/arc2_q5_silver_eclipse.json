@@ -1,24 +1,22 @@
 {
   "id": "arc2_q5_silver_eclipse",
-  "title": "Silver Eclipse",
+  "title": "The Nameless Duel",
   "arc": 2,
   "order": 5,
   "region": "ducal_marches_arc2",
-  "estimated_minutes": 170,
-  "real_minutes": null,
   "dialogue_id": "arc2_isolde_finale",
   "steps": [
     {
       "id": "confront_isolde",
-      "objective": "Face Lady Isolde Vael in the Grand Tourney Final.",
+      "objective": "Speak with Princess Isolde before entering the Grand Tourney Final.",
       "trigger_type": "interact",
       "target_id": "npc_isolde",
       "dialogue_id": "arc2_isolde_finale"
     },
     {
-      "id": "defeat_isolde",
-      "objective": "Weather Silver Eclipse and claim passage to Vaunt.",
-      "enemy_id": "boss_isolde_vael",
+      "id": "defeat_cassian_final",
+      "objective": "Defeat Lord Cassian Veyre in the Tourney Final to enter Vaunt.",
+      "enemy_id": "boss_cassian_tourney",
       "trigger_type": "enemy_defeated"
     }
   ],
@@ -26,5 +24,7 @@
     "station_delta": 18,
     "legend_delta": 40,
     "skill_points": 3
-  }
+  },
+  "measured_seconds": null,
+  "measured_minutes": null
 }

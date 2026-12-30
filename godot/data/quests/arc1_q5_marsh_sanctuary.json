@@ -4,8 +4,6 @@
   "arc": 1,
   "order": 5,
   "region": "gallowmere_arc1",
-  "estimated_minutes": 85,
-  "real_minutes": null,
   "dialogue_id": "arc1_marsh_bram_sable",
   "steps": [
     {
@@ -26,5 +24,7 @@
     "station_delta": 0,
     "legend_delta": 15,
     "skill_points": 1
-  }
+  },
+  "measured_seconds": null,
+  "measured_minutes": null
 }

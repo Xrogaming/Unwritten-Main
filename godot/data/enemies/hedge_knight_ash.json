@@ -1,41 +1,45 @@
 {
   "id": "hedge_knight_ash",
-  "name": "Ser Aldric the Ash-Oath",
+  "name": "Ser Garrick the Ash-Oath",
   "house": "Hedge",
   "magic_school": "iron",
   "is_boss": false,
   "visual": {
-    "vrm_path": "res://assets/characters/aldric/aldric.vrm",
-    "weapon_path": "res://assets/weapons/aldric_greatsword.glb",
+    "vrm_path": "res://assets/characters/garrick/garrick.vrm",
+    "weapon_path": "res://assets/weapons/garrick_greatsword.glb",
     "tint": "#45424a"
   },
   "stats": {
-    "max_hp": 310,
-    "max_posture": 135,
-    "move_speed": 3.6,
-    "aggro_range": 17.0,
-    "attack_range": 2.75
+    "max_hp": 420,
+    "max_posture": 165,
+    "move_speed": 3.85,
+    "aggro_range": 18.0,
+    "attack_range": 2.8,
+    "guard_chance": 0.48,
+    "dodge_chance": 0.14
   },
   "attacks": [
     {
       "id": "ash_guard_cut",
       "name": "Vigil Cut",
-      "windup_sec": 0.56,
+      "windup_sec": 0.52,
       "active_sec": 0.18,
-      "recovery_sec": 0.5,
+      "recovery_sec": 0.48,
       "damage": 26,
       "posture_damage": 30,
-      "parryable": true
+      "parryable": true,
+      "dodge_only": false
     },
     {
       "id": "oath_breaker",
-      "name": "Ash-Oath Thrust",
-      "windup_sec": 0.72,
+      "name": "Ash-Oath Cleave (DODGE!)",
+      "windup_sec": 0.78,
       "active_sec": 0.22,
-      "recovery_sec": 0.65,
-      "damage": 34,
-      "posture_damage": 38,
-      "parryable": true
+      "recovery_sec": 0.68,
+      "damage": 40,
+      "posture_damage": 55,
+      "parryable": false,
+      "dodge_only": true
     }
   ],
   "rewards": {

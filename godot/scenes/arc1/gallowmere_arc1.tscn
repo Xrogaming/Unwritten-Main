@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://scripts/arc1/gallowmere_arc1_main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/environment/benchmark_environment.gd" id="2_env"]
@@ -162,9 +162,9 @@ emission_energy_multiplier = 2.2
 
 [sub_resource type="CylinderMesh" id="Mesh_beacon_pillar"]
 material = SubResource("Mat_beacon_gold")
-top_radius = 0.22
-bottom_radius = 0.45
-height = 2.4
+top_radius = 0.08
+bottom_radius = 0.14
+height = 0.55
 
 [node name="GallowmereArc1" type="Node3D"]
 script = ExtResource("1_main")
@@ -462,7 +462,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -15.5)
 script = ExtResource("5_beacon")
 interact_id = "npc_father"
 prompt_label = "TALK: Thomas"
-npc_archetype = "bram"
+npc_archetype = "thomas"
 
 [node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/FatherGraveBeacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -514,4 +514,4 @@ mesh = SubResource("Mesh_beacon_pillar")
 
 [node name="TouchHUD" parent="." instance=ExtResource("10_hud_scn")]
 player_path = NodePath("../Rook")
-enemy_path = NodePath("../Enemies/HarrowBailiff")
+enemy_path = NodePath("")
