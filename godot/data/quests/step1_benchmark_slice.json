@@ -1,0 +1,27 @@
+{
+  "id": "step1_benchmark_slice",
+  "title": "Ash on the Spade",
+  "arc": 1,
+  "region": "gallowmere_street_01",
+  "estimated_minutes": 10,
+  "real_minutes": null,
+  "dialogue_id": "gallowmere_intro",
+  "steps": [
+    {
+      "id": "inspect_street",
+      "objective": "Walk Old Parish Row and test lighting in Noon, Rain, and Candlelight.",
+      "trigger_type": "area_enter"
+    },
+    {
+      "id": "confront_bailiff",
+      "objective": "Stand between the House Harrow Bailiff and the unmarked grave.",
+      "trigger_type": "dialogue_complete"
+    },
+    {
+      "id": "defeat_bailiff",
+      "objective": "Break the Bailiff's posture using Parry, Stances, and Gravefire.",
+      "enemy_id": "harrow_warden_scout",
+      "trigger_type": "enemy_defeated"
+    }
+  ]
+}

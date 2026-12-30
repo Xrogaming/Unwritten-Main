@@ -1,0 +1,72 @@
+{
+  "id": "rook_halden",
+  "name": "Rook Halden",
+  "age": 18,
+  "station": "unwritten",
+  "weapon": {
+    "id": "fathers_spade",
+    "name": "Father's Grave Spade",
+    "reforged_name": "Mourner",
+    "asset_path": "res://assets/weapons/spade_mourner.glb"
+  },
+  "visual": {
+    "vrm_path": "res://assets/characters/rook/rook.vrm",
+    "face_shadow_map_path": "res://assets/characters/rook/rook_face_shadow_sdf.png",
+    "shader_path": "res://shaders/anime_character_cel.gdshader",
+    "outline_shader_path": "res://shaders/anime_outline_hull.gdshader"
+  },
+  "stats": {
+    "max_hp": 120,
+    "max_posture": 100,
+    "max_ember": 100,
+    "move_speed": 4.6,
+    "sprint_speed": 7.2,
+    "dodge_speed": 10.5,
+    "dodge_iframes_sec": 0.28,
+    "input_buffer_sec": 0.15,
+    "parry_window_sec": 0.22
+  },
+  "stances": {
+    "digger": {
+      "label": "Digger",
+      "description": "Low sweeps and earth-kick stagger.",
+      "damage_mult": 1.0,
+      "posture_mult": 1.25,
+      "guard_efficiency": 0.75
+    },
+    "knight": {
+      "label": "Knight",
+      "description": "Disciplined guard and crisp counter-parries.",
+      "damage_mult": 0.95,
+      "posture_mult": 1.05,
+      "guard_efficiency": 1.25
+    },
+    "cinder": {
+      "label": "Cinder",
+      "description": "Aggressive black-gold flame arcs at higher Overburn risk.",
+      "damage_mult": 1.35,
+      "posture_mult": 1.15,
+      "guard_efficiency": 0.55
+    }
+  },
+  "gravefire_skills": [
+    {
+      "id": "echo_step",
+      "name": "Echo Step",
+      "ember_cost": 22,
+      "overburn_gain": 18,
+      "damage": 32,
+      "posture_damage": 28,
+      "description": "Dash through incoming steel as black-gold fire."
+    },
+    {
+      "id": "buried_hands",
+      "name": "Buried Hands",
+      "ember_cost": 30,
+      "overburn_gain": 26,
+      "damage": 24,
+      "posture_damage": 45,
+      "description": "Earthen ash-arms erupt from the mud to restrain the target."
+    }
+  ]
+}

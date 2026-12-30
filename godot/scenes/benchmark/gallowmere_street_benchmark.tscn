@@ -1,0 +1,290 @@
+[gd_scene load_steps=29 format=3]
+
+[ext_resource type="Script" path="res://scripts/benchmark/gallowmere_benchmark_main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/environment/benchmark_environment.gd" id="2_env"]
+[ext_resource type="Script" path="res://scripts/characters/rook_controller.gd" id="3_rook"]
+[ext_resource type="Script" path="res://scripts/characters/harrow_enemy.gd" id="4_enemy"]
+[ext_resource type="Shader" path="res://shaders/stylized_world_cel.gdshader" id="5_world_sh"]
+[ext_resource type="Shader" path="res://shaders/anime_character_cel.gdshader" id="6_char_sh"]
+[ext_resource type="Shader" path="res://shaders/gravefire_vfx.gdshader" id="7_vfx_sh"]
+[ext_resource type="PackedScene" path="res://scenes/vfx/impact_frame_controller.tscn" id="8_impact_scn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_hud.tscn" id="9_hud_scn"]
+
+[sub_resource type="Environment" id="Environment_gallow"]
+background_mode = 1
+background_color = Color(0.18, 0.22, 0.29, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.24, 0.29, 0.36, 1)
+ambient_light_energy = 0.65
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.18
+fog_enabled = true
+fog_light_color = Color(0.33, 0.39, 0.46, 1)
+fog_density = 0.024
+
+[sub_resource type="ShaderMaterial" id="Mat_cobble"]
+render_priority = 0
+shader = ExtResource("5_world_sh")
+shader_parameter/base_tint = Color(0.32, 0.31, 0.3, 1)
+shader_parameter/has_albedo_texture = false
+shader_parameter/uv_scale = Vector2(8, 12)
+shader_parameter/shadow_tint = Color(0.22, 0.24, 0.34, 1)
+shader_parameter/cel_threshold = 0.12
+shader_parameter/cel_softness = 0.08
+shader_parameter/rain_wetness = 0.9
+shader_parameter/puddle_contrast = 0.4
+
+[sub_resource type="ShaderMaterial" id="Mat_cottage"]
+render_priority = 0
+shader = ExtResource("5_world_sh")
+shader_parameter/base_tint = Color(0.46, 0.4, 0.34, 1)
+shader_parameter/has_albedo_texture = false
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/shadow_tint = Color(0.24, 0.24, 0.33, 1)
+shader_parameter/cel_threshold = 0.1
+shader_parameter/cel_softness = 0.07
+shader_parameter/rain_wetness = 0.9
+shader_parameter/puddle_contrast = 0.3
+
+[sub_resource type="ShaderMaterial" id="Mat_stone"]
+render_priority = 0
+shader = ExtResource("5_world_sh")
+shader_parameter/base_tint = Color(0.42, 0.44, 0.46, 1)
+shader_parameter/has_albedo_texture = false
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/shadow_tint = Color(0.22, 0.24, 0.32, 1)
+shader_parameter/cel_threshold = 0.14
+shader_parameter/cel_softness = 0.06
+shader_parameter/rain_wetness = 0.9
+shader_parameter/puddle_contrast = 0.3
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(44, 1, 56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = SubResource("Mat_cobble")
+size = Vector3(44, 1, 56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_house"]
+material = SubResource("Mat_cottage")
+size = Vector3(6.5, 5.2, 8.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gravestone"]
+material = SubResource("Mat_stone")
+size = Vector3(0.85, 1.45, 0.28)
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_rain"]
+emission_shape = 3
+emission_box_extents = Vector3(16, 1, 16)
+direction = Vector3(-0.15, -1, 0.05)
+spread = 4.0
+initial_velocity_min = 14.0
+initial_velocity_max = 18.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_raindrop"]
+size = Vector3(0.02, 0.55, 0.02)
+
+[sub_resource type="CapsuleShape3D" id="CapShape_char"]
+radius = 0.38
+height = 1.75
+
+[sub_resource type="ShaderMaterial" id="Mat_rook"]
+render_priority = 0
+shader = ExtResource("6_char_sh")
+shader_parameter/albedo_color = Color(0.22, 0.21, 0.25, 1)
+shader_parameter/shadow_tint = Color(0.12, 0.12, 0.2, 1)
+shader_parameter/midtone_tint = Color(0.55, 0.53, 0.62, 1)
+shader_parameter/rim_color = Color(0.95, 0.78, 0.38, 1)
+shader_parameter/rain_wetness = 0.9
+
+[sub_resource type="CapsuleMesh" id="CapMesh_rook"]
+material = SubResource("Mat_rook")
+radius = 0.34
+height = 1.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_spade"]
+size = Vector3(0.12, 1.65, 0.22)
+
+[sub_resource type="ShaderMaterial" id="Mat_gravefire"]
+render_priority = 0
+shader = ExtResource("7_vfx_sh")
+shader_parameter/has_flipbook_texture = false
+shader_parameter/intensity = 2.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_vfx"]
+material = SubResource("Mat_gravefire")
+size = Vector2(2.2, 2.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_hitbox"]
+size = Vector3(2.1, 1.6, 2.4)
+
+[sub_resource type="ShaderMaterial" id="Mat_harrow"]
+render_priority = 0
+shader = ExtResource("6_char_sh")
+shader_parameter/albedo_color = Color(0.52, 0.2, 0.22, 1)
+shader_parameter/shadow_tint = Color(0.2, 0.1, 0.16, 1)
+shader_parameter/rim_color = Color(0.8, 0.85, 0.95, 1)
+shader_parameter/rain_wetness = 0.9
+
+[sub_resource type="CapsuleMesh" id="CapMesh_harrow"]
+material = SubResource("Mat_harrow")
+radius = 0.4
+height = 1.85
+
+[node name="GallowmereStreetBenchmark" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="BenchmarkEnvironment" type="Node" parent="."]
+script = ExtResource("2_env")
+sun_path = NodePath("../SunLight")
+world_env_path = NodePath("../WorldEnvironment")
+rain_particles_path = NodePath("../RainParticles")
+lanterns_group_path = NodePath("../Lanterns")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.32, 0.38, 0, 0.766, 0.642, -0.5, -0.556, 0.663, 0, 12, 0)
+light_color = Color(0.61, 0.71, 0.81, 1)
+light_energy = 0.75
+shadow_enabled = true
+directional_shadow_max_distance = 45.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_gallow")
+
+[node name="RainParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 11, 0)
+amount = 450
+lifetime = 0.85
+visibility_aabb = AABB(-18, -12, -18, 36, 14, 36)
+process_material = SubResource("PartMat_rain")
+draw_pass_1 = SubResource("BoxMesh_raindrop")
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="LanternWest" type="OmniLight3D" parent="Lanterns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 3.2, 3.0)
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 1.8
+omni_range = 10.5
+
+[node name="LanternEast" type="OmniLight3D" parent="Lanterns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 3.2, -3.5)
+light_color = Color(1, 0.74, 0.38, 1)
+light_energy = 1.8
+omni_range = 10.5
+
+[node name="GallowmereStreet" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="GallowmereStreet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GallowmereStreet/Ground"]
+shape = SubResource("BoxShape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="GallowmereStreet/Ground"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="CottageLeft1" type="MeshInstance3D" parent="GallowmereStreet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 2.6, 4.0)
+mesh = SubResource("BoxMesh_house")
+
+[node name="CottageLeft2" type="MeshInstance3D" parent="GallowmereStreet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 2.6, -7.5)
+mesh = SubResource("BoxMesh_house")
+
+[node name="CottageRight1" type="MeshInstance3D" parent="GallowmereStreet"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 2.6, 2.0)
+mesh = SubResource("BoxMesh_house")
+
+[node name="Gravestone1" type="MeshInstance3D" parent="GallowmereStreet"]
+transform = Transform3D(0.98, 0, 0.17, 0, 1, 0, -0.17, 0, 0.98, 4.2, 0.7, -6.5)
+mesh = SubResource("BoxMesh_gravestone")
+
+[node name="Gravestone2" type="MeshInstance3D" parent="GallowmereStreet"]
+transform = Transform3D(0.96, 0, -0.25, 0, 1, 0, 0.25, 0, 0.96, 5.8, 0.7, -8.0)
+mesh = SubResource("BoxMesh_gravestone")
+
+[node name="OptionalMegaKitMount" type="Node3D" parent="GallowmereStreet"]
+
+[node name="Rook" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 7.0)
+collision_layer = 2
+script = ExtResource("3_rook")
+impact_controller_path = NodePath("../ImpactFrameController")
+target_enemy_path = NodePath("../HarrowBailiff")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapShape_char")
+
+[node name="CameraPivot" type="Node3D" parent="Rook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Rook/CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0)
+spring_length = 4.6
+
+[node name="Camera3D" type="Camera3D" parent="Rook/CameraPivot/SpringArm3D"]
+current = true
+fov = 62.0
+
+[node name="VisualRoot" type="Node3D" parent="Rook"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="FallbackBody" type="MeshInstance3D" parent="Rook/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapMesh_rook")
+
+[node name="SpadePivot" type="Node3D" parent="Rook/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.0, 0.35)
+
+[node name="FallbackSpade" type="MeshInstance3D" parent="Rook/VisualRoot/SpadePivot"]
+mesh = SubResource("BoxMesh_spade")
+
+[node name="GravefireBurst" type="MeshInstance3D" parent="Rook/VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.8)
+mesh = SubResource("QuadMesh_vfx")
+
+[node name="AttackHitbox" type="Area3D" parent="Rook/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 1.3)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rook/VisualRoot/AttackHitbox"]
+shape = SubResource("BoxShape_hitbox")
+
+[node name="HarrowBailiff" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -5.0)
+collision_layer = 4
+script = ExtResource("4_enemy")
+player_path = NodePath("../Rook")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HarrowBailiff"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapShape_char")
+
+[node name="VisualRoot" type="Node3D" parent="HarrowBailiff"]
+
+[node name="FallbackBody" type="MeshInstance3D" parent="HarrowBailiff/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("CapMesh_harrow")
+
+[node name="TelegraphRing" type="MeshInstance3D" parent="HarrowBailiff/VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
+mesh = SubResource("QuadMesh_vfx")
+
+[node name="WeaponPivot" type="Node3D" parent="HarrowBailiff/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
+
+[node name="FallbackHalberd" type="MeshInstance3D" parent="HarrowBailiff/VisualRoot/WeaponPivot"]
+mesh = SubResource("BoxMesh_spade")
+
+[node name="ImpactFrameController" parent="." instance=ExtResource("8_impact_scn")]
+
+[node name="TouchHUD" parent="." instance=ExtResource("9_hud_scn")]
+player_path = NodePath("../Rook")
+enemy_path = NodePath("../HarrowBailiff")

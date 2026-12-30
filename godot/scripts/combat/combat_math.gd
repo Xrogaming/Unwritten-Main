@@ -1,0 +1,51 @@
+class_name CombatMath
+extends RefCounted
+
+# Deterministic pure combat math for Unwritten: The Gravedigger's Crown.
+# Shared between runtime combat controllers and headless automated tests.
+
+
+static func compute_attack_damage(base_damage: float, stance_data: Dictionary, is_heavy: bool, is_finisher: bool) -> int:
+	var mult := float(stance_data.get("damage_mult", 1.0))
+	var heavy_mult := 1.55 if is_heavy else 1.0
+	var finisher_mult := 2.4 if is_finisher else 1.0
+	return maxi(1, int(round(base_damage * mult * heavy_mult * finisher_mult)))
+
+
+static func compute_posture_damage(base_posture: float, stance_data: Dictionary, is_heavy: bool) -> float:
+	var mult := float(stance_data.get("posture_mult", 1.0))
+	var heavy_mult := 1.6 if is_heavy else 1.0
+	return base_posture * mult * heavy_mult
+
+
+static func evaluate_defend(parry_elapsed: float, parry_window: float, is_blocking: bool, incoming_damage: int, incoming_posture: float, stance_data: Dictionary) -> Dictionary:
+	if parry_elapsed >= 0.0 and parry_elapsed <= parry_window:
+		return {
+			"result": "parry",
+			"hp_damage": 0,
+			"self_posture": 0.0,
+			"attacker_posture": incoming_posture * 1.45,
+		}
+	if is_blocking:
+		var guard_eff := float(stance_data.get("guard_efficiency", 1.0))
+		var chip := int(round(float(incoming_damage) * clampf(0.35 / maxf(guard_eff, 0.25), 0.1, 0.6)))
+		var posture_cost := incoming_posture / maxf(guard_eff, 0.4)
+		return {
+			"result": "block",
+			"hp_damage": chip,
+			"self_posture": posture_cost,
+			"attacker_posture": 0.0,
+		}
+	return {
+		"result": "hit",
+		"hp_damage": incoming_damage,
+		"self_posture": incoming_posture * 0.65,
+		"attacker_posture": 0.0,
+	}
+
+
+static func compute_overburn_after_cast(current_overburn: float, skill_data: Dictionary, stance_id: String) -> float:
+	var gain := float(skill_data.get("overburn_gain", 15.0))
+	if stance_id == "cinder":
+		gain *= 1.2
+	return clampf(current_overburn + gain, 0.0, 100.0)

@@ -1,0 +1,247 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/touch_hud.gd" id="1_hud"]
+
+[node name="TouchHUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="TopLeft" type="MarginContainer" parent="."]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 420.0
+offset_bottom = 150.0
+mouse_filter = 2
+
+[node name="VBox" type="VBoxContainer" parent="TopLeft"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HPBar" type="ProgressBar" parent="TopLeft/VBox"]
+custom_minimum_size = Vector2(300, 18)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="PostureBar" type="ProgressBar" parent="TopLeft/VBox"]
+custom_minimum_size = Vector2(260, 10)
+layout_mode = 2
+value = 0.0
+show_percentage = false
+
+[node name="EmberBar" type="ProgressBar" parent="TopLeft/VBox"]
+custom_minimum_size = Vector2(260, 12)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="StatusLabel" type="Label" parent="TopLeft/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Stance: Digger | Overburn: 0% | Station: 0 | Legend: 10"
+
+[node name="TopCenter" type="CenterContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 16.0
+offset_right = 200.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="EnemyBox" type="VBoxContainer" parent="TopCenter"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+
+[node name="EnemyName" type="Label" parent="TopCenter/EnemyBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "House Harrow Bailiff"
+horizontal_alignment = 1
+
+[node name="EnemyHPBar" type="ProgressBar" parent="TopCenter/EnemyBox"]
+custom_minimum_size = Vector2(340, 14)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="EnemyPostureBar" type="ProgressBar" parent="TopCenter/EnemyBox"]
+custom_minimum_size = Vector2(340, 8)
+layout_mode = 2
+value = 0.0
+show_percentage = false
+
+[node name="TopRight" type="MarginContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -410.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 160.0
+grow_horizontal = 0
+
+[node name="VBox" type="VBoxContainer" parent="TopRight"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FPSLabel" type="Label" parent="TopRight/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "FPS: 60 | RAIN"
+horizontal_alignment = 2
+
+[node name="ObjectiveLabel" type="Label" parent="TopRight/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Walk Old Parish Row."
+horizontal_alignment = 2
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="TopRight/VBox"]
+layout_mode = 2
+alignment = 2
+
+[node name="LightingButton" type="Button" parent="TopRight/VBox/Buttons"]
+layout_mode = 2
+text = "Cycle Lighting"
+
+[node name="QualityButton" type="Button" parent="TopRight/VBox/Buttons"]
+layout_mode = 2
+text = "Quality: Balanced"
+
+[node name="DialoguePanel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -180.0
+offset_right = 360.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Margin" type="MarginContainer" parent="DialoguePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="DialoguePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Speaker" type="Label" parent="DialoguePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.75, 0.3, 1)
+theme_override_font_sizes/font_size = 16
+text = "Speaker"
+
+[node name="LineText" type="Label" parent="DialoguePanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Dialogue text"
+autowrap_mode = 2
+
+[node name="NextButton" type="Button" parent="DialoguePanel/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Continue"
+
+[node name="TouchControls" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftStickBase" type="Panel" parent="TouchControls"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -186.0
+offset_right = 176.0
+offset_bottom = -46.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Knob" type="ColorRect" parent="TouchControls/LeftStickBase"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 48.0
+offset_right = 92.0
+offset_bottom = 92.0
+mouse_filter = 2
+color = Color(0.95, 0.78, 0.36, 0.8)
+
+[node name="Buttons" type="Control" parent="TouchControls"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -230.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="LightBtn" type="Button" parent="TouchControls/Buttons"]
+offset_left = 140.0
+offset_top = 120.0
+offset_right = 216.0
+offset_bottom = 186.0
+text = "Light"
+
+[node name="HeavyBtn" type="Button" parent="TouchControls/Buttons"]
+offset_left = 224.0
+offset_top = 86.0
+offset_right = 300.0
+offset_bottom = 152.0
+text = "Heavy"
+
+[node name="ParryBtn" type="Button" parent="TouchControls/Buttons"]
+offset_left = 54.0
+offset_top = 126.0
+offset_right = 130.0
+offset_bottom = 188.0
+text = "Parry"
+
+[node name="DodgeBtn" type="Button" parent="TouchControls/Buttons"]
+offset_left = 224.0
+offset_top = 16.0
+offset_right = 300.0
+offset_bottom = 76.0
+text = "Dodge"
+
+[node name="SkillBtn" type="Button" parent="TouchControls/Buttons"]
+offset_left = 132.0
+offset_top = 34.0
+offset_right = 214.0
+offset_bottom = 96.0
+text = "Echo"
+
+[node name="StanceBtn" type="Button" parent="TouchControls/Buttons"]
+offset_left = 40.0
+offset_top = 48.0
+offset_right = 118.0
+offset_bottom = 104.0
+text = "Stance"
+
+[node name="LockBtn" type="Button" parent="TouchControls/Buttons"]
+offset_left = 40.0
+offset_top = -6.0
+offset_right = 118.0
+offset_bottom = 38.0
+text = "Lock"

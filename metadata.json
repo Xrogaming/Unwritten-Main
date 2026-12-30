@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Unwritten: The Gravedigger's Crown",
+  "description": "Godot 4 Mobile anime action RPG project files, shaders, data schemas, and Step 1 Gallowmere visual benchmark.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

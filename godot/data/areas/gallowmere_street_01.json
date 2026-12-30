@@ -1,0 +1,55 @@
+{
+  "id": "gallowmere_street_01",
+  "name": "Gallowmere — Old Parish Row",
+  "region": "Gallowmere",
+  "scene_path": "res://scenes/benchmark/gallowmere_street_benchmark.tscn",
+  "village_asset_dir": "res://assets/environments/gallowmere_village/",
+  "lighting_presets": {
+    "noon_sun": {
+      "label": "Noon Sun",
+      "sun_energy": 1.45,
+      "sun_color": "#fff2d8",
+      "sun_pitch_deg": -52.0,
+      "ambient_color": "#6f7d96",
+      "ambient_energy": 0.55,
+      "fog_enabled": true,
+      "fog_density": 0.008,
+      "fog_color": "#9aa8b8",
+      "rain_wetness": 0.1,
+      "rain_active": false,
+      "lantern_energy": 0.0
+    },
+    "rain": {
+      "label": "Gallowmere Rain",
+      "sun_energy": 0.65,
+      "sun_color": "#9bb4cf",
+      "sun_pitch_deg": -38.0,
+      "ambient_color": "#3d4959",
+      "ambient_energy": 0.65,
+      "fog_enabled": true,
+      "fog_density": 0.028,
+      "fog_color": "#556475",
+      "rain_wetness": 0.92,
+      "rain_active": true,
+      "lantern_energy": 1.8
+    },
+    "candlelight": {
+      "label": "Candlelight Night",
+      "sun_energy": 0.22,
+      "sun_color": "#6d83b5",
+      "sun_pitch_deg": -28.0,
+      "ambient_color": "#1a2030",
+      "ambient_energy": 0.35,
+      "fog_enabled": true,
+      "fog_density": 0.022,
+      "fog_color": "#1b2130",
+      "rain_wetness": 0.45,
+      "rain_active": false,
+      "lantern_energy": 3.4
+    }
+  },
+  "spawns": {
+    "rook": [0.0, 0.2, 8.0],
+    "harrow_scout": [0.0, 0.2, -5.5]
+  }
+}
