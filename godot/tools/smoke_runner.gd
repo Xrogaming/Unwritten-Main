@@ -69,6 +69,11 @@ func _ready() -> void:
 				env_ctrl.apply_preset("rain")
 				ok = _check(GameState.active_lighting_preset == "rain", "Switched lighting to rain") and ok
 
+			var dressing: Node = arc1_inst.get_node_or_null("AnimeWorldDressing")
+			var we: WorldEnvironment = arc1_inst.get_node_or_null("WorldEnvironment") as WorldEnvironment
+			ok = _check(dressing != null, "Anime world dressing (trees, grass, lanterns) spawned") and ok
+			ok = _check(we != null and we.environment != null and we.environment.background_mode == Environment.BG_SKY, "Panoramic anime skybox mounted") and ok
+
 			var rook_node: Node = arc1_inst.get_node_or_null("Rook")
 			var cassian_node: Node = arc1_inst.get_node_or_null("Enemies/CassianVeyre")
 			ok = _check(rook_node != null and cassian_node != null, "Rook and CassianVeyre present in Arc 1") and ok

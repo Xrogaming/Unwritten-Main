@@ -1,7 +1,10 @@
 extends Node
 
 # Switches Step 1 & Arc 1 lighting between Noon Sun, Rain, and Candlelight Night,
-# synchronizing sun, fog, lanterns, rain particles, cel wetness, and painted world textures.
+# mounts panoramic Genshin-style anime skies, brightens & tiles painted world textures,
+# and builds lush anime foliage, meadow grass verges, lanterns, fences, and marsh dressing.
+
+const WORLD_SHADER: Shader = preload("res://shaders/stylized_world_cel.gdshader")
 
 @export var area_id: String = "gallowmere_street_01"
 @export var sun_path: NodePath
@@ -18,7 +21,9 @@ func _ready() -> void:
 	_area_data = DataRegistry.get_area(area_id)
 	if _area_data.is_empty():
 		_area_data = DataRegistry.get_area("gallowmere_street_01")
-	_apply_painted_world_textures(get_parent())
+	var parent_root: Node = get_parent()
+	_apply_painted_world_textures(parent_root)
+	_build_anime_world_dressing(parent_root)
 	apply_preset("rain")
 
 
@@ -28,6 +33,19 @@ static func _safe_tex(res_path: String) -> Texture2D:
 	return null
 
 
+static func _make_world_mat(tex: Texture2D, tint: Color, uv_scale: Vector2, wetness: float = 0.35) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = WORLD_SHADER
+	sm.set_shader_parameter("base_tint", tint)
+	sm.set_shader_parameter("shadow_tint", Color(0.40, 0.43, 0.58, 1.0))
+	sm.set_shader_parameter("uv_scale", uv_scale)
+	sm.set_shader_parameter("rain_wetness", wetness)
+	if tex != null:
+		sm.set_shader_parameter("albedo_texture", tex)
+		sm.set_shader_parameter("has_albedo_texture", true)
+	return sm
+
+
 func _apply_painted_world_textures(root_node: Node) -> void:
 	if root_node == null:
 		return
@@ -35,12 +53,13 @@ func _apply_painted_world_textures(root_node: Node) -> void:
 		"cobble": _safe_tex("res://assets/textures/world/cobble_albedo.png"),
 		"cottage": _safe_tex("res://assets/textures/world/cottage_albedo.png"),
 		"roof": _safe_tex("res://assets/textures/world/roof_slate_albedo.png"),
+		"roof_copper": _safe_tex("res://assets/textures/world/roof_copper_patina.png"),
 		"grave": _safe_tex("res://assets/textures/world/gravestone_albedo.png"),
 		"grave_rune": _safe_tex("res://assets/textures/world/gravestone_rune_glow.png"),
 		"shrine": _safe_tex("res://assets/textures/world/shrine_marble_cracked.png"),
-		"marsh": _safe_tex("res://assets/textures/world/marsh_mud_painted.png"),
 		"fire": _safe_tex("res://assets/textures/vfx/gravefire_flipbook_4x4.png"),
 		"glass": _safe_tex("res://assets/textures/world/cottage_stained_glass.png"),
+		"door": _safe_tex("res://assets/textures/world/cottage_door_carved.png"),
 		"banner": _safe_tex("res://assets/textures/world/banner_harrow_torn.png"),
 		"gold_inlay": _safe_tex("res://assets/textures/world/shrine_gold_inlay.png"),
 	}
@@ -59,30 +78,38 @@ func _bind_textures_recursive(node: Node, tex_map: Dictionary) -> void:
 				if (nlow.contains("ground") or p_low.contains("ground")) and tex_map.get("cobble") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("cobble"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-				elif nlow.contains("hut") and tex_map.get("marsh") != null:
-					sm.set_shader_parameter("albedo_texture", tex_map.get("marsh"))
+					sm.set_shader_parameter("base_tint", Color(0.96, 0.97, 0.98, 1.0))
+					sm.set_shader_parameter("shadow_tint", Color(0.42, 0.46, 0.62, 1.0))
+					sm.set_shader_parameter("uv_scale", Vector2(22.0, 24.0))
+				elif nlow.contains("hut") and tex_map.get("cottage") != null:
+					sm.set_shader_parameter("albedo_texture", tex_map.get("cottage"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.84, 0.88, 0.82, 1.0))
-					_attach_pitched_roof(mi, tex_map.get("roof") as Texture2D)
+					sm.set_shader_parameter("base_tint", Color(0.88, 0.92, 0.86, 1.0))
+					sm.set_shader_parameter("uv_scale", Vector2(2.0, 1.0))
+					_attach_pitched_roof(mi, tex_map.get("roof_copper") as Texture2D)
+					_attach_cottage_door(mi, tex_map.get("door") as Texture2D)
 				elif nlow.contains("cottage") and tex_map.get("cottage") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("cottage"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.92, 0.88, 0.82, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.98, 0.96, 0.92, 1.0))
+					sm.set_shader_parameter("uv_scale", Vector2(2.0, 1.0))
 					_attach_pitched_roof(mi, tex_map.get("roof") as Texture2D)
 					_attach_cottage_window(mi, tex_map.get("glass") as Texture2D)
+					_attach_cottage_door(mi, tex_map.get("door") as Texture2D)
 				elif nlow.contains("shrine") and tex_map.get("shrine") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("shrine"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.92, 0.92, 0.95, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.98, 0.98, 1.0, 1.0))
+					sm.set_shader_parameter("uv_scale", Vector2(1.5, 1.5))
 					_attach_shrine_accents(mi, tex_map.get("gold_inlay") as Texture2D, tex_map.get("banner") as Texture2D)
 				elif nlow.contains("gravestonec") and tex_map.get("grave_rune") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("grave_rune"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.95, 0.92, 0.84, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.96, 0.94, 0.88, 1.0))
 				elif nlow.contains("grave") and tex_map.get("grave") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("grave"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.88, 0.89, 0.92, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.94, 0.95, 0.98, 1.0))
 				elif (nlow.contains("gravefire") or nlow.contains("telegraph")) and tex_map.get("fire") != null:
 					sm.set_shader_parameter("flipbook_texture", tex_map.get("fire"))
 					sm.set_shader_parameter("has_flipbook_texture", true)
@@ -97,18 +124,10 @@ func _attach_pitched_roof(house_mi: MeshInstance3D, roof_tex: Texture2D) -> void
 	roof_mi.name = "PitchedRoof"
 	var prism := PrismMesh.new()
 	prism.left_to_right = 0.5
-	prism.size = Vector3(7.4, 2.4, 8.8)
+	prism.size = Vector3(7.6, 2.6, 9.0)
 	roof_mi.mesh = prism
-	var base_mat: Material = house_mi.mesh.surface_get_material(0)
-	if base_mat is ShaderMaterial:
-		var rmat: ShaderMaterial = (base_mat as ShaderMaterial).duplicate() as ShaderMaterial
-		rmat.set_shader_parameter("base_tint", Color(0.62, 0.65, 0.76, 1.0))
-		rmat.set_shader_parameter("uv_scale", Vector2(2.0, 2.0))
-		if roof_tex != null:
-			rmat.set_shader_parameter("albedo_texture", roof_tex)
-			rmat.set_shader_parameter("has_albedo_texture", true)
-		roof_mi.material_override = rmat
-	roof_mi.position = Vector3(0.0, 3.8, 0.0)
+	roof_mi.material_override = _make_world_mat(roof_tex, Color(0.96, 0.98, 1.0, 1.0), Vector2(3.0, 2.5), 0.35)
+	roof_mi.position = Vector3(0.0, 3.85, 0.0)
 	house_mi.add_child(roof_mi)
 
 
@@ -124,12 +143,29 @@ func _attach_cottage_window(house_mi: MeshInstance3D, glass_tex: Texture2D) -> v
 	sm.albedo_texture = glass_tex
 	sm.emission_enabled = true
 	sm.emission_texture = glass_tex
-	sm.emission_energy_multiplier = 1.35
+	sm.emission_energy_multiplier = 1.4
 	win.material_override = sm
-	var x_side: float = 3.45 if house_mi.position.x < 0.0 else -3.45
-	win.position = Vector3(x_side, 0.35, 0.0)
+	var x_side: float = 3.46 if house_mi.position.x < 0.0 else -3.46
+	win.position = Vector3(x_side, 0.45, 1.6)
 	win.rotation_degrees = Vector3(0.0, 90.0 if house_mi.position.x < 0.0 else -90.0, 0.0)
 	house_mi.add_child(win)
+
+
+func _attach_cottage_door(house_mi: MeshInstance3D, door_tex: Texture2D) -> void:
+	if door_tex == null or house_mi.get_node_or_null("CarvedDoor") != null:
+		return
+	var door := MeshInstance3D.new()
+	door.name = "CarvedDoor"
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.35, 2.35)
+	door.mesh = qm
+	var sm := StandardMaterial3D.new()
+	sm.albedo_texture = door_tex
+	door.material_override = sm
+	var x_side: float = 3.46 if house_mi.position.x < 0.0 else -3.46
+	door.position = Vector3(x_side, -1.42, -1.2)
+	door.rotation_degrees = Vector3(0.0, 90.0 if house_mi.position.x < 0.0 else -90.0, 0.0)
+	house_mi.add_child(door)
 
 
 func _attach_shrine_accents(shrine_mi: MeshInstance3D, inlay_tex: Texture2D, banner_tex: Texture2D) -> void:
@@ -137,13 +173,13 @@ func _attach_shrine_accents(shrine_mi: MeshInstance3D, inlay_tex: Texture2D, ban
 		var inlay := MeshInstance3D.new()
 		inlay.name = "ShrineInlay"
 		var qm := QuadMesh.new()
-		qm.size = Vector2(2.4, 2.4)
+		qm.size = Vector2(2.6, 2.6)
 		inlay.mesh = qm
 		var sm := StandardMaterial3D.new()
 		sm.albedo_texture = inlay_tex
 		sm.emission_enabled = true
 		sm.emission_texture = inlay_tex
-		sm.emission_energy_multiplier = 0.65
+		sm.emission_energy_multiplier = 0.75
 		inlay.material_override = sm
 		inlay.position = Vector3(2.14, 0.1, 0.0)
 		inlay.rotation_degrees = Vector3(0.0, 90.0, 0.0)
@@ -153,7 +189,7 @@ func _attach_shrine_accents(shrine_mi: MeshInstance3D, inlay_tex: Texture2D, ban
 		var banner := MeshInstance3D.new()
 		banner.name = "HarrowBanner"
 		var bqm := QuadMesh.new()
-		bqm.size = Vector2(1.2, 2.6)
+		bqm.size = Vector2(1.3, 2.8)
 		banner.mesh = bqm
 		var bsm := StandardMaterial3D.new()
 		bsm.albedo_texture = banner_tex
@@ -162,6 +198,208 @@ func _attach_shrine_accents(shrine_mi: MeshInstance3D, inlay_tex: Texture2D, ban
 		banner.material_override = bsm
 		banner.position = Vector3(0.0, 0.4, 2.16)
 		shrine_mi.add_child(banner)
+
+
+func _build_anime_world_dressing(root_node: Node) -> void:
+	if root_node == null or root_node.get_node_or_null("AnimeWorldDressing") != null:
+		return
+	var dressing := Node3D.new()
+	dressing.name = "AnimeWorldDressing"
+	root_node.add_child(dressing)
+
+	var grass_mat: ShaderMaterial = _make_world_mat(
+		_safe_tex("res://assets/textures/world/grass_stylized_blade.png"),
+		Color(0.96, 1.0, 0.96, 1.0),
+		Vector2(6.0, 22.0),
+		0.25
+	)
+	var marsh_mat: ShaderMaterial = _make_world_mat(
+		_safe_tex("res://assets/textures/world/marsh_mud_painted.png"),
+		Color(0.96, 0.98, 0.96, 1.0),
+		Vector2(3.5, 3.5),
+		0.55
+	)
+	var plank_mat: ShaderMaterial = _make_world_mat(
+		_safe_tex("res://assets/textures/world/bridge_planks.png"),
+		Color(0.96, 0.94, 0.90, 1.0),
+		Vector2(1.5, 5.0),
+		0.3
+	)
+	var bark_mat: ShaderMaterial = _make_world_mat(
+		_safe_tex("res://assets/textures/world/tree_bark.png"),
+		Color(0.95, 0.93, 0.90, 1.0),
+		Vector2(1.5, 2.5),
+		0.2
+	)
+	var canopy_mat: ShaderMaterial = _make_world_mat(
+		_safe_tex("res://assets/textures/world/foliage_canopy.png"),
+		Color(0.98, 1.0, 0.98, 1.0),
+		Vector2(2.2, 2.2),
+		0.2
+	)
+
+	var is_benchmark: bool = root_node.name == "GallowmereStreetBenchmark"
+
+	# 0. Distant anime meadow apron below the street so the world flows seamlessly into horizon mountains
+	var horizon_apron := MeshInstance3D.new()
+	var h_mesh := BoxMesh.new()
+	h_mesh.size = Vector3(220.0, 0.1, 220.0)
+	horizon_apron.mesh = h_mesh
+	horizon_apron.material_override = _make_world_mat(
+		_safe_tex("res://assets/textures/world/grass_stylized_blade.png"),
+		Color(0.86, 0.94, 0.88, 1.0),
+		Vector2(28.0, 28.0),
+		0.15
+	)
+	horizon_apron.position = Vector3(0.0, -0.14, -8.0)
+	dressing.add_child(horizon_apron)
+
+	# 1. Lush Genshin Grass Meadow Verges flanking the cobblestone parish street (flush top at y=+0.01)
+	var lawn_w: float = 16.0 if is_benchmark else 30.0
+	var lawn_len: float = 54.0 if is_benchmark else 90.0
+	var lawn_x: float = 14.0 if is_benchmark else 21.0
+	var lawn_z: float = 0.0 if is_benchmark else -8.0
+	for side_x: float in [-lawn_x, lawn_x]:
+		var lawn := MeshInstance3D.new()
+		var p_mesh := BoxMesh.new()
+		p_mesh.size = Vector3(lawn_w, 0.08, lawn_len)
+		lawn.mesh = p_mesh
+		lawn.material_override = grass_mat
+		lawn.position = Vector3(side_x, -0.03, lawn_z)
+		dressing.add_child(lawn)
+
+	if not is_benchmark:
+		# 2. Glowing Wisp Marshland Pool around Bram's Fen Hut (flush top at y=+0.02)
+		var marsh_patch := MeshInstance3D.new()
+		var m_mesh := BoxMesh.new()
+		m_mesh.size = Vector3(20.0, 0.10, 20.0)
+		marsh_patch.mesh = m_mesh
+		marsh_patch.material_override = marsh_mat
+		marsh_patch.position = Vector3(16.0, -0.03, -31.0)
+		dressing.add_child(marsh_patch)
+
+		# 3. Wooden Plank Causeway connecting Graveyard to Marsh Hut (flush top at y=+0.03)
+		var bridge := MeshInstance3D.new()
+		var b_mesh := BoxMesh.new()
+		b_mesh.size = Vector3(2.8, 0.14, 14.0)
+		bridge.mesh = b_mesh
+		bridge.material_override = plank_mat
+		bridge.position = Vector3(8.5, -0.04, -26.5)
+		bridge.rotation_degrees = Vector3(0.0, -42.0, 0.0)
+		dressing.add_child(bridge)
+
+	# 4. Stylized Genshin-style Trees framing the road, cottages, graveyard, and fen
+	var tree_positions: Array[Vector3] = [
+		Vector3(-14.0, 0.0, 17.5),
+		Vector3(14.0, 0.0, 16.0),
+		Vector3(-15.0, 0.0, 3.0),
+		Vector3(13.5, 0.0, 1.5),
+		Vector3(-9.5, 0.0, -14.0),
+		Vector3(8.5, 0.0, -14.5),
+		Vector3(-8.5, 0.0, -24.0),
+		Vector3(24.5, 0.0, -25.0),
+		Vector3(12.0, 0.0, -37.5),
+	]
+	if is_benchmark:
+		tree_positions = [
+			Vector3(-14.0, 0.0, 11.5),
+			Vector3(14.0, 0.0, 9.5),
+			Vector3(-14.5, 0.0, -2.0),
+			Vector3(13.5, 0.0, -5.0),
+			Vector3(-9.5, 0.0, -15.5),
+			Vector3(9.5, 0.0, -15.5),
+		]
+	for tpos: Vector3 in tree_positions:
+		_spawn_stylized_tree(dressing, tpos, bark_mat, canopy_mat)
+
+	# 5. Ornate Iron Graveyard Fence Segments
+	var fence_tex: Texture2D = _safe_tex("res://assets/textures/world/iron_fence_ornate.png")
+	if fence_tex != null:
+		var fmat := StandardMaterial3D.new()
+		fmat.albedo_texture = fence_tex
+		fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		fmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for fx: float in [-5.8, 5.8]:
+			for fz: float in [-16.0, -21.0]:
+				var fence := MeshInstance3D.new()
+				var fq := QuadMesh.new()
+				fq.size = Vector2(3.6, 1.65)
+				fence.mesh = fq
+				fence.material_override = fmat
+				fence.position = Vector3(fx, 0.82, fz)
+				fence.rotation_degrees = Vector3(0.0, 90.0, 0.0)
+				dressing.add_child(fence)
+
+	# 6. Physical Anime Lantern Posts at every OmniLight3D in Lanterns group
+	var lanterns_root: Node = get_node_or_null(lanterns_group_path)
+	if lanterns_root != null:
+		var iron_mat: ShaderMaterial = _make_world_mat(
+			_safe_tex("res://assets/textures/outfits/metal_forged_iron.png"),
+			Color(0.85, 0.88, 0.92, 1.0),
+			Vector2.ONE,
+			0.4
+		)
+		var glass_mat := StandardMaterial3D.new()
+		var ltex: Texture2D = _safe_tex("res://assets/textures/weapons/lantern_glass_amber.png")
+		if ltex != null:
+			glass_mat.albedo_texture = ltex
+			glass_mat.emission_enabled = true
+			glass_mat.emission_texture = ltex
+			glass_mat.emission_energy_multiplier = 2.4
+		for child: Node in lanterns_root.get_children():
+			if child is OmniLight3D:
+				var lpos: Vector3 = (child as OmniLight3D).position
+				var post := MeshInstance3D.new()
+				var pcyl := CylinderMesh.new()
+				pcyl.top_radius = 0.08
+				pcyl.bottom_radius = 0.12
+				pcyl.height = lpos.y
+				post.mesh = pcyl
+				post.material_override = iron_mat
+				post.position = Vector3(lpos.x, lpos.y * 0.5, lpos.z)
+				dressing.add_child(post)
+
+				var bulb := MeshInstance3D.new()
+				var b_box := BoxMesh.new()
+				b_box.size = Vector3(0.38, 0.52, 0.38)
+				bulb.mesh = b_box
+				bulb.material_override = glass_mat
+				bulb.position = lpos + Vector3(0.0, 0.18, 0.0)
+				dressing.add_child(bulb)
+
+
+func _spawn_stylized_tree(parent: Node3D, pos: Vector3, bark_mat: Material, canopy_mat: Material) -> void:
+	var tree := Node3D.new()
+	tree.position = pos
+	parent.add_child(tree)
+
+	var trunk := MeshInstance3D.new()
+	var tc := CylinderMesh.new()
+	tc.top_radius = 0.24
+	tc.bottom_radius = 0.44
+	tc.height = 3.6
+	trunk.mesh = tc
+	trunk.material_override = bark_mat
+	trunk.position = Vector3(0.0, 1.8, 0.0)
+	tree.add_child(trunk)
+
+	var lobes: Array = [
+		[Vector3(0.0, 4.4, 0.0), 1.95, 2.5],
+		[Vector3(-1.1, 3.8, 0.6), 1.35, 1.8],
+		[Vector3(1.05, 3.9, -0.5), 1.45, 1.9],
+	]
+	for spec_v: Variant in lobes:
+		var spec: Array = spec_v as Array
+		var crown := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = float(spec[1])
+		sm.height = float(spec[2])
+		sm.radial_segments = 14
+		sm.rings = 10
+		crown.mesh = sm
+		crown.material_override = canopy_mat
+		crown.position = spec[0] as Vector3
+		tree.add_child(crown)
 
 
 func cycle_preset() -> String:
@@ -176,23 +414,40 @@ func apply_preset(preset_id: String) -> void:
 	if not presets.has(preset_id):
 		return
 
-	var cfg: Dictionary = presets[preset_id]
+	var cfg: Dictionary = presets.get(preset_id, {}) as Dictionary
 	GameState.active_lighting_preset = preset_id
 
 	var sun: DirectionalLight3D = get_node_or_null(sun_path) as DirectionalLight3D
 	if sun != null:
-		sun.light_energy = float(cfg.get("sun_energy", 1.0))
+		sun.light_energy = maxf(0.85, float(cfg.get("sun_energy", 1.0)))
 		sun.light_color = Color.html(String(cfg.get("sun_color", "#ffffff")))
 		sun.rotation_degrees.x = float(cfg.get("sun_pitch_deg", -45.0))
 
 	var world_env: WorldEnvironment = get_node_or_null(world_env_path) as WorldEnvironment
 	if world_env != null and world_env.environment != null:
 		var env: Environment = world_env.environment
-		env.ambient_light_color = Color.html(String(cfg.get("ambient_color", "#556475")))
-		env.ambient_light_energy = float(cfg.get("ambient_energy", 0.5))
+		env.ambient_light_color = Color.html(String(cfg.get("ambient_color", "#6e829c")))
+		env.ambient_light_energy = maxf(0.70, float(cfg.get("ambient_energy", 0.72)))
 		env.fog_enabled = bool(cfg.get("fog_enabled", true))
-		env.fog_density = float(cfg.get("fog_density", 0.015))
+		env.fog_density = minf(float(cfg.get("fog_density", 0.012)), 0.008)
 		env.fog_light_color = Color.html(String(cfg.get("fog_color", "#667788")))
+
+		var sky_path: String = "res://assets/textures/sky/sky_rain.png"
+		if preset_id == "noon_sun":
+			sky_path = "res://assets/textures/sky/sky_noon_sun.png"
+		elif preset_id == "candlelight":
+			sky_path = "res://assets/textures/sky/sky_candlelight.png"
+		var sky_tex: Texture2D = _safe_tex(sky_path)
+		if sky_tex != null:
+			var psky := PanoramaSkyMaterial.new()
+			psky.panorama = sky_tex
+			psky.energy_multiplier = 1.25 if preset_id == "noon_sun" else 1.05
+			var sky_obj := Sky.new()
+			sky_obj.sky_material = psky
+			env.background_mode = Environment.BG_SKY
+			env.sky = sky_obj
+			env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+			env.ambient_light_sky_contribution = 0.55
 
 	var rain: GPUParticles3D = get_node_or_null(rain_particles_path) as GPUParticles3D
 	if rain != null:

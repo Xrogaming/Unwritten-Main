@@ -1,38 +1,43 @@
 class_name StylizedRigBuilder
 extends RefCounted
 
-# Builds Genshin / ZZZ inspired stylized anime character rigs, spiky layered hair,
-# UV-exact anime faces, asymmetrical street-fantasy coats, fluttering scarves, textured
-# weapons, and 3D anime slash-arc VFX using anime_character_cel + outline shaders.
-# Automatically skipped when external .vrm / .glb models are placed in res://assets/.
+# Builds sculpted Genshin / Zenless Zone Zero style 3D anime characters:
+# - Smooth sculpted V-jaw anime head with seamless UV-projected face textures
+# - Multi-strand curved 3D ribbon hair locks (bangs, cheek locks, spikes, ponytails/pigtails)
+# - Tailored open-front flared coat, slim waist, contoured legs, heeled boots, gloved hands
+# - Billowing scarf, glowing Vision/Ember gem core, textured weapons, and 3D slash arcs
+# Automatically skipped if user provides external .vrm / .glb models in res://assets/.
 
 const CHAR_SHADER: Shader = preload("res://shaders/anime_character_cel.gdshader")
 const OUTLINE_SHADER: Shader = preload("res://shaders/anime_outline_hull.gdshader")
+
+static var _mesh_cache: Dictionary = {}
 
 
 static func _make_cel_mat(
 	col: Color,
 	tex: Texture2D = null,
-	shadow_col: Color = Color(0.18, 0.16, 0.28, 1.0),
-	rim_col: Color = Color(1.0, 0.84, 0.44, 1.0),
+	shadow_col: Color = Color(0.20, 0.18, 0.30, 1.0),
+	rim_col: Color = Color(1.0, 0.86, 0.48, 1.0),
 	is_face: bool = false,
 	sdf_tex: Texture2D = null,
 	emissive_col: Color = Color(1.0, 0.78, 0.32, 1.0),
-	emissive_str: float = 0.0
+	emissive_str: float = 0.0,
+	uv_scale: Vector2 = Vector2.ONE
 ) -> ShaderMaterial:
 	var outline := ShaderMaterial.new()
 	outline.shader = OUTLINE_SHADER
-	outline.set_shader_parameter("outline_color", Color(0.04, 0.03, 0.06, 1.0))
-	outline.set_shader_parameter("outline_width", 0.0055 if is_face else 0.0075)
+	outline.set_shader_parameter("outline_color", Color(0.05, 0.04, 0.08, 1.0))
+	outline.set_shader_parameter("outline_width", 0.0042 if is_face else 0.0058)
 
 	var mat := ShaderMaterial.new()
 	mat.shader = CHAR_SHADER
 	mat.set_shader_parameter("albedo_color", col)
 	mat.set_shader_parameter("shadow_tint", shadow_col)
-	mat.set_shader_parameter("midtone_tint", col.lerp(shadow_col, 0.36))
+	mat.set_shader_parameter("midtone_tint", col.lerp(shadow_col, 0.32))
 	mat.set_shader_parameter("rim_color", rim_col)
-	mat.set_shader_parameter("rim_strength", 0.45 if is_face else 0.68)
-	mat.set_shader_parameter("rain_wetness", 0.65)
+	mat.set_shader_parameter("rim_strength", 0.35 if is_face else 0.65)
+	mat.set_shader_parameter("rain_wetness", 0.45)
 	mat.set_shader_parameter("emissive_color", emissive_col)
 	mat.set_shader_parameter("emissive_strength", emissive_str)
 	if tex != null:
@@ -41,6 +46,8 @@ static func _make_cel_mat(
 	if is_face and sdf_tex != null:
 		mat.set_shader_parameter("use_face_shadow_map", true)
 		mat.set_shader_parameter("face_shadow_map", sdf_tex)
+	if uv_scale != Vector2.ONE:
+		mat.set_shader_parameter("band_softness", 0.014)
 	mat.next_pass = outline
 	return mat
 
@@ -51,53 +58,258 @@ static func _load_tex_safe(res_path: String) -> Texture2D:
 	return load(res_path) as Texture2D
 
 
-static func _build_anime_face_plate_mesh() -> ArrayMesh:
+# ---------------------------------------------------------------------------
+# SMOOTH SCULPTED ANATOMICAL 3D ANIME MESHES (CACHED)
+# ---------------------------------------------------------------------------
+
+static func _get_sculpted_anime_head_mesh() -> ArrayMesh:
+	if _mesh_cache.has("anime_head"):
+		return _mesh_cache["anime_head"] as ArrayMesh
+
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var cols: int = 12
-	var rows: int = 12
-	var w: float = 0.255
-	var h: float = 0.275
 
-	for iy: int in range(rows):
-		var v0: float = float(iy) / float(rows)
-		var v1: float = float(iy + 1) / float(rows)
-		for ix: int in range(cols):
-			var u0: float = float(ix) / float(cols)
-			var u1: float = float(ix + 1) / float(cols)
+	# 16 vertical contour rings from chin bottom (-0.115) to crown (+0.145)
+	# Each entry: [y, rx, rz_front, rz_back, z_shift, chin_pinch]
+	var profile: Array = [
+		[-0.115, 0.018, 0.022, 0.018, 0.015, 0.35],
+		[-0.102, 0.046, 0.056, 0.036, 0.014, 0.28],
+		[-0.082, 0.074, 0.082, 0.058, 0.010, 0.16],
+		[-0.056, 0.092, 0.098, 0.078, 0.006, 0.08],
+		[-0.026, 0.104, 0.108, 0.094, 0.003, 0.03],
+		[ 0.006, 0.110, 0.112, 0.105, 0.000, 0.00],
+		[ 0.040, 0.112, 0.113, 0.112, -0.002, 0.00],
+		[ 0.076, 0.108, 0.108, 0.112, -0.004, 0.00],
+		[ 0.108, 0.092, 0.092, 0.098, -0.005, 0.00],
+		[ 0.132, 0.062, 0.062, 0.068, -0.005, 0.00],
+		[ 0.146, 0.016, 0.016, 0.018, -0.005, 0.00],
+	]
 
-			var p00: Vector3 = _face_point(u0, v0, w, h)
-			var p10: Vector3 = _face_point(u1, v0, w, h)
-			var p01: Vector3 = _face_point(u0, v1, w, h)
-			var p11: Vector3 = _face_point(u1, v1, w, h)
+	var radial: int = 28
+	var rings: Array = []
+	var centers: Array[Vector3] = []
 
-			var n00: Vector3 = Vector3(p00.x * 2.1, (0.5 - v0) * 0.35, 0.88).normalized()
-			var n10: Vector3 = Vector3(p10.x * 2.1, (0.5 - v0) * 0.35, 0.88).normalized()
-			var n01: Vector3 = Vector3(p01.x * 2.1, (0.5 - v1) * 0.35, 0.88).normalized()
-			var n11: Vector3 = Vector3(p11.x * 2.1, (0.5 - v1) * 0.35, 0.88).normalized()
+	for r_idx: int in range(profile.size()):
+		var spec: Array = profile[r_idx]
+		var yy: float = float(spec[0])
+		var rx: float = float(spec[1])
+		var rz_f: float = float(spec[2])
+		var rz_b: float = float(spec[3])
+		var z_sh: float = float(spec[4])
+		var pinch: float = float(spec[5])
+		var ring: Array[Vector3] = []
+		centers.append(Vector3(0.0, yy, z_sh))
 
-			st.set_normal(n00); st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
-			st.set_normal(n10); st.set_uv(Vector2(u1, v0)); st.add_vertex(p10)
-			st.set_normal(n11); st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+		for j: int in range(radial + 1):
+			var frac: float = float(j) / float(radial)
+			# theta sweeps from -PI (back) through 0 (front +Z) to +PI (back)
+			var theta: float = (frac - 0.5) * TAU
+			var sx: float = sin(theta)
+			var cz: float = cos(theta)
+			var rz: float = rz_f if cz >= 0.0 else rz_b
+			var px: float = sx * rx
+			var pz: float = cz * rz + z_sh
+			# Sharpen V-line jaw along front center-bottom
+			if cz > 0.0 and pinch > 0.0:
+				pz += pow(cz, 2.5) * 0.012 * pinch
+			# Subtle cute anime nose ridge on front centerline around y = -0.026
+			if cz > 0.86 and yy > -0.048 and yy < 0.008:
+				var nose_y: float = 1.0 - absf(yy + 0.024) / 0.032
+				var nose_x: float = pow(maxf(0.0, (cz - 0.86) / 0.14), 1.6)
+				pz += maxf(0.0, nose_y) * nose_x * 0.016
+			ring.append(Vector3(px, yy, pz))
+		rings.append(ring)
 
-			st.set_normal(n00); st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
-			st.set_normal(n11); st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+	for i: int in range(rings.size() - 1):
+		var r0: Array[Vector3] = rings[i]
+		var r1: Array[Vector3] = rings[i + 1]
+		var c0: Vector3 = centers[i]
+		var c1: Vector3 = centers[i + 1]
+		for j: int in range(radial):
+			var p00: Vector3 = r0[j]
+			var p10: Vector3 = r0[j + 1]
+			var p01: Vector3 = r1[j]
+			var p11: Vector3 = r1[j + 1]
+
+			var n00: Vector3 = (p00 - c0).normalized()
+			var n10: Vector3 = (p10 - c0).normalized()
+			var n01: Vector3 = (p01 - c1).normalized()
+			var n11: Vector3 = (p11 - c1).normalized()
+
+			var uv00: Vector2 = _head_face_uv(p00)
+			var uv10: Vector2 = _head_face_uv(p10)
+			var uv01: Vector2 = _head_face_uv(p01)
+			var uv11: Vector2 = _head_face_uv(p11)
+
+			st.set_normal(n01); st.set_uv(uv01); st.add_vertex(p01)
+			st.set_normal(n11); st.set_uv(uv11); st.add_vertex(p11)
+			st.set_normal(n10); st.set_uv(uv10); st.add_vertex(p10)
+
+			st.set_normal(n01); st.set_uv(uv01); st.add_vertex(p01)
+			st.set_normal(n10); st.set_uv(uv10); st.add_vertex(p10)
+			st.set_normal(n00); st.set_uv(uv00); st.add_vertex(p00)
+
+	var mesh: ArrayMesh = st.commit()
+	_mesh_cache["anime_head"] = mesh
+	return mesh
+
+
+static func _head_face_uv(p: Vector3) -> Vector2:
+	# Maps front anime face seamlessly onto UV [0.04..0.96] while back/sides sample solid skin margin
+	if p.z <= 0.005:
+		return Vector2(0.03, 0.03)
+	var ang: float = atan2(p.x, p.z)
+	var u: float = clampf(0.5 - (ang / 0.92) * 0.44, 0.03, 0.97)
+	var v: float = clampf(0.45 - (p.y - 0.012) * 3.10, 0.04, 0.96)
+	return Vector2(u, v)
+
+
+static func _make_lofted_body_mesh(cache_key: String, profile: Array, radial: int = 16, open_front_rad: float = 0.0) -> ArrayMesh:
+	if _mesh_cache.has(cache_key):
+		return _mesh_cache[cache_key] as ArrayMesh
+
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+
+	var start_ang: float = -PI + open_front_rad
+	var end_ang: float = PI - open_front_rad
+	if open_front_rad > 0.01:
+		# Start just past front-right opening and wrap around back to front-left
+		start_ang = open_front_rad
+		end_ang = TAU - open_front_rad
+
+	var rings: Array = []
+	var centers: Array[Vector3] = []
+	for spec_v: Variant in profile:
+		var spec: Array = spec_v as Array
+		var yy: float = float(spec[0])
+		var rx: float = float(spec[1])
+		var rz: float = float(spec[2])
+		var cz: float = float(spec[3]) if spec.size() > 3 else 0.0
+		var ring: Array[Vector3] = []
+		centers.append(Vector3(0.0, yy, cz))
+		for j: int in range(radial + 1):
+			var frac: float = float(j) / float(radial)
+			var theta: float = lerpf(start_ang, end_ang, frac)
+			var px: float = sin(theta) * rx
+			var pz: float = cos(theta) * rz + cz
+			ring.append(Vector3(px, yy, pz))
+		rings.append(ring)
+
+	for i: int in range(rings.size() - 1):
+		var r0: Array[Vector3] = rings[i]
+		var r1: Array[Vector3] = rings[i + 1]
+		var c0: Vector3 = centers[i]
+		var c1: Vector3 = centers[i + 1]
+		var v0: float = 1.0 - float(i) / float(rings.size() - 1)
+		var v1: float = 1.0 - float(i + 1) / float(rings.size() - 1)
+		for j: int in range(radial):
+			var u0: float = float(j) / float(radial)
+			var u1: float = float(j + 1) / float(radial)
+			var p00: Vector3 = r0[j]
+			var p10: Vector3 = r0[j + 1]
+			var p01: Vector3 = r1[j]
+			var p11: Vector3 = r1[j + 1]
+
+			var n00: Vector3 = (p00 - c0).normalized()
+			var n10: Vector3 = (p10 - c0).normalized()
+			var n01: Vector3 = (p01 - c1).normalized()
+			var n11: Vector3 = (p11 - c1).normalized()
+
 			st.set_normal(n01); st.set_uv(Vector2(u0, v1)); st.add_vertex(p01)
+			st.set_normal(n11); st.set_uv(Vector2(u1, v1)); st.add_vertex(p11)
+			st.set_normal(n10); st.set_uv(Vector2(u1, v0)); st.add_vertex(p10)
+
+			st.set_normal(n01); st.set_uv(Vector2(u0, v1)); st.add_vertex(p01)
+			st.set_normal(n10); st.set_uv(Vector2(u1, v0)); st.add_vertex(p10)
+			st.set_normal(n00); st.set_uv(Vector2(u0, v0)); st.add_vertex(p00)
+
+	var mesh: ArrayMesh = st.commit()
+	_mesh_cache[cache_key] = mesh
+	return mesh
+
+
+static func _make_hair_lock_mesh(pts: Array[Vector3], widths: Array[float], thicks: Array[float]) -> ArrayMesh:
+	# Builds a curved 3D 4-sided sculpted hair strand ribbon (diamond cross-section) from root to sharp tip
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rings: Array = []
+
+	for i: int in range(pts.size()):
+		var p: Vector3 = pts[i]
+		var tang: Vector3
+		if i == 0:
+			tang = (pts[1] - pts[0]).normalized()
+		elif i == pts.size() - 1:
+			tang = (pts[i] - pts[i - 1]).normalized()
+		else:
+			tang = (pts[i + 1] - pts[i - 1]).normalized()
+
+		var outward: Vector3 = Vector3(p.x, p.y * 0.25, p.z).normalized()
+		if absf(outward.dot(tang)) > 0.92:
+			outward = Vector3(0.0, 0.0, 1.0)
+		var side: Vector3 = outward.cross(tang).normalized()
+		var out_perp: Vector3 = tang.cross(side).normalized()
+
+		var w: float = widths[i] * 0.5
+		var t: float = thicks[i] * 0.5
+		# 4 diamond cross-section points going left -> outer -> right -> inner
+		rings.append([
+			p - side * w,
+			p + out_perp * t,
+			p + side * w,
+			p - out_perp * (t * 0.55),
+		])
+
+	for i: int in range(rings.size() - 1):
+		var r0: Array = rings[i]
+		var r1: Array = rings[i + 1]
+		var c0: Vector3 = pts[i]
+		var c1: Vector3 = pts[i + 1]
+		var v0: float = float(i) / float(rings.size() - 1)
+		var v1: float = float(i + 1) / float(rings.size() - 1)
+		for k: int in range(4):
+			var kn: int = (k + 1) % 4
+			var p00: Vector3 = r0[k]
+			var p10: Vector3 = r0[kn]
+			var p01: Vector3 = r1[k]
+			var p11: Vector3 = r1[kn]
+
+			var n00: Vector3 = (p00 - c0).normalized()
+			var n10: Vector3 = (p10 - c0).normalized()
+			var n01: Vector3 = (p01 - c1).normalized()
+			var n11: Vector3 = (p11 - c1).normalized()
+
+			st.set_normal(n00); st.set_uv(Vector2(float(k) * 0.25, v0)); st.add_vertex(p00)
+			st.set_normal(n10); st.set_uv(Vector2(float(k + 1) * 0.25, v0)); st.add_vertex(p10)
+			st.set_normal(n11); st.set_uv(Vector2(float(k + 1) * 0.25, v1)); st.add_vertex(p11)
+
+			st.set_normal(n00); st.set_uv(Vector2(float(k) * 0.25, v0)); st.add_vertex(p00)
+			st.set_normal(n11); st.set_uv(Vector2(float(k + 1) * 0.25, v1)); st.add_vertex(p11)
+			st.set_normal(n01); st.set_uv(Vector2(float(k) * 0.25, v1)); st.add_vertex(p01)
 
 	return st.commit()
 
 
-static func _face_point(u: float, v: float, w: float, h: float) -> Vector3:
-	var nx: float = (u - 0.5) * 2.0
-	var ny: float = (0.5 - v) * 2.0
-	var chin_taper: float = 1.0 - maxf(0.0, v - 0.54) * 0.96
-	var brow_taper: float = 1.0 - maxf(0.0, 0.32 - v) * 0.32
-	var x: float = nx * (w * 0.5) * chin_taper * brow_taper
-	var y: float = ny * (h * 0.5)
-	var curve_x: float = maxf(0.0, 1.0 - nx * nx)
-	var curve_y: float = maxf(0.0, 1.0 - ny * ny * 0.6)
-	var z: float = 0.088 + 0.066 * curve_x * curve_y
-	return Vector3(x, y, z)
+static func _make_curved_cloth_mesh(cache_key: String, pts: Array[Vector3], widths: Array[float], thick: float = 0.018) -> ArrayMesh:
+	if _mesh_cache.has(cache_key):
+		return _mesh_cache[cache_key] as ArrayMesh
+	var thicks: Array[float] = []
+	for _i: int in range(pts.size()):
+		thicks.append(thick)
+	var mesh: ArrayMesh = _make_hair_lock_mesh(pts, widths, thicks)
+	_mesh_cache[cache_key] = mesh
+	return mesh
+
+
+static func _add_mesh(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3 = Vector3.ZERO, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	parent.add_child(mi)
+	return mi
 
 
 static func _add_box(parent: Node3D, pos: Vector3, size_v: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
@@ -140,21 +352,7 @@ static func _add_cyl(parent: Node3D, pos: Vector3, r_top: float, r_bot: float, h
 	return mi
 
 
-static func _add_sphere(parent: Node3D, pos: Vector3, r: float, h: float, mat: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = r
-	sm.height = h
-	sm.radial_segments = 14
-	sm.rings = 10
-	mi.mesh = sm
-	mi.material_override = mat
-	mi.position = pos
-	parent.add_child(mi)
-	return mi
-
-
-static func _add_decal_quad(parent: Node3D, pos: Vector3, size_v: Vector2, tex: Texture2D, rot_deg: Vector3 = Vector3.ZERO, emissive_str: float = 0.35) -> MeshInstance3D:
+static func _add_decal_quad(parent: Node3D, pos: Vector3, size_v: Vector2, tex: Texture2D, rot_deg: Vector3 = Vector3.ZERO, emissive_str: float = 0.45) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var qm := QuadMesh.new()
 	qm.size = size_v
@@ -176,6 +374,10 @@ static func _add_decal_quad(parent: Node3D, pos: Vector3, size_v: Vector2, tex: 
 	return mi
 
 
+# ---------------------------------------------------------------------------
+# CHARACTER ASSEMBLY (GENSHIN / ZZZ PROPORTIONS & SILHOUETTES)
+# ---------------------------------------------------------------------------
+
 static func build_character_rig(parent_root: Node3D, archetype: String) -> Dictionary:
 	var rig_root := Node3D.new()
 	rig_root.name = "StylizedRig"
@@ -192,125 +394,217 @@ static func build_character_rig(parent_root: Node3D, archetype: String) -> Dicti
 	var inner_tex: Texture2D = _load_tex_safe(String(cfg.get("inner_tex", "")))
 	var trim_tex: Texture2D = _load_tex_safe(String(cfg.get("trim_tex", "")))
 	var scarf_tex: Texture2D = _load_tex_safe(String(cfg.get("scarf_tex", "")))
-	var boot_tex: Texture2D = _load_tex_safe(String(cfg.get("boot_tex", "res://assets/textures/outfits/rook_boot_buckle.png")))
-	var glove_tex: Texture2D = _load_tex_safe(String(cfg.get("glove_tex", "res://assets/textures/outfits/rook_glove_trim.png")))
+	var boot_tex: Texture2D = _load_tex_safe("res://assets/textures/outfits/rook_boot_buckle.png")
+	var glove_tex: Texture2D = _load_tex_safe("res://assets/textures/outfits/rook_glove_trim.png")
 	var crest_tex: Texture2D = _load_tex_safe(String(cfg.get("crest_tex", "")))
 
-	var skin_col: Color = cfg.get("skin", Color(0.97, 0.89, 0.84, 1.0))
-	var rim_col: Color = cfg.get("rim", Color(1.0, 0.84, 0.44, 1.0))
+	var skin_col: Color = cfg.get("skin", Color.html("#fbd1b1"))
+	var rim_col: Color = cfg.get("rim", Color(1.0, 0.86, 0.48, 1.0))
 	var hair_col: Color = Color(1.0, 1.0, 1.0, 1.0) if hair_tex != null else cfg.get("hair", Color(0.16, 0.16, 0.22, 1.0))
 	var coat_col: Color = Color(1.0, 1.0, 1.0, 1.0) if coat_tex != null else cfg.get("coat", Color(0.2, 0.2, 0.26, 1.0))
 	var inner_col: Color = Color(1.0, 1.0, 1.0, 1.0) if inner_tex != null else cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0))
 	var trim_col: Color = Color(1.0, 1.0, 1.0, 1.0) if trim_tex != null else cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0))
 	var scarf_col: Color = Color(1.0, 1.0, 1.0, 1.0) if scarf_tex != null else cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0))
 
-	var face_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), face_tex, Color(0.62, 0.50, 0.54, 1.0), rim_col, true, sdf_tex)
-	var skin_mat: ShaderMaterial = _make_cel_mat(skin_col, null, Color(0.62, 0.50, 0.54, 1.0), rim_col)
-	var hair_mat: ShaderMaterial = _make_cel_mat(hair_col, hair_tex, Color(0.18, 0.16, 0.26, 1.0), rim_col)
-	var hair_tip_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/hair/hair_rook_cinder_tip.png"), Color(0.25, 0.12, 0.1, 1.0), Color(1.0, 0.72, 0.24, 1.0), false, null, Color(1.0, 0.62, 0.2, 1.0), 0.35)
-	var coat_mat: ShaderMaterial = _make_cel_mat(coat_col, coat_tex, Color(0.12, 0.12, 0.20, 1.0), rim_col)
-	var inner_mat: ShaderMaterial = _make_cel_mat(inner_col, inner_tex, Color(0.24, 0.18, 0.14, 1.0), rim_col)
-	var trim_mat: ShaderMaterial = _make_cel_mat(trim_col, trim_tex, Color(0.26, 0.20, 0.16, 1.0), rim_col)
-	var scarf_mat: ShaderMaterial = _make_cel_mat(scarf_col, scarf_tex, Color(0.16, 0.15, 0.24, 1.0), rim_col)
-	var trousers_mat: ShaderMaterial = _make_cel_mat(cfg.get("trousers", Color(0.14, 0.14, 0.18, 1.0)), _load_tex_safe("res://assets/textures/outfits/cloth_weave_dark.png"), Color(0.08, 0.08, 0.13, 1.0), rim_col)
-	var boot_mat: ShaderMaterial = _make_cel_mat(Color(0.95, 0.95, 0.98, 1.0), boot_tex, Color(0.09, 0.08, 0.12, 1.0), rim_col)
-	var glove_mat: ShaderMaterial = _make_cel_mat(Color(0.95, 0.95, 0.98, 1.0), glove_tex, Color(0.12, 0.1, 0.14, 1.0), rim_col)
+	var face_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), face_tex, Color(0.68, 0.56, 0.60, 1.0), rim_col, true, sdf_tex)
+	var skin_mat: ShaderMaterial = _make_cel_mat(skin_col, null, Color(0.68, 0.56, 0.60, 1.0), rim_col)
+	var hair_mat: ShaderMaterial = _make_cel_mat(hair_col, hair_tex, Color(0.20, 0.18, 0.30, 1.0), rim_col)
+	var hair_tip_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/hair/hair_rook_cinder_tip.png"), Color(0.25, 0.12, 0.1, 1.0), Color(1.0, 0.72, 0.24, 1.0), false, null, Color(1.0, 0.64, 0.2, 1.0), 0.38)
+	var coat_mat: ShaderMaterial = _make_cel_mat(coat_col, coat_tex, Color(0.14, 0.14, 0.24, 1.0), rim_col)
+	var inner_mat: ShaderMaterial = _make_cel_mat(inner_col, inner_tex, Color(0.24, 0.20, 0.18, 1.0), rim_col)
+	var trim_mat: ShaderMaterial = _make_cel_mat(trim_col, trim_tex, Color(0.28, 0.22, 0.18, 1.0), rim_col)
+	var scarf_mat: ShaderMaterial = _make_cel_mat(scarf_col, scarf_tex, Color(0.18, 0.16, 0.26, 1.0), rim_col)
+	var trousers_mat: ShaderMaterial = _make_cel_mat(cfg.get("trousers", Color(0.16, 0.16, 0.22, 1.0)), _load_tex_safe("res://assets/textures/outfits/cloth_weave_dark.png"), Color(0.09, 0.09, 0.15, 1.0), rim_col)
+	var boot_mat: ShaderMaterial = _make_cel_mat(Color(0.95, 0.95, 0.98, 1.0), boot_tex, Color(0.10, 0.09, 0.14, 1.0), rim_col)
+	var glove_mat: ShaderMaterial = _make_cel_mat(Color(0.95, 0.95, 0.98, 1.0), glove_tex, Color(0.12, 0.10, 0.16, 1.0), rim_col)
 	var armor_tex: Texture2D = _load_tex_safe(String(cfg.get("armor_tex", "res://assets/textures/outfits/cassian_pauldron_silver.png")))
-	var armor_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0) if armor_tex != null else Color(0.82, 0.85, 0.92, 1.0), armor_tex, Color(0.18, 0.20, 0.30, 1.0), rim_col)
+	var armor_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0) if armor_tex != null else Color(0.84, 0.88, 0.95, 1.0), armor_tex, Color(0.20, 0.22, 0.34, 1.0), rim_col)
+	var gem_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 0.84, 0.28, 1.0), null, Color(0.6, 0.35, 0.1, 1.0), rim_col, false, null, rim_col, 1.8)
 
-	# Slender anime torso raised onto stylized legs
+	# --- SCULPTED ANIME TORSO & WAIST ---
 	var torso := Node3D.new()
-	torso.position = Vector3(0.0, 0.98, 0.0)
+	torso.position = Vector3(0.0, 0.96, 0.0)
 	rig_root.add_child(torso)
 
-	# Sleek V-tapered upper torso + asymmetrical cropped jacket + tech-strapped belt
-	_add_cyl(torso, Vector3(0.0, 0.25, 0.0), 0.175, 0.125, 0.44, inner_mat)
-	_add_box(torso, Vector3(0.0, 0.27, -0.015), Vector3(0.36, 0.40, 0.22), coat_mat)
-	_add_box(torso, Vector3(0.0, 0.03, 0.0), Vector3(0.33, 0.09, 0.23), trim_mat) # Tech-strapped waist belt
-	_add_box(torso, Vector3(0.11, -0.02, 0.09), Vector3(0.07, 0.14, 0.04), trim_mat, Vector3(0, 0, -14)) # Hanging belt tag
+	# Tailored Solid Genshin / ZZZ Coat hugging slim anime waist & flaring smoothly
+	var jacket_mesh: ArrayMesh = _make_lofted_body_mesh("anime_tailored_jacket", [
+		[-0.06, 0.138, 0.098, 0.0],
+		[ 0.05, 0.108, 0.078, 0.002], # Slim anime waist
+		[ 0.20, 0.132, 0.092, 0.008],
+		[ 0.35, 0.158, 0.102, 0.006], # Sculpted chest/shoulders
+		[ 0.46, 0.134, 0.082, 0.0],
+		[ 0.50, 0.068, 0.062, 0.0],
+	], 18)
+	_add_mesh(torso, jacket_mesh, coat_mat)
 
-	# High anime collar + asymmetrical scarf + fluttering scarf tail
-	_add_cyl(torso, Vector3(0.0, 0.46, 0.0), 0.135, 0.185, 0.12, scarf_mat)
+	# Contrast inner cravat/vest V-front overlay
+	var vest_mesh: ArrayMesh = _make_curved_cloth_mesh("anime_chest_vest", [
+		Vector3(0.0, 0.45, 0.072),
+		Vector3(0.0, 0.30, 0.106),
+		Vector3(0.0, 0.14, 0.092),
+		Vector3(0.0, 0.04, 0.080),
+	], [0.11, 0.10, 0.07, 0.05], 0.022)
+	_add_mesh(torso, vest_mesh, inner_mat)
+
+	# High upturned anime collar (closed top rim folding neatly toward neck) + asymmetrical belt
+	var collar_mesh: ArrayMesh = _make_lofted_body_mesh("anime_collar_solid", [
+		[0.44, 0.118, 0.094, -0.008],
+		[0.54, 0.132, 0.106, -0.012],
+		[0.54, 0.068, 0.064, -0.004],
+	], 16)
+	_add_mesh(torso, collar_mesh, scarf_mat)
+
+	var belt_mesh: ArrayMesh = _make_lofted_body_mesh("anime_belt", [
+		[-0.01, 0.128, 0.092, 0.0],
+		[ 0.05, 0.120, 0.088, 0.0],
+	], 16)
+	_add_mesh(torso, belt_mesh, trim_mat, Vector3(0.0, 0.01, 0.0), Vector3(0.0, 0.0, -5.0))
+
+	# Glowing Genshin-style Vision / Ember Core Gem mounted at back-hip & front clasp
+	_add_spike(torso, Vector3(0.08, 0.02, -0.115), Vector3(0.055, 0.095, 0.03), gem_mat, Vector3(12, 0, -18))
+	_add_spike(torso, Vector3(0.0, 0.34, 0.095), Vector3(0.045, 0.075, 0.025), gem_mat)
+
+	# Sculpted Flowing Scarf Ribbon (S-curve cloth tail!)
 	var scarf_tail := Node3D.new()
 	scarf_tail.name = "ScarfTail"
-	scarf_tail.position = Vector3(-0.10, 0.45, -0.11)
+	scarf_tail.position = Vector3(-0.08, 0.46, -0.10)
 	torso.add_child(scarf_tail)
-	_add_box(scarf_tail, Vector3(-0.04, -0.22, -0.12), Vector3(0.13, 0.44, 0.035), scarf_mat, Vector3(24, 10, -10))
-	_add_box(scarf_tail, Vector3(-0.07, -0.48, -0.23), Vector3(0.11, 0.28, 0.03), trim_mat, Vector3(32, 12, -14))
+	var scarf_mesh: ArrayMesh = _make_curved_cloth_mesh("anime_scarf_ribbon", [
+		Vector3(0.0, 0.0, 0.0),
+		Vector3(-0.04, -0.15, -0.10),
+		Vector3(-0.09, -0.34, -0.18),
+		Vector3(-0.12, -0.54, -0.26),
+		Vector3(-0.14, -0.68, -0.32),
+	], [0.11, 0.13, 0.14, 0.11, 0.03], 0.024)
+	_add_mesh(scarf_tail, scarf_mesh, scarf_mat)
 
-	# Split Genshin / ZZZ asymmetrical floating coat tails (left flap, right flap, back tail)
+	# Sculpted Split Flared Coattails (graceful curved cloth panels!)
 	var coat_tails := Node3D.new()
 	coat_tails.name = "CoatTails"
-	coat_tails.position = Vector3(0.0, 0.02, 0.0)
+	coat_tails.position = Vector3(0.0, -0.02, -0.02)
 	torso.add_child(coat_tails)
-	_add_box(coat_tails, Vector3(-0.14, -0.26, -0.06), Vector3(0.18, 0.54, 0.045), coat_mat, Vector3(12, 16, 12))
-	_add_box(coat_tails, Vector3(0.14, -0.22, -0.06), Vector3(0.17, 0.44, 0.045), coat_mat, Vector3(10, -16, -12))
-	_add_box(coat_tails, Vector3(0.0, -0.30, -0.13), Vector3(0.24, 0.62, 0.04), inner_mat, Vector3(14, 0, 0))
+	var tail_l_mesh: ArrayMesh = _make_curved_cloth_mesh("anime_coattail_l", [
+		Vector3(-0.10, 0.0, 0.02),
+		Vector3(-0.14, -0.18, -0.04),
+		Vector3(-0.17, -0.38, -0.10),
+		Vector3(-0.19, -0.58, -0.14),
+	], [0.15, 0.19, 0.22, 0.12], 0.022)
+	var tail_r_mesh: ArrayMesh = _make_curved_cloth_mesh("anime_coattail_r", [
+		Vector3(0.10, 0.0, 0.02),
+		Vector3(0.14, -0.18, -0.04),
+		Vector3(0.17, -0.36, -0.09),
+		Vector3(0.18, -0.50, -0.12),
+	], [0.15, 0.18, 0.20, 0.10], 0.022)
+	var tail_back_mesh: ArrayMesh = _make_curved_cloth_mesh("anime_coattail_back", [
+		Vector3(0.0, 0.0, -0.07),
+		Vector3(0.0, -0.22, -0.12),
+		Vector3(0.0, -0.46, -0.18),
+		Vector3(0.0, -0.66, -0.22),
+	], [0.22, 0.28, 0.30, 0.16], 0.022)
+	_add_mesh(coat_tails, tail_l_mesh, coat_mat)
+	_add_mesh(coat_tails, tail_r_mesh, coat_mat)
+	_add_mesh(coat_tails, tail_back_mesh, inner_mat)
 
-	# Asymmetrical shoulder pauldron + House/Faction emblem crest
+	# Shoulder Pauldrons / Armor or Sleek Single Shoulder Plate
 	if bool(cfg.get("armored", false)):
-		_add_box(torso, Vector3(0.0, 0.28, 0.025), Vector3(0.37, 0.34, 0.23), armor_mat)
-		_add_spike(torso, Vector3(-0.23, 0.43, 0.0), Vector3(0.18, 0.16, 0.18), armor_mat, Vector3(0, 0, 22))
-		_add_spike(torso, Vector3(0.23, 0.43, 0.0), Vector3(0.18, 0.16, 0.18), armor_mat, Vector3(0, 0, -22))
+		_add_spike(torso, Vector3(-0.20, 0.42, 0.0), Vector3(0.14, 0.13, 0.15), armor_mat, Vector3(0, 0, 28))
+		_add_spike(torso, Vector3(0.20, 0.42, 0.0), Vector3(0.14, 0.13, 0.15), armor_mat, Vector3(0, 0, -28))
 	else:
-		# Sleek single-shoulder ZZZ street-fantasy pauldron / cape clasp
-		_add_box(torso, Vector3(-0.20, 0.44, 0.0), Vector3(0.14, 0.09, 0.17), armor_mat, Vector3(0, 0, 14))
+		_add_spike(torso, Vector3(-0.18, 0.42, 0.0), Vector3(0.13, 0.09, 0.14), armor_mat, Vector3(0, 0, 22))
 
 	if crest_tex != null:
-		_add_decal_quad(torso, Vector3(0.0, 0.29, 0.125), Vector2(0.13, 0.13), crest_tex, Vector3.ZERO, 0.45)
+		_add_decal_quad(torso, Vector3(-0.07, 0.30, 0.108), Vector2(0.095, 0.095), crest_tex, Vector3.ZERO, 0.55)
 
-	# Head & Anime Face Plate
+	# --- SCULPTED ANIME HEAD + NECK + EARS + MULTI-STRAND CURVED HAIR ---
 	var head := Node3D.new()
 	head.name = "Head"
-	head.position = Vector3(0.0, 0.62, 0.0)
+	head.position = Vector3(0.0, 0.64, 0.008)
 	torso.add_child(head)
-	_add_cyl(head, Vector3(0.0, -0.09, 0.0), 0.052, 0.064, 0.12, skin_mat)
-	_add_sphere(head, Vector3(0.0, 0.05, -0.01), 0.132, 0.265, skin_mat)
 
-	var face_mi := MeshInstance3D.new()
-	face_mi.name = "AnimeFacePlate"
-	face_mi.mesh = _build_anime_face_plate_mesh()
-	face_mi.material_override = face_mat
-	face_mi.position = Vector3(0.0, 0.03, 0.0)
-	head.add_child(face_mi)
+	var neck_mesh: ArrayMesh = _make_lofted_body_mesh("anime_neck", [
+		[-0.17, 0.056, 0.054, 0.0],
+		[-0.08, 0.044, 0.044, 0.002],
+	], 14)
+	_add_mesh(head, neck_mesh, skin_mat)
+	_add_mesh(head, _get_sculpted_anime_head_mesh(), face_mat)
+	# Subtle anime ears
+	_add_spike(head, Vector3(-0.108, -0.005, -0.01), Vector3(0.024, 0.058, 0.032), skin_mat, Vector3(-12, 0, 24))
+	_add_spike(head, Vector3(0.108, -0.005, -0.01), Vector3(0.024, 0.058, 0.032), skin_mat, Vector3(-12, 0, -24))
 
-	# Spiky Layered Genshin / ZZZ Anime Hair or Ornate Helm
 	if bool(cfg.get("helmet", false)):
-		_add_sphere(head, Vector3(0.0, 0.09, -0.01), 0.148, 0.25, armor_mat)
-		_add_spike(head, Vector3(0.0, 0.24, -0.02), Vector3(0.08, 0.18, 0.26), trim_mat, Vector3(-14, 0, 0))
-		_add_box(head, Vector3(0.0, 0.08, 0.11), Vector3(0.18, 0.05, 0.05), armor_mat)
+		var helm_mesh: ArrayMesh = _make_lofted_body_mesh("anime_helm", [
+			[0.02, 0.122, 0.124, -0.005],
+			[0.08, 0.125, 0.128, -0.005],
+			[0.14, 0.098, 0.104, -0.005],
+			[0.17, 0.045, 0.050, -0.005],
+		], 18)
+		_add_mesh(head, helm_mesh, armor_mat)
+		_add_spike(head, Vector3(0.0, 0.21, -0.02), Vector3(0.07, 0.16, 0.24), trim_mat, Vector3(-16, 0, 0))
 	else:
-		_build_anime_hair(head, archetype, hair_mat, hair_tip_mat, trim_mat)
+		_build_sculpted_anime_hair(head, archetype, hair_mat, hair_tip_mat, trim_mat)
 
-	# Arms with forearm ZZZ gauntlets / cuff trim
+	# --- SCULPTED ANIME ARMS + GAUNTLETS + GLOVED HANDS ---
+	var arm_upper_mesh: ArrayMesh = _make_lofted_body_mesh("anime_arm_upper", [
+		[-0.24, 0.042, 0.042, 0.0],
+		[-0.12, 0.045, 0.045, 0.0],
+		[ 0.02, 0.056, 0.052, 0.0],
+	], 12)
+	var arm_lower_mesh: ArrayMesh = _make_lofted_body_mesh("anime_arm_lower", [
+		[-0.45, 0.036, 0.036, 0.0],
+		[-0.36, 0.048, 0.048, 0.0],
+		[-0.23, 0.044, 0.044, 0.0],
+	], 12)
+	var hand_mesh: ArrayMesh = _make_lofted_body_mesh("anime_hand", [
+		[-0.56, 0.018, 0.012, 0.012],
+		[-0.50, 0.034, 0.024, 0.005],
+		[-0.45, 0.032, 0.028, 0.0],
+	], 10)
+
 	var arm_l := Node3D.new()
-	arm_l.position = Vector3(-0.22, 0.41, 0.0)
+	arm_l.position = Vector3(-0.185, 0.41, 0.0)
 	torso.add_child(arm_l)
-	_add_cyl(arm_l, Vector3(0.0, -0.14, 0.0), 0.058, 0.05, 0.26, coat_mat)
-	_add_cyl(arm_l, Vector3(0.0, -0.34, 0.0), 0.058, 0.048, 0.22, glove_mat)
-	_add_sphere(arm_l, Vector3(0.0, -0.47, 0.0), 0.05, 0.095, glove_mat)
+	_add_mesh(arm_l, arm_upper_mesh, coat_mat)
+	_add_mesh(arm_l, arm_lower_mesh, glove_mat)
+	_add_mesh(arm_l, hand_mesh, glove_mat)
 
 	var arm_r := Node3D.new()
-	arm_r.position = Vector3(0.22, 0.41, 0.0)
+	arm_r.position = Vector3(0.185, 0.41, 0.0)
 	torso.add_child(arm_r)
-	_add_cyl(arm_r, Vector3(0.0, -0.14, 0.0), 0.058, 0.05, 0.26, coat_mat)
-	_add_cyl(arm_r, Vector3(0.0, -0.34, 0.0), 0.058, 0.048, 0.22, glove_mat)
-	_add_sphere(arm_r, Vector3(0.0, -0.47, 0.0), 0.05, 0.095, glove_mat)
+	_add_mesh(arm_r, arm_upper_mesh, coat_mat)
+	_add_mesh(arm_r, arm_lower_mesh, glove_mat)
+	_add_mesh(arm_r, hand_mesh, glove_mat)
 
-	# Stylized slender legs + chunky cuffed ZZZ combat boots
+	# --- SCULPTED ANIME LEGS + KNEE-HIGH BOOTS ---
+	var thigh_mesh: ArrayMesh = _make_lofted_body_mesh("anime_thigh", [
+		[-0.44, 0.052, 0.052, 0.0],
+		[-0.24, 0.068, 0.068, 0.004],
+		[ 0.00, 0.078, 0.075, 0.0],
+	], 14)
+	var boot_mesh: ArrayMesh = _make_lofted_body_mesh("anime_boot", [
+		[-0.92, 0.048, 0.058, 0.018],
+		[-0.84, 0.050, 0.054, 0.004],
+		[-0.64, 0.062, 0.064, -0.004], # Calf curve
+		[-0.43, 0.066, 0.066, 0.004],  # Folded boot cuff
+	], 14)
+	var shoe_mesh: ArrayMesh = _make_lofted_body_mesh("anime_shoe", [
+		[-0.95, 0.048, 0.098, 0.048],
+		[-0.90, 0.052, 0.092, 0.042],
+		[-0.85, 0.045, 0.060, 0.018],
+	], 12)
+
 	var leg_l := Node3D.new()
-	leg_l.position = Vector3(-0.10, 0.94, 0.0)
+	leg_l.position = Vector3(-0.088, 0.94, 0.0)
 	rig_root.add_child(leg_l)
-	_add_cyl(leg_l, Vector3(0.0, -0.28, 0.0), 0.072, 0.056, 0.56, trousers_mat)
-	_add_cyl(leg_l, Vector3(0.0, -0.68, 0.01), 0.074, 0.068, 0.36, boot_mat)
-	_add_box(leg_l, Vector3(0.0, -0.86, 0.055), Vector3(0.115, 0.10, 0.23), boot_mat)
+	_add_mesh(leg_l, thigh_mesh, trousers_mat)
+	_add_mesh(leg_l, boot_mesh, boot_mat)
+	_add_mesh(leg_l, shoe_mesh, boot_mat)
 
 	var leg_r := Node3D.new()
-	leg_r.position = Vector3(0.10, 0.94, 0.0)
+	leg_r.position = Vector3(0.088, 0.94, 0.0)
 	rig_root.add_child(leg_r)
-	_add_cyl(leg_r, Vector3(0.0, -0.28, 0.0), 0.072, 0.056, 0.56, trousers_mat)
-	_add_cyl(leg_r, Vector3(0.0, -0.68, 0.01), 0.074, 0.068, 0.36, boot_mat)
-	_add_box(leg_r, Vector3(0.0, -0.86, 0.055), Vector3(0.115, 0.10, 0.23), boot_mat)
+	_add_mesh(leg_r, thigh_mesh, trousers_mat)
+	_add_mesh(leg_r, boot_mesh, boot_mat)
+	_add_mesh(leg_r, shoe_mesh, boot_mat)
 
 	return {
 		"root": rig_root,
@@ -327,42 +621,112 @@ static func build_character_rig(parent_root: Node3D, archetype: String) -> Dicti
 	}
 
 
-static func _build_anime_hair(head: Node3D, archetype: String, hair_mat: Material, tip_mat: Material, accent_mat: Material) -> void:
+static func _build_sculpted_anime_hair(head: Node3D, archetype: String, hair_mat: Material, tip_mat: Material, accent_mat: Material) -> void:
 	var hair_root := Node3D.new()
 	hair_root.name = "AnimeHair"
 	head.add_child(hair_root)
 
-	# Crown hair cap
-	_add_sphere(hair_root, Vector3(0.0, 0.085, -0.025), 0.146, 0.27, hair_mat)
+	# Smooth closed back-crown hair volume hugging skull behind forehead
+	var cap_mesh: ArrayMesh = _make_lofted_body_mesh("anime_hair_cap_solid", [
+		[-0.04, 0.108, 0.098, -0.028],
+		[ 0.04, 0.118, 0.108, -0.026],
+		[ 0.10, 0.108, 0.102, -0.022],
+		[ 0.14, 0.082, 0.084, -0.016],
+		[ 0.16, 0.032, 0.036, -0.012],
+	], 18)
+	_add_mesh(hair_root, cap_mesh, hair_mat)
 
-	# Signature Genshin/ZZZ layered spiky front bangs (tapered inverted prisms!)
-	_add_spike(hair_root, Vector3(-0.075, 0.125, 0.108), Vector3(0.075, 0.135, 0.05), hair_mat, Vector3(165, 16, -18))
-	_add_spike(hair_root, Vector3(-0.015, 0.120, 0.118), Vector3(0.070, 0.145, 0.05), tip_mat if archetype == "rook" else hair_mat, Vector3(162, 4, -8))
-	_add_spike(hair_root, Vector3(0.055, 0.128, 0.112), Vector3(0.075, 0.135, 0.05), hair_mat, Vector3(165, -14, 16))
+	# Top crown puff covering scalp
+	var crown_cap: ArrayMesh = _make_lofted_body_mesh("anime_crown_cap", [
+		[0.095, 0.106, 0.112, -0.008],
+		[0.135, 0.086, 0.094, -0.008],
+		[0.162, 0.025, 0.030, -0.008],
+	], 16)
+	_add_mesh(hair_root, crown_cap, hair_mat)
 
-	# Swept temple locks framing cheeks
-	_add_spike(hair_root, Vector3(-0.125, -0.005, 0.045), Vector3(0.06, 0.21, 0.07), hair_mat, Vector3(172, 8, 10))
-	_add_spike(hair_root, Vector3(0.125, -0.005, 0.045), Vector3(0.06, 0.21, 0.07), hair_mat, Vector3(172, -8, -10))
+	# Swept curved anime front bangs parting cleanly above both eyes
+	var bang_l: ArrayMesh = _make_hair_lock_mesh([
+		Vector3(-0.02, 0.145, 0.03),
+		Vector3(-0.055, 0.125, 0.108),
+		Vector3(-0.082, 0.068, 0.122),
+		Vector3(-0.092, 0.022, 0.116),
+	], [0.055, 0.065, 0.045, 0.008], [0.032, 0.034, 0.022, 0.006])
+	var bang_c: ArrayMesh = _make_hair_lock_mesh([
+		Vector3(0.01, 0.150, 0.04),
+		Vector3(-0.008, 0.125, 0.116),
+		Vector3(-0.024, 0.072, 0.126),
+		Vector3(-0.012, 0.036, 0.122),
+	], [0.046, 0.052, 0.034, 0.007], [0.028, 0.032, 0.020, 0.006])
+	var bang_r: ArrayMesh = _make_hair_lock_mesh([
+		Vector3(0.025, 0.145, 0.03),
+		Vector3(0.060, 0.124, 0.108),
+		Vector3(0.086, 0.068, 0.122),
+		Vector3(0.096, 0.024, 0.116),
+	], [0.055, 0.064, 0.044, 0.008], [0.032, 0.034, 0.022, 0.006])
 
-	# Back spiky silhouette locks + top ahoge (expressive anime strand!)
-	_add_spike(hair_root, Vector3(-0.065, 0.02, -0.14), Vector3(0.10, 0.22, 0.08), hair_mat, Vector3(-150, 14, -12))
-	_add_spike(hair_root, Vector3(0.065, 0.02, -0.14), Vector3(0.10, 0.22, 0.08), hair_mat, Vector3(-150, -14, 12))
-	_add_spike(hair_root, Vector3(0.0, 0.04, -0.155), Vector3(0.11, 0.24, 0.08), hair_mat, Vector3(-142, 0, 0))
-	_add_spike(hair_root, Vector3(0.01, 0.245, -0.01), Vector3(0.032, 0.11, 0.035), hair_mat, Vector3(-28, 0, -24))
+	_add_mesh(hair_root, bang_l, hair_mat)
+	_add_mesh(hair_root, bang_c, tip_mat if archetype == "rook" else hair_mat)
+	_add_mesh(hair_root, bang_r, hair_mat)
+
+	# Cheek-framing curved hime/wolf-cut side locks
+	var side_l: ArrayMesh = _make_hair_lock_mesh([
+		Vector3(-0.105, 0.105, 0.035),
+		Vector3(-0.122, 0.030, 0.062),
+		Vector3(-0.115, -0.055, 0.072),
+		Vector3(-0.095, -0.125, 0.068),
+	], [0.065, 0.072, 0.052, 0.008], [0.036, 0.038, 0.026, 0.006])
+	var side_r: ArrayMesh = _make_hair_lock_mesh([
+		Vector3(0.105, 0.105, 0.035),
+		Vector3(0.122, 0.030, 0.062),
+		Vector3(0.115, -0.055, 0.072),
+		Vector3(0.095, -0.125, 0.068),
+	], [0.065, 0.072, 0.052, 0.008], [0.036, 0.038, 0.026, 0.006])
+	_add_mesh(hair_root, side_l, hair_mat)
+	_add_mesh(hair_root, side_r, hair_mat)
+
+	# Layered windswept back hair spikes (rich anime silhouette from 3rd-person camera!)
+	var back_angles: Array[float] = [-1.15, -0.62, 0.0, 0.62, 1.15]
+	for b_ang: float in back_angles:
+		var sx: float = sin(b_ang)
+		var cz: float = -cos(b_ang)
+		var back_lock: ArrayMesh = _make_hair_lock_mesh([
+			Vector3(sx * 0.06, 0.12, cz * 0.06),
+			Vector3(sx * 0.12, 0.04, cz * 0.135),
+			Vector3(sx * 0.14, -0.05, cz * 0.16),
+			Vector3(sx * 0.12, -0.145, cz * 0.155),
+		], [0.088, 0.098, 0.075, 0.012], [0.042, 0.046, 0.032, 0.008])
+		_add_mesh(hair_root, back_lock, hair_mat)
+
+	# Signature curved ahoge strand at crown
+	var ahoge: ArrayMesh = _make_hair_lock_mesh([
+		Vector3(0.0, 0.155, -0.01),
+		Vector3(0.025, 0.215, -0.02),
+		Vector3(0.075, 0.245, -0.05),
+		Vector3(0.115, 0.220, -0.07),
+	], [0.028, 0.024, 0.016, 0.004], [0.022, 0.018, 0.012, 0.004])
+	_add_mesh(hair_root, ahoge, tip_mat if archetype == "rook" else hair_mat)
 
 	if archetype == "lise":
-		# Twin high-ribbon anime pigtails
-		_add_box(hair_root, Vector3(-0.12, 0.11, -0.05), Vector3(0.05, 0.05, 0.05), accent_mat)
-		_add_box(hair_root, Vector3(0.12, 0.11, -0.05), Vector3(0.05, 0.05, 0.05), accent_mat)
-		_add_spike(hair_root, Vector3(-0.15, -0.06, -0.06), Vector3(0.075, 0.28, 0.075), hair_mat, Vector3(174, 0, 16))
-		_add_spike(hair_root, Vector3(0.15, -0.06, -0.06), Vector3(0.075, 0.28, 0.075), hair_mat, Vector3(174, 0, -16))
-	elif archetype == "sable":
-		# ZZZ bandana headband + crimson ponytail
-		_add_cyl(hair_root, Vector3(0.0, 0.14, 0.0), 0.142, 0.148, 0.055, accent_mat)
-		_add_spike(hair_root, Vector3(0.0, -0.05, -0.18), Vector3(0.085, 0.30, 0.085), hair_mat, Vector3(-135, 0, 0))
-	elif archetype == "cassian":
-		# Swept noble high ponytail
-		_add_spike(hair_root, Vector3(0.0, -0.02, -0.175), Vector3(0.085, 0.28, 0.085), hair_mat, Vector3(-132, 0, 0))
+		for side: int in [-1, 1]:
+			var s_f: float = float(side)
+			_add_cyl(hair_root, Vector3(s_f * 0.125, 0.095, -0.05), 0.028, 0.028, 0.035, accent_mat, Vector3(0, 0, s_f * 35.0))
+			var pigtail: ArrayMesh = _make_hair_lock_mesh([
+				Vector3(s_f * 0.125, 0.09, -0.055),
+				Vector3(s_f * 0.19, 0.01, -0.085),
+				Vector3(s_f * 0.21, -0.13, -0.095),
+				Vector3(s_f * 0.18, -0.27, -0.075),
+			], [0.055, 0.078, 0.068, 0.012], [0.050, 0.068, 0.055, 0.012])
+			_add_mesh(hair_root, pigtail, hair_mat)
+	elif archetype == "cassian" or archetype == "sable":
+		if archetype == "sable":
+			_add_cyl(hair_root, Vector3(0.0, 0.095, -0.008), 0.122, 0.126, 0.044, accent_mat)
+		var ponytail: ArrayMesh = _make_hair_lock_mesh([
+			Vector3(0.0, 0.08, -0.125),
+			Vector3(0.0, 0.01, -0.205),
+			Vector3(0.02, -0.14, -0.235),
+			Vector3(0.04, -0.32, -0.215),
+		], [0.065, 0.095, 0.085, 0.014], [0.055, 0.078, 0.065, 0.014])
+		_add_mesh(hair_root, ponytail, hair_mat)
 
 
 static func set_face_texture(rig: Dictionary, tex_path: String) -> void:
@@ -387,28 +751,28 @@ static func build_weapon_mesh(parent_pivot: Node3D, weapon_kind: String) -> Node
 	parent_pivot.add_child(w_root)
 
 	var wood_mat: ShaderMaterial = _make_cel_mat(Color(0.95, 0.92, 0.88, 1.0), _load_tex_safe("res://assets/textures/weapons/spade_shaft_wrapped.png"), Color(0.14, 0.1, 0.08, 1.0))
-	var guard_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/weapons/spade_gold_guard.png"), Color(0.32, 0.22, 0.10, 1.0), Color(1.0, 0.88, 0.45, 1.0), false, null, Color(1.0, 0.72, 0.22, 1.0), 0.22)
-	var spade_blade_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/weapons/spade_blade_mourner.png"), Color(0.20, 0.22, 0.30, 1.0), Color(1.0, 0.82, 0.35, 1.0), false, null, Color(1.0, 0.68, 0.18, 1.0), 0.18)
-	var estoc_blade_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/weapons/estoc_blade_froststeel.png"), Color(0.18, 0.24, 0.38, 1.0), Color(0.65, 0.88, 1.0, 1.0), false, null, Color(0.45, 0.75, 1.0, 1.0), 0.25)
+	var guard_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/weapons/spade_gold_guard.png"), Color(0.32, 0.22, 0.10, 1.0), Color(1.0, 0.88, 0.45, 1.0), false, null, Color(1.0, 0.72, 0.22, 1.0), 0.26)
+	var spade_blade_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/weapons/spade_blade_mourner.png"), Color(0.20, 0.22, 0.30, 1.0), Color(1.0, 0.82, 0.35, 1.0), false, null, Color(1.0, 0.68, 0.18, 1.0), 0.22)
+	var estoc_blade_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/weapons/estoc_blade_froststeel.png"), Color(0.18, 0.24, 0.38, 1.0), Color(0.65, 0.88, 1.0, 1.0), false, null, Color(0.45, 0.75, 1.0, 1.0), 0.28)
 	var halberd_blade_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), _load_tex_safe("res://assets/textures/weapons/halberd_blade_harrow.png"), Color(0.24, 0.12, 0.14, 1.0), Color(1.0, 0.45, 0.38, 1.0))
 	var crimson_mat: ShaderMaterial = _make_cel_mat(Color(0.76, 0.18, 0.20, 1.0), _load_tex_safe("res://assets/textures/outfits/harrow_brigandine_red.png"), Color(0.28, 0.06, 0.08, 1.0))
 
 	if weapon_kind == "spade":
-		_add_cyl(w_root, Vector3(0.0, 0.05, 0.0), 0.028, 0.03, 1.36, wood_mat)
-		_add_cyl(w_root, Vector3(0.0, 0.73, 0.0), 0.026, 0.026, 0.24, guard_mat, Vector3(0, 0, 90))
+		_add_cyl(w_root, Vector3(0.0, 0.05, 0.0), 0.026, 0.028, 1.38, wood_mat)
+		_add_cyl(w_root, Vector3(0.0, 0.74, 0.0), 0.024, 0.024, 0.24, guard_mat, Vector3(0, 0, 90))
 		_add_cyl(w_root, Vector3(0.0, -0.58, 0.0), 0.048, 0.052, 0.18, guard_mat)
-		_add_box(w_root, Vector3(0.0, -0.84, 0.0), Vector3(0.30, 0.40, 0.03), spade_blade_mat)
-		_add_spike(w_root, Vector3(0.0, -1.10, 0.0), Vector3(0.28, 0.18, 0.028), guard_mat, Vector3(180, 0, 0))
+		_add_box(w_root, Vector3(0.0, -0.84, 0.0), Vector3(0.30, 0.40, 0.028), spade_blade_mat)
+		_add_spike(w_root, Vector3(0.0, -1.10, 0.0), Vector3(0.28, 0.18, 0.026), guard_mat, Vector3(180, 0, 0))
 	elif weapon_kind == "halberd":
-		_add_cyl(w_root, Vector3(0.0, 0.0, 0.0), 0.028, 0.028, 1.95, wood_mat)
-		_add_spike(w_root, Vector3(0.0, 1.12, 0.0), Vector3(0.09, 0.36, 0.035), halberd_blade_mat)
-		_add_box(w_root, Vector3(0.15, 0.88, 0.0), Vector3(0.28, 0.30, 0.026), halberd_blade_mat, Vector3(0, 0, 12))
+		_add_cyl(w_root, Vector3(0.0, 0.0, 0.0), 0.026, 0.026, 1.95, wood_mat)
+		_add_spike(w_root, Vector3(0.0, 1.12, 0.0), Vector3(0.09, 0.36, 0.032), halberd_blade_mat)
+		_add_box(w_root, Vector3(0.15, 0.88, 0.0), Vector3(0.28, 0.30, 0.024), halberd_blade_mat, Vector3(0, 0, 12))
 		_add_cyl(w_root, Vector3(0.0, 0.72, 0.0), 0.055, 0.065, 0.14, crimson_mat)
 	elif weapon_kind == "estoc":
 		_add_cyl(w_root, Vector3(0.0, -0.25, 0.0), 0.022, 0.024, 0.30, wood_mat)
 		_add_box(w_root, Vector3(0.0, -0.09, 0.0), Vector3(0.28, 0.04, 0.055), guard_mat)
-		_add_box(w_root, Vector3(0.0, 0.58, 0.0), Vector3(0.05, 1.32, 0.02), estoc_blade_mat)
-		_add_spike(w_root, Vector3(0.0, 1.30, 0.0), Vector3(0.05, 0.16, 0.02), estoc_blade_mat)
+		_add_box(w_root, Vector3(0.0, 0.58, 0.0), Vector3(0.048, 1.32, 0.018), estoc_blade_mat)
+		_add_spike(w_root, Vector3(0.0, 1.30, 0.0), Vector3(0.048, 0.16, 0.018), estoc_blade_mat)
 
 	return w_root
 
@@ -418,7 +782,7 @@ static func create_slash_arc(parent: Node3D, tex_path: String) -> MeshInstance3D
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segs: int = 16
 	var r_inner: float = 0.78
-	var r_outer: float = 1.88
+	var r_outer: float = 1.92
 	var a_start: float = deg_to_rad(-108.0)
 	var a_end: float = deg_to_rad(108.0)
 
@@ -491,19 +855,19 @@ static func animate_rig(rig: Dictionary, move_ratio: float, is_attacking: bool, 
 		return
 
 	var stride: float = sin(time_sec * (11.0 if move_ratio > 0.75 else 7.8)) * clampf(move_ratio, 0.0, 1.0)
-	var bob: float = absf(cos(time_sec * 8.2)) * 0.04 * clampf(move_ratio, 0.0, 1.0) + sin(time_sec * 2.6) * 0.014
-	torso.position.y = lerpf(torso.position.y, 0.98 + bob, minf(1.0, delta * 14.0))
-	torso.rotation.x = lerpf(torso.rotation.x, 0.16 * move_ratio, minf(1.0, delta * 10.0))
+	var bob: float = absf(cos(time_sec * 8.2)) * 0.036 * clampf(move_ratio, 0.0, 1.0) + sin(time_sec * 2.6) * 0.012
+	torso.position.y = lerpf(torso.position.y, 0.96 + bob, minf(1.0, delta * 14.0))
+	torso.rotation.x = lerpf(torso.rotation.x, 0.14 * move_ratio, minf(1.0, delta * 10.0))
 
 	leg_l.rotation.x = lerpf(leg_l.rotation.x, stride * 0.68, minf(1.0, delta * 14.0))
 	leg_r.rotation.x = lerpf(leg_r.rotation.x, -stride * 0.68, minf(1.0, delta * 14.0))
 
-	var wind_flutter: float = sin(time_sec * 6.4) * (0.06 + 0.10 * move_ratio)
+	var wind_flutter: float = sin(time_sec * 6.4) * (0.05 + 0.10 * move_ratio)
 	if coat:
-		coat.rotation.x = lerpf(coat.rotation.x, -0.26 * move_ratio + wind_flutter * 0.6, minf(1.0, delta * 11.0))
+		coat.rotation.x = lerpf(coat.rotation.x, -0.24 * move_ratio + wind_flutter * 0.6, minf(1.0, delta * 11.0))
 	if scarf:
-		scarf.rotation.x = lerpf(scarf.rotation.x, 0.35 * move_ratio + wind_flutter, minf(1.0, delta * 12.0))
-		scarf.rotation.z = lerpf(scarf.rotation.z, cos(time_sec * 4.8) * 0.09, minf(1.0, delta * 10.0))
+		scarf.rotation.x = lerpf(scarf.rotation.x, 0.34 * move_ratio + wind_flutter, minf(1.0, delta * 12.0))
+		scarf.rotation.z = lerpf(scarf.rotation.z, cos(time_sec * 4.8) * 0.08, minf(1.0, delta * 10.0))
 
 	if arm_l and arm_r:
 		if is_blocking:
@@ -530,13 +894,13 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"scarf_tex": "res://assets/textures/outfits/rook_scarf_stripe.png",
 				"armor_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
 				"crest_tex": "res://assets/textures/eyes_decals/unwritten_spade_sigil.png",
-				"skin": Color(0.98, 0.90, 0.85, 1.0),
-				"trousers": Color(0.14, 0.14, 0.18, 1.0),
+				"skin": Color.html("#fbd1b1"),
+				"trousers": Color(0.16, 0.16, 0.22, 1.0),
 				"rim": Color(1.0, 0.82, 0.36, 1.0),
 			}
 		"cassian":
 			return {
-				"scale": 1.05,
+				"scale": 1.04,
 				"face_tex": "res://assets/textures/faces/cassian_face.png",
 				"hair_tex": "res://assets/textures/hair/hair_cassian_silver_blue.png",
 				"coat_tex": "res://assets/textures/outfits/cassian_coat_navy_gold.png",
@@ -545,14 +909,14 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"scarf_tex": "res://assets/textures/outfits/cassian_cape_filigree.png",
 				"armor_tex": "res://assets/textures/outfits/cassian_pauldron_silver.png",
 				"crest_tex": "res://assets/textures/eyes_decals/house_harrow_crest.png",
-				"skin": Color(0.99, 0.92, 0.88, 1.0),
-				"trousers": Color(0.12, 0.14, 0.22, 1.0),
+				"skin": Color.html("#f7e7da"),
+				"trousers": Color(0.12, 0.14, 0.24, 1.0),
 				"armored": true,
 				"rim": Color(0.56, 0.84, 1.0, 1.0),
 			}
 		"harrow_captain":
 			return {
-				"scale": 1.12,
+				"scale": 1.10,
 				"face_tex": "res://assets/textures/faces/harrow_face.png",
 				"coat_tex": "res://assets/textures/outfits/harrow_brigandine_red.png",
 				"inner_tex": "res://assets/textures/outfits/harrow_cloak_tatter.png",
@@ -584,7 +948,7 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 			}
 		"lise":
 			return {
-				"scale": 0.82,
+				"scale": 0.84,
 				"face_tex": "res://assets/textures/faces/lise_face.png",
 				"hair_tex": "res://assets/textures/hair/hair_lise_chestnut_warm.png",
 				"coat_tex": "res://assets/textures/outfits/lise_dress_plaid.png",
@@ -592,7 +956,7 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"trim_tex": "res://assets/textures/outfits/lise_ribbon_gold.png",
 				"scarf_tex": "res://assets/textures/outfits/lise_ribbon_gold.png",
 				"crest_tex": "res://assets/textures/eyes_decals/ember_gold_crest.png",
-				"skin": Color(0.99, 0.91, 0.86, 1.0),
+				"skin": Color.html("#fbd7c1"),
 				"trousers": Color(0.24, 0.18, 0.16, 1.0),
 				"rim": Color(1.0, 0.88, 0.56, 1.0),
 			}
@@ -606,7 +970,7 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"trim_tex": "res://assets/textures/outfits/sable_bandana.png",
 				"scarf_tex": "res://assets/textures/outfits/sable_bandana.png",
 				"crest_tex": "res://assets/textures/eyes_decals/rebel_press_seal.png",
-				"skin": Color(0.98, 0.90, 0.85, 1.0),
+				"skin": Color.html("#f3c19f"),
 				"trousers": Color(0.14, 0.14, 0.18, 1.0),
 				"rim": Color(1.0, 0.52, 0.45, 1.0),
 			}
@@ -620,13 +984,13 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"trim_tex": "res://assets/textures/outfits/bram_stole_rune.png",
 				"scarf_tex": "res://assets/textures/outfits/bram_stole_rune.png",
 				"crest_tex": "res://assets/textures/eyes_decals/ember_gold_crest.png",
-				"skin": Color(0.94, 0.85, 0.78, 1.0),
+				"skin": Color.html("#dda984"),
 				"trousers": Color(0.16, 0.14, 0.13, 1.0),
 				"rim": Color(0.95, 0.78, 0.46, 1.0),
 			}
 		_:
 			return {
-				"scale": 1.04,
+				"scale": 1.02,
 				"face_tex": "res://assets/textures/faces/harrow_face.png",
 				"coat_tex": "res://assets/textures/outfits/harrow_brigandine_red.png",
 				"inner_tex": "res://assets/textures/outfits/harrow_cloak_tatter.png",
