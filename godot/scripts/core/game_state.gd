@@ -402,7 +402,7 @@ func reset_new_game(path: String = SAVE_SLOT_DEFAULT) -> void:
 	emit_signal("save_status_changed", "Started new Arc 1 save.")
 
 
-func enter_arc2_preserving_progress() -> bool:
+func enter_arc2_preserving_progress(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
 	if not is_arc2_unlocked():
 		return false
 	active_scene_path = ARC2_SCENE_PATH
@@ -417,13 +417,14 @@ func enter_arc2_preserving_progress() -> bool:
 	thomas_removed = true
 	lise_taken = true
 	cold_open_seen = true
-	save_game()
+	if save_path != "":
+		save_game(save_path)
 	emit_signal("story_flags_changed")
 	emit_signal("journal_updated")
 	return true
 
 
-func restart_arc2_chapter() -> bool:
+func restart_arc2_chapter(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
 	if not is_arc2_unlocked():
 		return false
 	active_scene_path = ARC2_SCENE_PATH
@@ -437,7 +438,8 @@ func restart_arc2_chapter() -> bool:
 	thomas_removed = true
 	lise_taken = true
 	cold_open_seen = true
-	save_game()
+	if save_path != "":
+		save_game(save_path)
 	emit_signal("meters_changed", station, legend, suspicion, overburn)
 	emit_signal("skills_changed")
 	emit_signal("journal_updated")

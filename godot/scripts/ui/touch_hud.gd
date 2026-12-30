@@ -154,7 +154,8 @@ func bind_active_enemy(enemy_node: Node) -> void:
 		var e_pos: float = float(_enemy.get("posture"))
 		var e_mpos: float = float(_enemy.get("max_posture"))
 		var e_brk: bool = bool(_enemy.get("is_posture_broken"))
-		var e_hint: String = String(_enemy.get("_hint_text"))
+		var hint_v: Variant = _enemy.get("_hint_text")
+		var e_hint: String = String(hint_v) if hint_v != null else ""
 		_on_enemy_stats(e_name, e_hp, e_mhp, e_pos, e_mpos, e_brk, e_hint)
 	else:
 		enemy_box.visible = false

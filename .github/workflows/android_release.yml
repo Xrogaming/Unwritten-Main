@@ -72,12 +72,12 @@ jobs:
       - name: Step 1 Headless Data & Smoke Playthrough
         run: |
           set +e
-          timeout 90s godot --headless --path "${GODOT_PROJECT_DIR}" --quit-after 60 res://tools/smoke_runner.tscn > smoke.log 2>&1
+          timeout 90s godot --headless --path "${GODOT_PROJECT_DIR}" --quit-after 180 res://tools/smoke_runner.tscn > smoke.log 2>&1
           EXIT_CODE=$?
           set -e
           cat smoke.log
           if [ "$EXIT_CODE" -ne 0 ] || ! grep -q "\[smoke_runner\] PASS" smoke.log; then
-            ERR_TAIL=$(tail -n 20 smoke.log | tr '\n' ' ')
+            ERR_TAIL=$(tail -n 40 smoke.log | tr '\n' ' ')
             echo "::error::smoke_runner.tscn failed (exit ${EXIT_CODE}): ${ERR_TAIL}"
             exit 1
           fi

@@ -5,9 +5,16 @@ extends Node
 # Hollow Bell, Journal pause, enemy bar visibility, and blueprint bosses.
 
 const CombatMathScript := preload("res://scripts/combat/combat_math.gd")
+const SMOKE_SAVE_PATH: String = "user://smoke_test_save.json"
 
 func _ready() -> void:
 	print("[smoke_runner] Starting full Arc 1 & Arc 2 regression verification...")
+	# Ensure a clean default save state in headless CI so stale encounters never leak across runs.
+	if FileAccess.file_exists(GameState.SAVE_SLOT_DEFAULT):
+		DirAccess.remove_absolute(GameState.SAVE_SLOT_DEFAULT)
+	if FileAccess.file_exists(SMOKE_SAVE_PATH):
+		DirAccess.remove_absolute(SMOKE_SAVE_PATH)
+
 	var ok: bool = _validate_all_json_folders()
 
 	var rook_json: Dictionary = DataRegistry.get_character("rook_halden")
@@ -42,10 +49,10 @@ func _ready() -> void:
 		ok = _check(ob > 10.0 and ob < 20.0, "Ash Discipline reduces Gravefire Overburn buildup") and ok
 
 		# GameState: magic lock, Arc 2 unlock gating, encounter persistence, non-destructive Arc 2 entry
-		GameState.reset_new_game("user://smoke_test_save.json")
+		GameState.reset_new_game(SMOKE_SAVE_PATH)
 		ok = _check(not GameState.has_magic_awakened(), "Magic locked before Thomas falls") and ok
 		ok = _check(not GameState.is_arc2_unlocked(), "Arc 2 locked before completing Arc 1") and ok
-		ok = _check(not GameState.enter_arc2_preserving_progress(), "Cannot enter Arc 2 before Arc 1 complete") and ok
+		ok = _check(not GameState.enter_arc2_preserving_progress(SMOKE_SAVE_PATH), "Cannot enter Arc 2 before Arc 1 complete") and ok
 		GameState.add_overburn(50.0)
 		ok = _check(GameState.overburn == 0.0, "Overburn cannot rise before father falls") and ok
 		GameState.mark_father_fallen()
@@ -62,16 +69,17 @@ func _ready() -> void:
 		GameState.active_scene_path = GameState.ARC2_SCENE_PATH
 		GameState.active_quest_id = "arc2_q3_ash_oath"
 		GameState.arc1_completed = true
-		ok = _check(GameState.save_game("user://smoke_test_save.json"), "Save game writes JSON slot") and ok
+		ok = _check(GameState.save_game(SMOKE_SAVE_PATH), "Save game writes JSON slot") and ok
 		GameState.active_scene_path = GameState.ARC1_SCENE_PATH
 		GameState.active_enemy_id = ""
 		GameState.active_enemy_engaged = false
 		GameState.active_quest_id = "arc1_q1_parish_parley"
-		ok = _check(GameState.load_game("user://smoke_test_save.json"), "Load game reads JSON slot") and ok
+		ok = _check(GameState.load_game(SMOKE_SAVE_PATH), "Load game reads JSON slot") and ok
 		ok = _check(GameState.active_scene_path == GameState.ARC2_SCENE_PATH, "Reload preserves Arc 2 scene path") and ok
 		ok = _check(GameState.active_enemy_engaged and GameState.active_enemy_id == "harrow_warden_scout", "Reload preserves active encounter state") and ok
-		ok = _check(GameState.enter_arc2_preserving_progress() and GameState.active_quest_id == "arc2_q3_ash_oath", "Enter Arc 2 never resets active Arc 2 quest progress") and ok
-		GameState.reset_new_game("user://smoke_test_save.json")
+		ok = _check(GameState.enter_arc2_preserving_progress(SMOKE_SAVE_PATH) and GameState.active_quest_id == "arc2_q3_ash_oath", "Enter Arc 2 never resets active Arc 2 quest progress") and ok
+		ok = _check(not FileAccess.file_exists(GameState.SAVE_SLOT_DEFAULT), "Smoke save test never polluted default save slot") and ok
+		GameState.reset_new_game(SMOKE_SAVE_PATH)
 
 	# Test Title Screen
 	var title_packed: PackedScene = load("res://scenes/ui/title_screen.tscn") as PackedScene
@@ -85,6 +93,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 
 	# Test Arc 1 Main Scene
+	GameState.reset_new_game(SMOKE_SAVE_PATH)
 	var arc1_packed: PackedScene = load("res://scenes/arc1/gallowmere_arc1.tscn") as PackedScene
 	ok = _check(arc1_packed != null, "Arc 1 scene resource loaded") and ok
 	if ok and arc1_packed != null:
@@ -95,9 +104,16 @@ func _ready() -> void:
 
 		var hud: CanvasLayer = arc1_inst.get_node_or_null("TouchHUD") as CanvasLayer
 		var enemy_box: Control = hud.get_node_or_null("TopCenter/EnemyBox") as Control
-		ok = _check(enemy_box != null and not enemy_box.visible, "Enemy bar hidden outside fights in Arc 1") and ok
+		ok = _check(
+			enemy_box != null and not enemy_box.visible,
+			"Enemy bar hidden outside fights in Arc 1 (visible=%s, active_enemy_id=%s, engaged=%s)" % [
+				str(enemy_box.visible) if enemy_box != null else "null",
+				GameState.active_enemy_id,
+				str(GameState.active_enemy_engaged),
+			]
+		) and ok
 
-		# Real multi-finger InputEventScreenTouch test: finger 0 holds movement stick, finger 1 hits LightBtn & ParryBtn
+		# Real multi-finger InputEventScreenTouch test: finger 0 holds movement stick, finger 1 hits LightBtn & finger 2 hits ParryBtn
 		var stick_base: Control = hud.get_node_or_null("TouchControls/LeftStickBase") as Control
 		var light_btn: Button = hud.get_node_or_null("TouchControls/Buttons/LightBtn") as Button
 		var parry_btn: Button = hud.get_node_or_null("TouchControls/Buttons/ParryBtn") as Button
@@ -111,14 +127,27 @@ func _ready() -> void:
 		f0_down.pressed = true
 		f0_down.position = stick_base.get_global_rect().get_center()
 		hud._input(f0_down)
-		ok = _check(int(hud.get("_stick_touch_id")) == 0, "Finger 0 captured movement stick") and ok
+		ok = _check(
+			int(hud.get("_stick_touch_id")) == 0,
+			"Finger 0 captured movement stick (stick_touch_id=%s, pos=%s, rect=%s)" % [
+				str(hud.get("_stick_touch_id")),
+				str(f0_down.position),
+				str(stick_base.get_global_rect()),
+			]
+		) and ok
 
 		var f1_light := InputEventScreenTouch.new()
 		f1_light.index = 1
 		f1_light.pressed = true
 		f1_light.position = light_btn.get_global_rect().get_center()
 		hud._input(f1_light)
-		ok = _check(light_btn.button_pressed and int(hud.get("_stick_touch_id")) == 0, "Multi-finger touch presses ATTACK while stick finger 0 stays held") and ok
+		ok = _check(
+			light_btn.button_pressed and int(hud.get("_stick_touch_id")) == 0,
+			"Multi-finger touch presses ATTACK while stick finger 0 stays held (pressed=%s, stick_id=%s)" % [
+				str(light_btn.button_pressed),
+				str(hud.get("_stick_touch_id")),
+			]
+		) and ok
 
 		var f1_light_up := InputEventScreenTouch.new()
 		f1_light_up.index = 1
@@ -154,13 +183,13 @@ func _ready() -> void:
 		hud._close_journal_menu()
 		ok = _check(get_tree().paused == false, "Closing Journal menu unpauses game tree") and ok
 
-		# Rook death does NOT refill HP instantly, and triggers defeat screen
+		# Rook death does NOT refill HP instantly, triggers DefeatOverlay & pause, and retry unpauses cleanly
 		var defeated_flag: Array[bool] = [false]
 		rook_node.player_defeated.connect(func(): defeated_flag[0] = true)
 		rook_node.receive_enemy_attack(999, 100.0, null, false)
-		ok = _check(int(rook_node.get("hp")) == 0 and defeated_flag[0] and bool(rook_node.get("is_defeated")), "Rook can die without instant HP refill") and ok
-		rook_node.reset_after_defeat(Vector3(0.0, 0.2, 16.0))
-		ok = _check(int(rook_node.get("hp")) == int(rook_node.get("max_hp")) and not bool(rook_node.get("is_defeated")), "Checkpoint retry restores Rook cleanly") and ok
+		ok = _check(int(rook_node.get("hp")) == 0 and defeated_flag[0] and bool(rook_node.get("is_defeated")) and get_tree().paused == true, "Rook can die without instant HP refill and pauses on defeat screen") and ok
+		hud._on_retry_pressed()
+		ok = _check(int(rook_node.get("hp")) == int(rook_node.get("max_hp")) and not bool(rook_node.get("is_defeated")) and get_tree().paused == false, "Retry Checkpoint restores Rook and unpauses game tree") and ok
 
 		# Cassian Arc 1 boss checks
 		var cassian_node: Node = arc1_inst.get_node_or_null("Enemies/CassianVeyre")
@@ -169,19 +198,27 @@ func _ready() -> void:
 			cassian_node.load_enemy_config("boss_cassian_veyre")
 			cassian_node.begin_duel()
 			cassian_node.receive_rook_hit(320, 220.0, false)
-			ok = _check(bool(cassian_node.get("is_posture_broken")) and int(cassian_node.get("phase")) == 2, "Cassian Arc 1 breaks posture and enters Phase 2") and ok
+			ok = _check(
+				bool(cassian_node.get("is_posture_broken")) and int(cassian_node.get("phase")) == 2,
+				"Cassian Arc 1 breaks posture and enters Phase 2 (broken=%s, phase=%s, hp=%s)" % [
+					str(cassian_node.get("is_posture_broken")),
+					str(cassian_node.get("phase")),
+					str(cassian_node.get("hp")),
+				]
+			) and ok
 
 		arc1_inst.queue_free()
 		await get_tree().process_frame
 
 	# Test Arc 2 Main Scene
+	GameState.reset_new_game(SMOKE_SAVE_PATH)
 	var arc2_packed: PackedScene = load("res://scenes/arc2/ducal_marches_arc2.tscn") as PackedScene
 	ok = _check(arc2_packed != null, "Arc 2 scene resource loaded") and ok
 	if ok and arc2_packed != null:
 		GameState.arc1_completed = true
 		GameState.mark_father_fallen()
 		GameState.grant_skill_direct("gravefire_hollow_bell")
-		GameState.enter_arc2_preserving_progress()
+		GameState.enter_arc2_preserving_progress(SMOKE_SAVE_PATH)
 		var arc2_inst: Node = arc2_packed.instantiate()
 		add_child(arc2_inst)
 		await get_tree().process_frame
@@ -201,10 +238,19 @@ func _ready() -> void:
 			cassian_final.load_enemy_config("boss_cassian_tourney")
 			cassian_final.begin_duel()
 			cassian_final.receive_rook_hit(410, 260.0, false)
-			ok = _check(int(cassian_final.get("phase")) == 2, "Cassian Tourney Final enters Phase 2") and ok
+			ok = _check(
+				int(cassian_final.get("phase")) == 2,
+				"Cassian Tourney Final enters Phase 2 (phase=%s, hp=%s)" % [
+					str(cassian_final.get("phase")),
+					str(cassian_final.get("hp")),
+				]
+			) and ok
 
 		arc2_inst.queue_free()
 		await get_tree().process_frame
+
+	if FileAccess.file_exists(SMOKE_SAVE_PATH):
+		DirAccess.remove_absolute(SMOKE_SAVE_PATH)
 
 	if ok:
 		print("[smoke_runner] PASS: All Arc 1 & Arc 2 regression checks verified.")

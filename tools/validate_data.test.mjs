@@ -118,3 +118,21 @@ test('100+ anime textures exist across all 7 texture categories', () => {
   const allPngs = walkFiles(texRoot, ['.png']);
   assert.ok(allPngs.length >= 110, `Expected >= 110 anime textures, found ${allPngs.length}`);
 });
+
+test('Smoke runner isolates save slot, checks default save cleanliness, and unpauses via retry', () => {
+  const smokeGd = fs.readFileSync(path.join(ROOT, 'godot', 'tools', 'smoke_runner.gd'), 'utf8');
+  const gameStateGd = fs.readFileSync(path.join(ROOT, 'godot', 'scripts', 'core', 'game_state.gd'), 'utf8');
+  const hudGd = fs.readFileSync(path.join(ROOT, 'godot', 'scripts', 'ui', 'touch_hud.gd'), 'utf8');
+  const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'android_release.yml'), 'utf8');
+
+  assert.equal(smokeGd.includes('enter_arc2_preserving_progress()'), false, 'smoke_runner.gd must pass SMOKE_SAVE_PATH to enter_arc2_preserving_progress');
+  assert.match(smokeGd, /not FileAccess\.file_exists\(GameState\.SAVE_SLOT_DEFAULT\)/);
+  assert.match(smokeGd, /hud\._on_retry_pressed\(\)/);
+  assert.match(smokeGd, /get_tree\(\)\.paused == true/);
+  assert.match(smokeGd, /get_tree\(\)\.paused == false/);
+  assert.match(gameStateGd, /func enter_arc2_preserving_progress\(save_path: String = SAVE_SLOT_DEFAULT\)/);
+  assert.match(gameStateGd, /func restart_arc2_chapter\(save_path: String = SAVE_SLOT_DEFAULT\)/);
+  assert.match(hudGd, /hint_v != null/);
+  assert.match(wf, /--quit-after 180/);
+});
+
