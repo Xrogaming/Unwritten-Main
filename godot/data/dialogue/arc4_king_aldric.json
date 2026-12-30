@@ -1,0 +1,14 @@
+{
+  "id": "arc4_king_aldric",
+  "title": "Hall of Names — King Aldric IV",
+  "lines": [
+    { "speaker": "King Aldric IV", "text": "Thomas Halden's ring... I wondered if he ever survived the fire that night. So the Unwritten boy really carries the un-Named Ember." },
+    { "speaker": "Rook Halden", "text": "You let Regent Varek bleed Gallowmere dry while you sat behind iron ink." },
+    { "speaker": "King Aldric IV", "text": "I grew old watching my daughter carry no spark and my regent sharpen his knives. Prove to me—and to her—that a gravedigger's spade can break a crown!" }
+  ],
+  "choices": [
+    { "id": "honor_king", "label": "[Station +10] Salute King Aldric IV before drawing Mourner.", "station_delta": 10, "legend_delta": 4, "reply": "The King lowers his gilded blade. 'Show me steel worth a throne.'" },
+    { "id": "spite_register", "label": "[Legend +12] Swear to shatter the Register right here.", "station_delta": -2, "legend_delta": 12, "reply": "The King breathes a weary laugh. 'Then strike true, Rook Halden.'" }
+  ],
+  "charred_warning_line": "Gold ink flares across the floor tiles... [Journal Overburn >= 65%: Memory charred!]"
+}

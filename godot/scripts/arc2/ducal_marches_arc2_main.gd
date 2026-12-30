@@ -355,13 +355,19 @@ func _complete_current_quest() -> void:
 	GameState.complete_quest_and_advance(cur_id, next_id)
 	GameState.saved_player_pos = rook.global_position
 	GameState.save_game()
+
+	if cur_id == "arc2_q5_silver_eclipse":
+		if GameState.enter_arc3_preserving_progress():
+			get_tree().change_scene_to_file(GameState.ARC3_SCENE_PATH)
+			return
+
 	_sync_objective_text()
 	_sync_world_to_quest_state()
 
 
 func _sync_objective_text() -> void:
 	if GameState.active_quest_id == "arc2_complete":
-		GameState.set_objective("Arc 2 Complete! Princess Isolde opens the road into Vaunt (Arc 3 pending approval).")
+		GameState.set_objective("Arc 2 Complete! Continue into Arc 3: The Capital of Vaunt.")
 		return
 	var q: Dictionary = DataRegistry.get_quest(GameState.active_quest_id)
 	var steps: Array = q.get("steps", []) as Array
@@ -408,8 +414,8 @@ func _on_save_requested() -> void:
 
 func _on_load_requested() -> void:
 	if GameState.load_game():
-		if GameState.active_scene_path == GameState.ARC1_SCENE_PATH:
-			get_tree().change_scene_to_file(GameState.ARC1_SCENE_PATH)
+		if GameState.active_scene_path != GameState.ARC2_SCENE_PATH:
+			get_tree().change_scene_to_file(GameState.active_scene_path)
 			return
 		if GameState.has_saved_pos and GameState.active_quest_id.begins_with("arc2_"):
 			rook.global_position = GameState.saved_player_pos

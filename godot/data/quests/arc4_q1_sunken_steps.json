@@ -1,0 +1,15 @@
+{
+  "id": "arc4_q1_sunken_steps",
+  "title": "The Sunken Archive",
+  "arc": 4,
+  "order": 1,
+  "region": "shattered_register_arc4",
+  "dialogue_id": "arc4_bram_vault",
+  "steps": [
+    { "id": "speak_bram_vault", "objective": "Speak with Bram at the Sunken Archive Steps.", "trigger_type": "interact", "target_id": "npc_bram_vault", "dialogue_id": "arc4_bram_vault" },
+    { "id": "defeat_sentinel", "objective": "Defeat the Archive Sentinel guarding the gallery.", "trigger_type": "enemy_defeated", "enemy_id": "archive_sentinel" }
+  ],
+  "rewards": { "station_delta": 2, "legend_delta": 14, "skill_points": 1 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

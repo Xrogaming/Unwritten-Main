@@ -1,0 +1,435 @@
+[gd_scene load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://scripts/arc5/eclipse_spire_arc5_main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/environment/benchmark_environment.gd" id="2_env"]
+[ext_resource type="Script" path="res://scripts/characters/rook_controller.gd" id="3_rook"]
+[ext_resource type="Script" path="res://scripts/characters/harrow_enemy.gd" id="4_enemy"]
+[ext_resource type="Script" path="res://scripts/world/interactable_beacon.gd" id="5_beacon"]
+[ext_resource type="Shader" path="res://shaders/stylized_world_cel.gdshader" id="6_world_sh"]
+[ext_resource type="Shader" path="res://shaders/anime_character_cel.gdshader" id="7_char_sh"]
+[ext_resource type="Shader" path="res://shaders/gravefire_vfx.gdshader" id="8_vfx_sh"]
+[ext_resource type="PackedScene" path="res://scenes/vfx/impact_frame_controller.tscn" id="9_impact_scn"]
+[ext_resource type="PackedScene" path="res://scenes/ui/touch_hud.tscn" id="10_hud_scn"]
+
+[sub_resource type="Environment" id="Environment_arc5"]
+background_mode = 1
+background_color = Color(0.24, 0.16, 0.18, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.32, 0.34, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.62
+glow_bloom = 0.18
+fog_enabled = true
+fog_light_color = Color(0.48, 0.32, 0.30, 1)
+fog_density = 0.010
+
+[sub_resource type="ShaderMaterial" id="Mat_spire_stone"]
+render_priority = 0
+shader = ExtResource("6_world_sh")
+shader_parameter/base_tint = Color(0.44, 0.39, 0.38, 1)
+shader_parameter/has_albedo_texture = false
+shader_parameter/uv_scale = Vector2(16, 18)
+shader_parameter/shadow_tint = Color(0.20, 0.15, 0.18, 1)
+shader_parameter/cel_threshold = 0.12
+shader_parameter/cel_softness = 0.16
+shader_parameter/rain_wetness = 0.36
+shader_parameter/puddle_contrast = 0.24
+
+[sub_resource type="ShaderMaterial" id="Mat_spire_pillar"]
+render_priority = 0
+shader = ExtResource("6_world_sh")
+shader_parameter/base_tint = Color(0.36, 0.31, 0.32, 1)
+shader_parameter/has_albedo_texture = false
+shader_parameter/uv_scale = Vector2(2, 3)
+shader_parameter/shadow_tint = Color(0.18, 0.13, 0.17, 1)
+shader_parameter/cel_threshold = 0.14
+shader_parameter/cel_softness = 0.14
+shader_parameter/rain_wetness = 0.28
+shader_parameter/puddle_contrast = 0.20
+
+[sub_resource type="BoxShape3D" id="BoxShape_ground"]
+size = Vector3(84, 1, 98)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+material = SubResource("Mat_spire_stone")
+size = Vector3(84, 1, 98)
+
+[sub_resource type="BoxMesh" id="BoxMesh_obelisk"]
+material = SubResource("Mat_spire_pillar")
+size = Vector3(2.8, 9.6, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_altar"]
+material = SubResource("Mat_spire_pillar")
+size = Vector3(5.6, 1.4, 4.2)
+
+[sub_resource type="ParticleProcessMaterial" id="PartMat_rain"]
+emission_shape = 3
+emission_box_extents = Vector3(28, 1, 28)
+direction = Vector3(-0.10, -1, 0.04)
+spread = 5.0
+initial_velocity_min = 12.0
+initial_velocity_max = 16.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_raindrop"]
+size = Vector3(0.02, 0.44, 0.02)
+
+[sub_resource type="CapsuleShape3D" id="CapShape_char"]
+radius = 0.38
+height = 1.75
+
+[sub_resource type="ShaderMaterial" id="Mat_rook"]
+render_priority = 0
+shader = ExtResource("7_char_sh")
+shader_parameter/albedo_color = Color(0.22, 0.21, 0.25, 1)
+shader_parameter/shadow_tint = Color(0.14, 0.10, 0.14, 1)
+shader_parameter/midtone_tint = Color(0.58, 0.48, 0.46, 1)
+shader_parameter/rim_color = Color(1.0, 0.78, 0.34, 1)
+shader_parameter/rain_wetness = 0.35
+
+[sub_resource type="CapsuleMesh" id="CapMesh_rook"]
+material = SubResource("Mat_rook")
+radius = 0.34
+height = 1.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_spade"]
+size = Vector3(0.12, 1.65, 0.22)
+
+[sub_resource type="ShaderMaterial" id="Mat_gravefire"]
+render_priority = 0
+shader = ExtResource("8_vfx_sh")
+shader_parameter/has_flipbook_texture = false
+shader_parameter/intensity = 2.4
+
+[sub_resource type="QuadMesh" id="QuadMesh_vfx"]
+material = SubResource("Mat_gravefire")
+size = Vector2(2.4, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_hitbox"]
+size = Vector3(2.3, 1.7, 2.6)
+
+[sub_resource type="ShaderMaterial" id="Mat_enemy"]
+render_priority = 0
+shader = ExtResource("7_char_sh")
+shader_parameter/albedo_color = Color(0.28, 0.18, 0.22, 1)
+shader_parameter/shadow_tint = Color(0.12, 0.08, 0.12, 1)
+shader_parameter/rim_color = Color(1.0, 0.62, 0.30, 1)
+shader_parameter/rain_wetness = 0.35
+
+[sub_resource type="CapsuleMesh" id="CapMesh_enemy"]
+material = SubResource("Mat_enemy")
+radius = 0.4
+height = 1.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_beacon_gold"]
+albedo_color = Color(1.0, 0.84, 0.36, 1)
+emission_enabled = true
+emission = Color(1.0, 0.72, 0.22, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="CylinderMesh" id="Mesh_beacon_pillar"]
+material = SubResource("Mat_beacon_gold")
+top_radius = 0.08
+bottom_radius = 0.14
+height = 0.55
+
+[node name="EclipseSpireArc5" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="BenchmarkEnvironment" type="Node" parent="."]
+script = ExtResource("2_env")
+area_id = "eclipse_spire_arc5"
+sun_path = NodePath("../SunLight")
+world_env_path = NodePath("../WorldEnvironment")
+rain_particles_path = NodePath("../RainParticles")
+lanterns_group_path = NodePath("../Lanterns")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.32, 0.38, 0, 0.766, 0.642, -0.5, -0.556, 0.663, 0, 20, 0)
+light_color = Color(0.96, 0.66, 0.42, 1)
+light_energy = 1.05
+shadow_enabled = true
+directional_shadow_max_distance = 62.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arc5")
+
+[node name="RainParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13, -2)
+amount = 340
+lifetime = 0.90
+visibility_aabb = AABB(-34, -15, -34, 68, 18, 68)
+process_material = SubResource("PartMat_rain")
+draw_pass_1 = SubResource("BoxMesh_raindrop")
+
+[node name="Lanterns" type="Node3D" parent="."]
+
+[node name="LandingTorchL" type="OmniLight3D" parent="Lanterns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 3.0, 18.0)
+light_color = Color(1.0, 0.72, 0.34, 1)
+light_energy = 3.0
+omni_range = 15.0
+
+[node name="LandingTorchR" type="OmniLight3D" parent="Lanterns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 3.0, 18.0)
+light_color = Color(1.0, 0.72, 0.34, 1)
+light_energy = 3.0
+omni_range = 15.0
+
+[node name="GalleryLamp" type="OmniLight3D" parent="Lanterns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 2.8, 7.5)
+light_color = Color(1.0, 0.80, 0.44, 1)
+light_energy = 2.8
+omni_range = 14.0
+
+[node name="OathBrazier" type="OmniLight3D" parent="Lanterns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 3.4, -3.0)
+light_color = Color(1.0, 0.56, 0.24, 1)
+light_energy = 3.6
+omni_range = 18.0
+
+[node name="AltarCrownLight" type="OmniLight3D" parent="Lanterns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.2, -19.0)
+light_color = Color(1.0, 0.84, 0.40, 1)
+light_energy = 4.2
+omni_range = 20.0
+
+[node name="SpireWorld" type="Node3D" parent="."]
+
+[node name="Ground" type="StaticBody3D" parent="SpireWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SpireWorld/Ground"]
+shape = SubResource("BoxShape_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SpireWorld/Ground"]
+mesh = SubResource("BoxMesh_ground")
+
+[node name="ObeliskSW" type="MeshInstance3D" parent="SpireWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.0, 4.8, 12.0)
+mesh = SubResource("BoxMesh_obelisk")
+
+[node name="ObeliskSE" type="MeshInstance3D" parent="SpireWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.0, 4.8, 12.0)
+mesh = SubResource("BoxMesh_obelisk")
+
+[node name="ObeliskNW" type="MeshInstance3D" parent="SpireWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 4.8, -11.0)
+mesh = SubResource("BoxMesh_obelisk")
+
+[node name="ObeliskNE" type="MeshInstance3D" parent="SpireWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 4.8, -11.0)
+mesh = SubResource("BoxMesh_obelisk")
+
+[node name="CrownAltarStone" type="MeshInstance3D" parent="SpireWorld"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.7, -21.2)
+mesh = SubResource("BoxMesh_altar")
+
+[node name="OptionalMegaKitMount" type="Node3D" parent="SpireWorld"]
+
+[node name="Rook" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 22.0)
+collision_layer = 2
+script = ExtResource("3_rook")
+impact_controller_path = NodePath("../ImpactFrameController")
+target_enemy_path = NodePath("")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapShape_char")
+
+[node name="CameraPivot" type="Node3D" parent="Rook"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Rook/CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0)
+spring_length = 4.8
+
+[node name="Camera3D" type="Camera3D" parent="Rook/CameraPivot/SpringArm3D"]
+current = true
+fov = 62.0
+
+[node name="VisualRoot" type="Node3D" parent="Rook"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="FallbackBody" type="MeshInstance3D" parent="Rook/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapMesh_rook")
+
+[node name="SpadePivot" type="Node3D" parent="Rook/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.0, 0.35)
+
+[node name="FallbackSpade" type="MeshInstance3D" parent="Rook/VisualRoot/SpadePivot"]
+mesh = SubResource("BoxMesh_spade")
+
+[node name="GravefireBurst" type="MeshInstance3D" parent="Rook/VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.8)
+mesh = SubResource("QuadMesh_vfx")
+
+[node name="AttackHitbox" type="Area3D" parent="Rook/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 1.35)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Rook/VisualRoot/AttackHitbox"]
+shape = SubResource("BoxShape_hitbox")
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="SpireHalberdier" type="CharacterBody3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 13.5)
+collision_layer = 4
+script = ExtResource("4_enemy")
+enemy_id = "spire_halberdier"
+player_path = NodePath("../../Rook")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/SpireHalberdier"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapShape_char")
+
+[node name="VisualRoot" type="Node3D" parent="Enemies/SpireHalberdier"]
+
+[node name="FallbackBody" type="MeshInstance3D" parent="Enemies/SpireHalberdier/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("CapMesh_enemy")
+
+[node name="TelegraphRing" type="MeshInstance3D" parent="Enemies/SpireHalberdier/VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
+mesh = SubResource("QuadMesh_vfx")
+
+[node name="WeaponPivot" type="Node3D" parent="Enemies/SpireHalberdier/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
+
+[node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/SpireHalberdier/VisualRoot/WeaponPivot"]
+mesh = SubResource("BoxMesh_spade")
+
+[node name="CassianEclipse" type="CharacterBody3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -3.5)
+collision_layer = 4
+script = ExtResource("4_enemy")
+enemy_id = "boss_cassian_eclipse"
+player_path = NodePath("../../Rook")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/CassianEclipse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapShape_char")
+
+[node name="VisualRoot" type="Node3D" parent="Enemies/CassianEclipse"]
+
+[node name="FallbackBody" type="MeshInstance3D" parent="Enemies/CassianEclipse/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("CapMesh_enemy")
+
+[node name="TelegraphRing" type="MeshInstance3D" parent="Enemies/CassianEclipse/VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
+mesh = SubResource("QuadMesh_vfx")
+
+[node name="WeaponPivot" type="Node3D" parent="Enemies/CassianEclipse/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
+
+[node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/CassianEclipse/VisualRoot/WeaponPivot"]
+mesh = SubResource("BoxMesh_spade")
+
+[node name="RegentVarek" type="CharacterBody3D" parent="Enemies"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -14.5)
+collision_layer = 4
+script = ExtResource("4_enemy")
+enemy_id = "boss_regent_varek"
+player_path = NodePath("../../Rook")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Enemies/RegentVarek"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("CapShape_char")
+
+[node name="VisualRoot" type="Node3D" parent="Enemies/RegentVarek"]
+
+[node name="FallbackBody" type="MeshInstance3D" parent="Enemies/RegentVarek/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+mesh = SubResource("CapMesh_enemy")
+
+[node name="TelegraphRing" type="MeshInstance3D" parent="Enemies/RegentVarek/VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0.5)
+mesh = SubResource("QuadMesh_vfx")
+
+[node name="WeaponPivot" type="Node3D" parent="Enemies/RegentVarek/VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.1, 0.4)
+
+[node name="FallbackHalberd" type="MeshInstance3D" parent="Enemies/RegentVarek/VisualRoot/WeaponPivot"]
+mesh = SubResource("BoxMesh_spade")
+
+[node name="Interactables" type="Node3D" parent="."]
+
+[node name="RallyLiseBeacon" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.1, 18.0)
+script = ExtResource("5_beacon")
+interact_id = "npc_rally_lise"
+prompt_label = "RALLY: Lise & Allies"
+npc_archetype = "lise"
+
+[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/RallyLiseBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("Mesh_beacon_pillar")
+
+[node name="IsoldeSpireBeacon" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.1, 8.0)
+script = ExtResource("5_beacon")
+interact_id = "npc_isolde_spire"
+prompt_label = "TALK: Princess Isolde"
+npc_archetype = "isolde"
+
+[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/IsoldeSpireBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("Mesh_beacon_pillar")
+
+[node name="SpireBrazierBeacon" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0.1, 7.5)
+script = ExtResource("5_beacon")
+interact_id = "shrine_spire_brazier"
+prompt_label = "COOL OVERBURN"
+
+[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/SpireBrazierBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("Mesh_beacon_pillar")
+
+[node name="CassianOathBeacon" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -0.5)
+script = ExtResource("5_beacon")
+interact_id = "npc_cassian_oath"
+prompt_label = "OATH: Lord Cassian"
+npc_archetype = "cassian"
+
+[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/CassianOathBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("Mesh_beacon_pillar")
+
+[node name="VarekBeacon" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -11.8)
+script = ExtResource("5_beacon")
+interact_id = "npc_varek"
+prompt_label = "CONFRONT REGENT VAREK"
+npc_archetype = "regent_varek"
+
+[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/VarekBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("Mesh_beacon_pillar")
+
+[node name="CrownAltarBeacon" type="Node3D" parent="Interactables"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -19.0)
+script = ExtResource("5_beacon")
+interact_id = "altar_crown"
+prompt_label = "DECIDE THE REGISTER'S FATE"
+
+[node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/CrownAltarBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+mesh = SubResource("Mesh_beacon_pillar")
+
+[node name="ImpactFrameController" parent="." instance=ExtResource("9_impact_scn")]
+
+[node name="TouchHUD" parent="." instance=ExtResource("10_hud_scn")]
+player_path = NodePath("../Rook")
+enemy_path = NodePath("")

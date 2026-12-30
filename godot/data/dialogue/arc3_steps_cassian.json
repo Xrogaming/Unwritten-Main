@@ -1,0 +1,14 @@
+{
+  "id": "arc3_steps_cassian",
+  "title": "Rain Steps — Lord Cassian's Choice",
+  "lines": [
+    { "speaker": "Lord Cassian Veyre", "text": "I swore to defend House Harrow's banner, not Regent Varek's purges. The vault under Vaunt holds the truth about your father—and my own." },
+    { "speaker": "Rook Halden", "text": "Are you opening the keep door, Cassian, or standing in front of it?" },
+    { "speaker": "Lord Cassian Veyre", "text": "Clear Varek's Vanguard at the top of the stair. I'll hold the outer courtyard until you reach the Register." }
+  ],
+  "choices": [
+    { "id": "trust_cassian", "label": "[Station +8] Clasp arms with Cassian as allies.", "station_delta": 8, "legend_delta": 4, "reply": "Cassian lowers his estoc in salute. 'See you beneath the archive.'" },
+    { "id": "warn_cassian", "label": "[Legend +8] Tell him you answer to Gallowmere first, never Harrow.", "station_delta": 0, "legend_delta": 8, "reply": "Cassian gives a faint half-smile. 'I wouldn't expect anything else.'" }
+  ],
+  "charred_warning_line": "Thunder rolls over the keep steps... [Journal Overburn >= 65%: Memory charred!]"
+}

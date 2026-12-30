@@ -1,0 +1,58 @@
+{
+  "id": "vaunt_capital_arc3",
+  "name": "Vaunt — Silver Gate & Tribunal Hall",
+  "region": "Capital of Vaunt",
+  "scene_path": "res://scenes/arc3/vaunt_capital_arc3.tscn",
+  "village_asset_dir": "res://assets/environments/vaunt_capital/",
+  "lighting_presets": {
+    "noon_sun": {
+      "label": "Vaunt Noon",
+      "sun_energy": 1.38,
+      "sun_color": "#dce8ff",
+      "sun_pitch_deg": -52.0,
+      "ambient_color": "#64728c",
+      "ambient_energy": 0.62,
+      "fog_enabled": true,
+      "fog_density": 0.008,
+      "fog_color": "#7b88a0",
+      "rain_wetness": 0.14,
+      "rain_active": false,
+      "lantern_energy": 0.9
+    },
+    "rain": {
+      "label": "Silver Rain",
+      "sun_energy": 0.72,
+      "sun_color": "#9db4d8",
+      "sun_pitch_deg": -36.0,
+      "ambient_color": "#343e54",
+      "ambient_energy": 0.66,
+      "fog_enabled": true,
+      "fog_density": 0.013,
+      "fog_color": "#364054",
+      "rain_wetness": 0.78,
+      "rain_active": true,
+      "lantern_energy": 2.8
+    },
+    "candlelight": {
+      "label": "Tribunal Watch",
+      "sun_energy": 0.28,
+      "sun_color": "#5d73a6",
+      "sun_pitch_deg": -28.0,
+      "ambient_color": "#1a1f2e",
+      "ambient_energy": 0.44,
+      "fog_enabled": true,
+      "fog_density": 0.014,
+      "fog_color": "#1f2232",
+      "rain_wetness": 0.42,
+      "rain_active": false,
+      "lantern_energy": 4.2
+    }
+  },
+  "landmarks": [
+    { "id": "silver_gate", "name": "Silver Gate Approach", "position": [0.0, 0.0, 22.0] },
+    { "id": "chain_bridge", "name": "Chain-Bridge Dungeon", "position": [-9.0, 0.0, 6.0] },
+    { "id": "rebel_printshop", "name": "Ash-Ink Printshop", "position": [11.0, 0.0, 4.0] },
+    { "id": "tribunal_nave", "name": "Ink Tribunal Nave", "position": [0.0, 0.0, -10.0] },
+    { "id": "rain_steps", "name": "Rain Steps to the Inner Keep", "position": [0.0, 0.0, -21.0] }
+  ]
+}

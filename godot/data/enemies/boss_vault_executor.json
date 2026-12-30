@@ -1,0 +1,29 @@
+{
+  "id": "boss_vault_executor",
+  "name": "Vault Executor",
+  "house": "Regency",
+  "magic_school": "ink",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "VAULT EXECUTOR — REDACT THE LIVING",
+  "visual": {
+    "vrm_path": "res://assets/characters/executor/executor.vrm",
+    "weapon_path": "res://assets/weapons/harrow_halberd.glb",
+    "tint": "#231a30"
+  },
+  "stats": {
+    "max_hp": 880,
+    "max_posture": 265,
+    "move_speed": 4.7,
+    "aggro_range": 24,
+    "attack_range": 3.0,
+    "guard_chance": 0.52,
+    "dodge_chance": 0.24
+  },
+  "attacks": [
+    { "id": "seal_cleave", "name": "Vault Cleave", "windup_sec": 0.44, "active_sec": 0.16, "recovery_sec": 0.44, "damage": 40, "posture_damage": 44, "parryable": true },
+    { "id": "ink_sentence", "name": "Ink Sentence (DODGE!)", "windup_sec": 0.68, "active_sec": 0.22, "recovery_sec": 0.68, "damage": 60, "posture_damage": 70, "parryable": false, "dodge_only": true },
+    { "id": "cross_sweep", "name": "Cipher Flurry (PARRY!)", "windup_sec": 0.56, "active_sec": 0.22, "recovery_sec": 0.56, "damage": 44, "posture_damage": 52, "parryable": true }
+  ],
+  "rewards": { "station_delta": 8, "legend_delta": 32, "suspicion_on_gravefire": 25, "skill_points": 2 }
+}

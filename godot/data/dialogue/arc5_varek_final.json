@@ -1,0 +1,11 @@
+{
+  "id": "arc5_varek_final",
+  "title": "Crown Altar — Lord Regent Varek",
+  "lines": [
+    { "speaker": "Lord Regent Varek", "text": "A gravedigger carrying a spade up the Sovereign's stair. Thomas should have left you in that rain trench twenty years ago." },
+    { "speaker": "Rook Halden", "text": "You killed him for keeping my name out of your ledger. Now I'm closing it permanently." },
+    { "speaker": "Lord Regent Varek", "text": "Come then, Unwritten King—and learn why the Register was written in fire!" }
+  ],
+  "choices": [],
+  "charred_warning_line": "The Eclipse burns black-gold right over the altar... [Journal Overburn >= 65%: Memory charred!]"
+}

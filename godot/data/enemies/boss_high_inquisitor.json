@@ -1,0 +1,30 @@
+{
+  "id": "boss_high_inquisitor",
+  "name": "High Inquisitor Vesper",
+  "house": "Royal Register",
+  "magic_school": "ink",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "HIGH INQUISITOR — THE REGISTER SPEAKS",
+  "visual": {
+    "vrm_path": "res://assets/characters/vesper/vesper.vrm",
+    "weapon_path": "res://assets/weapons/cassian_estoc.glb",
+    "tint": "#1f2236"
+  },
+  "stats": {
+    "max_hp": 840,
+    "max_posture": 255,
+    "move_speed": 4.9,
+    "aggro_range": 24,
+    "attack_range": 2.9,
+    "guard_chance": 0.52,
+    "dodge_chance": 0.26
+  },
+  "attacks": [
+    { "id": "quill_thrust", "name": "Register Thrust", "windup_sec": 0.40, "active_sec": 0.16, "recovery_sec": 0.44, "damage": 36, "posture_damage": 40, "parryable": true },
+    { "id": "ink_arc", "name": "Censure Arc", "windup_sec": 0.46, "active_sec": 0.18, "recovery_sec": 0.48, "damage": 38, "posture_damage": 42, "parryable": true },
+    { "id": "verdict_bolt", "name": "Black Verdict (DODGE!)", "windup_sec": 0.72, "active_sec": 0.22, "recovery_sec": 0.72, "damage": 56, "posture_damage": 68, "parryable": false, "dodge_only": true },
+    { "id": "seal_flurry", "name": "Seal Flurry (PARRY!)", "windup_sec": 0.58, "active_sec": 0.22, "recovery_sec": 0.62, "damage": 42, "posture_damage": 50, "parryable": true }
+  ],
+  "rewards": { "station_delta": 10, "legend_delta": 38, "suspicion_on_gravefire": 30, "skill_points": 2 }
+}

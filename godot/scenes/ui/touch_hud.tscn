@@ -495,6 +495,85 @@ focus_mode = 0
 theme_override_font_sizes/font_size = 20
 text = "Retry Checkpoint"
 
+[node name="EndingOverlay" type="ColorRect" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.04, 0.07, 0.94)
+
+[node name="Center" type="CenterContainer" parent="EndingOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="EndingOverlay/Center"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="EndingKicker" type="Label" parent="EndingOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.85, 1)
+theme_override_font_sizes/font_size = 16
+text = "UNWRITTEN: THE GRAVEDIGGER'S CROWN"
+horizontal_alignment = 1
+
+[node name="EndingTitle" type="Label" parent="EndingOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.36, 1)
+theme_override_font_sizes/font_size = 34
+text = "Ending"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="EndingEpilogue" type="Label" parent="EndingOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "Epilogue"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="EndingStats" type="Label" parent="EndingOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.80, 0.62, 1)
+theme_override_font_sizes/font_size = 16
+text = "Summary"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="EndingCredits" type="Label" parent="EndingOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.72, 0.80, 1)
+theme_override_font_sizes/font_size = 14
+text = "Arcs 1–5 Complete: Gallowmere · Ducal Marches · Vaunt · Shattered Register · Eclipse Spire"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnRow" type="HBoxContainer" parent="EndingOverlay/Center/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="EndingTitleBtn" type="Button" parent="EndingOverlay/Center/VBox/BtnRow"]
+custom_minimum_size = Vector2(210, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "Title Screen"
+
+[node name="EndingNewGameBtn" type="Button" parent="EndingOverlay/Center/VBox/BtnRow"]
+custom_minimum_size = Vector2(230, 56)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 18
+text = "New Chronicle"
+
 [node name="TouchControls" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15

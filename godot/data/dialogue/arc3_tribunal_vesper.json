@@ -1,0 +1,11 @@
+{
+  "id": "arc3_tribunal_vesper",
+  "title": "Tribunal Nave — High Inquisitor Vesper",
+  "lines": [
+    { "speaker": "High Inquisitor Vesper", "text": "Rook Halden. No house, no crest, no entry in the ledger—yet you carry Gravefire inside the capital nave." },
+    { "speaker": "Rook Halden", "text": "You sent bailiffs to a village graveyard for a crime you invented." },
+    { "speaker": "High Inquisitor Vesper", "text": "I preserve the ink that holds the kingdom together. Kneel, and be written cleanly—as a warning." }
+  ],
+  "choices": [],
+  "charred_warning_line": "Vesper's black seal seems to bleed across every line of my Journal... [Journal Overburn >= 65%: Memory charred!]"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "arc3_q3_rebel_press",
+  "title": "The Ash-Ink Press",
+  "arc": 3,
+  "order": 3,
+  "region": "vaunt_capital_arc3",
+  "dialogue_id": "arc3_press_sable",
+  "steps": [
+    { "id": "speak_sable_press", "objective": "Meet Sable & Bram at the Ash-Ink Printshop.", "trigger_type": "interact", "target_id": "npc_sable_press", "dialogue_id": "arc3_press_sable" },
+    { "id": "cool_printshop_brazier", "objective": "Cool Overburn at the Printshop Brazier and reinforce Mourner.", "trigger_type": "interact", "target_id": "shrine_vaunt_brazier" }
+  ],
+  "rewards": { "station_delta": 0, "legend_delta": 18, "skill_points": 2 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

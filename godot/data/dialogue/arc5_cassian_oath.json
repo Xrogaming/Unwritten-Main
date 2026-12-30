@@ -1,0 +1,11 @@
+{
+  "id": "arc5_cassian_oath",
+  "title": "Eclipse Circle — Two Unbroken Blades",
+  "lines": [
+    { "speaker": "Lord Cassian Veyre", "text": "Gallowmere mud. Ducal Tourney. Now the Spire under eclipse. Three times we've stood across cold steel." },
+    { "speaker": "Rook Halden", "text": "One last time—then we end Varek together." },
+    { "speaker": "Lord Cassian Veyre", "text": "No holds barred, Gravedigger. Let the dawn decide who leads." }
+  ],
+  "choices": [],
+  "charred_warning_line": "Cassian's silver steel gleams like calm water... [Journal Overburn >= 65%: Memory charred!]"
+}

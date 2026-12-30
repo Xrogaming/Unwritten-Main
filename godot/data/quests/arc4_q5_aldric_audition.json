@@ -1,0 +1,15 @@
+{
+  "id": "arc4_q5_aldric_audition",
+  "title": "The Hall of Names",
+  "arc": 4,
+  "order": 5,
+  "region": "shattered_register_arc4",
+  "dialogue_id": "arc4_king_aldric",
+  "steps": [
+    { "id": "confront_king_aldric", "objective": "Approach King Aldric IV in the Hall of Names.", "trigger_type": "interact", "target_id": "npc_king_aldric", "dialogue_id": "arc4_king_aldric" },
+    { "id": "defeat_king_aldric", "objective": "Test your iron against King Aldric IV to shatter the Register.", "trigger_type": "enemy_defeated", "enemy_id": "boss_king_aldric" }
+  ],
+  "rewards": { "station_delta": 14, "legend_delta": 40, "skill_points": 3 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

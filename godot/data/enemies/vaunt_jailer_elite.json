@@ -1,0 +1,27 @@
+{
+  "id": "vaunt_jailer_elite",
+  "name": "Jailer Mordecai",
+  "house": "Register Prison",
+  "magic_school": "ink",
+  "is_boss": false,
+  "visual": {
+    "vrm_path": "res://assets/characters/jailer/jailer.vrm",
+    "weapon_path": "res://assets/weapons/harrow_halberd.glb",
+    "tint": "#2f2a38"
+  },
+  "stats": {
+    "max_hp": 490,
+    "max_posture": 185,
+    "move_speed": 4.0,
+    "aggro_range": 19,
+    "attack_range": 2.9,
+    "guard_chance": 0.48,
+    "dodge_chance": 0.14
+  },
+  "attacks": [
+    { "id": "chain_lash", "name": "Iron Key Lash", "windup_sec": 0.50, "active_sec": 0.18, "recovery_sec": 0.50, "damage": 34, "posture_damage": 38, "parryable": true },
+    { "id": "hook_cleave", "name": "Warden Hook", "windup_sec": 0.44, "active_sec": 0.16, "recovery_sec": 0.48, "damage": 32, "posture_damage": 34, "parryable": true },
+    { "id": "manacle_drop", "name": "Chain Slam (DODGE!)", "windup_sec": 0.76, "active_sec": 0.24, "recovery_sec": 0.76, "damage": 52, "posture_damage": 62, "parryable": false, "dodge_only": true }
+  ],
+  "rewards": { "station_delta": 0, "legend_delta": 22, "suspicion_on_gravefire": 22, "skill_points": 1 }
+}

@@ -1,0 +1,11 @@
+{
+  "id": "arc4_bram_vault",
+  "title": "Sunken Archive — Before the Ink Dried",
+  "lines": [
+    { "speaker": "Bram", "text": "Look at the shelves, Rook. Thousands of parishes—every tax, every birth, every death bound in Sovereign ink." },
+    { "speaker": "Rook Halden", "text": "And where is Thomas's name? Where is mine?" },
+    { "speaker": "Bram", "text": "In the side gallery behind the Archive Sentinel. Steel up—it wakes for anyone un-Named." }
+  ],
+  "choices": [],
+  "charred_warning_line": "Candle smoke turns thick and black in the vault air... [Journal Overburn >= 65%: Memory charred!]"
+}

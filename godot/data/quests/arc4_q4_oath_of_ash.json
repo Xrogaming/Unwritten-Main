@@ -1,0 +1,15 @@
+{
+  "id": "arc4_q4_oath_of_ash",
+  "title": "Oath of Ash",
+  "arc": 4,
+  "order": 4,
+  "region": "shattered_register_arc4",
+  "dialogue_id": "arc4_executor_stand",
+  "steps": [
+    { "id": "confront_executor", "objective": "Decide how to handle the erased folio at the Ash-Oath Brazier.", "trigger_type": "interact", "target_id": "npc_executor", "dialogue_id": "arc4_executor_stand" },
+    { "id": "defeat_executor", "objective": "Defeat the Vault Executor.", "trigger_type": "enemy_defeated", "enemy_id": "boss_vault_executor" }
+  ],
+  "rewards": { "station_delta": 8, "legend_delta": 32, "skill_points": 2 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

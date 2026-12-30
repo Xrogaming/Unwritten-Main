@@ -456,8 +456,8 @@ func _on_save_requested() -> void:
 
 func _on_load_requested() -> void:
 	if GameState.load_game():
-		if GameState.active_scene_path == GameState.ARC2_SCENE_PATH:
-			get_tree().change_scene_to_file(GameState.ARC2_SCENE_PATH)
+		if GameState.active_scene_path != GameState.ARC1_SCENE_PATH:
+			get_tree().change_scene_to_file(GameState.active_scene_path)
 			return
 		if GameState.has_saved_pos:
 			rook.global_position = GameState.saved_player_pos

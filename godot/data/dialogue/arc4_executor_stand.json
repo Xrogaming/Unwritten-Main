@@ -1,0 +1,13 @@
+{
+  "id": "arc4_executor_stand",
+  "title": "Ash-Oath Brazier — The Erased Folio",
+  "lines": [
+    { "speaker": "Vault Executor", "text": "Hand over the autumn folio, bastard of Gallowmere. Regent Varek will spare your village if you step back into the mud." },
+    { "speaker": "Rook Halden", "text": "You took my father's life over ink on a dead page. I'm done giving anything back." }
+  ],
+  "choices": [
+    { "id": "publish_folio", "label": "[Legend +16] Send a copy to Sable's press immediately.", "station_delta": -4, "legend_delta": 16, "reply": "The Executor raises his halberd. 'Then burn beside your secret!'" },
+    { "id": "seal_folio_crown", "label": "[Station +14] Carry the folio intact before King Aldric IV.", "station_delta": 14, "legend_delta": 0, "reply": "The Executor laughs coldly. 'You'll never reach the Hall of Names!'" }
+  ],
+  "charred_warning_line": "Ash flakes drift out of the folio itself... [Journal Overburn >= 65%: Memory charred!]"
+}

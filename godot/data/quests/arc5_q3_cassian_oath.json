@@ -1,0 +1,15 @@
+{
+  "id": "arc5_q3_cassian_oath",
+  "title": "Two Unbroken Blades",
+  "arc": 5,
+  "order": 3,
+  "region": "eclipse_spire_arc5",
+  "dialogue_id": "arc5_cassian_oath",
+  "steps": [
+    { "id": "confront_cassian_oath", "objective": "Meet Lord Cassian at the Eclipse Oath Circle.", "trigger_type": "interact", "target_id": "npc_cassian_oath", "dialogue_id": "arc5_cassian_oath" },
+    { "id": "defeat_cassian_eclipse", "objective": "Cross blades with Lord Cassian to seal the Oath.", "trigger_type": "enemy_defeated", "enemy_id": "boss_cassian_eclipse" }
+  ],
+  "rewards": { "station_delta": 14, "legend_delta": 26, "skill_points": 2 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

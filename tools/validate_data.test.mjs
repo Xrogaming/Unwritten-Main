@@ -19,14 +19,14 @@ function walkFiles(dir, extFilter) {
   return out;
 }
 
-test('Arc 1 & Arc 2 game data schemas validate cleanly with measured time fields only', () => {
+test('Full 5-Arc game data schemas validate cleanly with measured time fields only', () => {
   const res = validateGameData();
   assert.equal(res.ok, true, res.errors.join('; '));
   assert.ok(res.counts.characters >= 1);
-  assert.ok(res.counts.enemies >= 8);
-  assert.ok(res.counts.areas >= 3);
-  assert.ok(res.counts.quests >= 11);
-  assert.ok(res.counts.dialogues >= 12);
+  assert.ok(res.counts.enemies >= 19);
+  assert.ok(res.counts.areas >= 6);
+  assert.ok(res.counts.quests >= 26);
+  assert.ok(res.counts.dialogues >= 26);
   assert.ok(res.counts.skills >= 1);
 });
 
@@ -46,6 +46,9 @@ test('All active scenes reference existing scripts, scenes, and shaders only', (
     path.join(ROOT, 'godot', 'scenes', 'benchmark', 'gallowmere_street_benchmark.tscn'),
     path.join(ROOT, 'godot', 'scenes', 'arc1', 'gallowmere_arc1.tscn'),
     path.join(ROOT, 'godot', 'scenes', 'arc2', 'ducal_marches_arc2.tscn'),
+    path.join(ROOT, 'godot', 'scenes', 'arc3', 'vaunt_capital_arc3.tscn'),
+    path.join(ROOT, 'godot', 'scenes', 'arc4', 'shattered_register_arc4.tscn'),
+    path.join(ROOT, 'godot', 'scenes', 'arc5', 'eclipse_spire_arc5.tscn'),
   ];
   for (const scenePath of sceneFiles) {
     const tscn = fs.readFileSync(scenePath, 'utf8');
@@ -64,12 +67,14 @@ test('Blocker 1 & UI fixes: multi-finger touch tracking, paused Journal, no Ligh
   assert.equal(hudTscn.includes('LightingButton'), false, 'LightingButton must be removed');
   assert.equal(hudTscn.includes('name="BellBtn"'), true, 'Hollow Bell button must exist');
   assert.equal(hudTscn.includes('name="DefeatOverlay"'), true, 'Defeat overlay must exist');
+  assert.equal(hudTscn.includes('name="EndingOverlay"'), true, 'Ending overlay must exist');
   assert.equal(hudTscn.includes('name="ConfirmDialog"'), true, 'Confirmation dialog must exist');
   assert.equal(hudTscn.includes('process_mode = 3'), true, 'TouchHUD must keep processing while paused');
   assert.match(hudGd, /_button_touch_ids/);
   assert.match(hudGd, /get_tree\(\)\.paused\s*=\s*true/);
   assert.match(hudGd, /gravefire_3/);
   assert.match(hudGd, /enemy_box\.visible\s*=\s*false/);
+  assert.match(hudGd, /func show_ending_screen\(/);
 });
 
 test('Blocker 4: CI workflow prefers permanent signing secrets, warns on temporary fallback, and raises version/code every build', () => {
@@ -88,8 +93,14 @@ test('Story fidelity (Items 9-12): no House Vael, no Ser Aldric, no invented Tho
     .concat([
       path.join(ROOT, 'godot', 'scenes', 'arc1', 'gallowmere_arc1.tscn'),
       path.join(ROOT, 'godot', 'scenes', 'arc2', 'ducal_marches_arc2.tscn'),
+      path.join(ROOT, 'godot', 'scenes', 'arc3', 'vaunt_capital_arc3.tscn'),
+      path.join(ROOT, 'godot', 'scenes', 'arc4', 'shattered_register_arc4.tscn'),
+      path.join(ROOT, 'godot', 'scenes', 'arc5', 'eclipse_spire_arc5.tscn'),
       path.join(ROOT, 'godot', 'scripts', 'arc1', 'gallowmere_arc1_main.gd'),
       path.join(ROOT, 'godot', 'scripts', 'arc2', 'ducal_marches_arc2_main.gd'),
+      path.join(ROOT, 'godot', 'scripts', 'arc3', 'vaunt_capital_arc3_main.gd'),
+      path.join(ROOT, 'godot', 'scripts', 'arc4', 'shattered_register_arc4_main.gd'),
+      path.join(ROOT, 'godot', 'scripts', 'arc5', 'eclipse_spire_arc5_main.gd'),
     ]);
 
   for (const fp of files) {
@@ -133,8 +144,18 @@ test('Smoke runner isolates save slot, checks default save cleanliness, and unpa
   assert.match(smokeGd, /get_tree\(\)\.paused == true/);
   assert.match(smokeGd, /get_tree\(\)\.paused == false/);
   assert.match(gameStateGd, /func enter_arc2_preserving_progress\(save_path: String = SAVE_SLOT_DEFAULT\)/);
+  assert.match(gameStateGd, /func enter_arc3_preserving_progress\(save_path: String = SAVE_SLOT_DEFAULT\)/);
+  assert.match(gameStateGd, /func enter_arc4_preserving_progress\(save_path: String = SAVE_SLOT_DEFAULT\)/);
+  assert.match(gameStateGd, /func enter_arc5_preserving_progress\(save_path: String = SAVE_SLOT_DEFAULT\)/);
   assert.match(gameStateGd, /func restart_arc2_chapter\(save_path: String = SAVE_SLOT_DEFAULT\)/);
+  assert.match(gameStateGd, /func complete_game_with_ending\(/);
   assert.match(hudGd, /hint_v != null/);
   assert.match(wf, /--quit-after 180/);
+});
+
+test('Arc 5 Crown choice provides 3 distinct endings', () => {
+  const dlg = JSON.parse(fs.readFileSync(path.join(ROOT, 'godot', 'data', 'dialogue', 'arc5_crown_choice.json'), 'utf8'));
+  const endingIds = (dlg.choices ?? []).map((c) => c.ending_id).filter(Boolean);
+  assert.deepEqual(endingIds, ['unwritten_dawn', 'gravediggers_crown', 'autumn_candle']);
 });
 

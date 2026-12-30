@@ -1,0 +1,15 @@
+{
+  "id": "arc5_q1_spire_ascent",
+  "title": "The First Watch",
+  "arc": 5,
+  "order": 1,
+  "region": "eclipse_spire_arc5",
+  "dialogue_id": "arc5_landing_rally",
+  "steps": [
+    { "id": "rally_allies", "objective": "Rally Lise, Bram & Sable on the Spire Watch Landing.", "trigger_type": "interact", "target_id": "npc_rally_lise", "dialogue_id": "arc5_landing_rally" },
+    { "id": "defeat_spire_guard", "objective": "Defeat the Spire Honor Guard.", "trigger_type": "enemy_defeated", "enemy_id": "spire_halberdier" }
+  ],
+  "rewards": { "station_delta": 4, "legend_delta": 16, "skill_points": 1 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

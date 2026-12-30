@@ -1,0 +1,13 @@
+{
+  "id": "arc4_q2_buried_ring",
+  "title": "The Autumn Ring",
+  "arc": 4,
+  "order": 2,
+  "region": "shattered_register_arc4",
+  "steps": [
+    { "id": "inspect_buried_ring", "objective": "Inspect Thomas's buried ring echo in the side vault.", "trigger_type": "interact", "target_id": "echo_buried_ring" }
+  ],
+  "rewards": { "station_delta": 10, "legend_delta": 20, "skill_points": 2 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

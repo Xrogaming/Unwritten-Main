@@ -1,0 +1,29 @@
+{
+  "id": "boss_cassian_eclipse",
+  "name": "Lord Cassian Veyre (Eclipse Oath)",
+  "house": "Harrow",
+  "magic_school": "iron",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "CASSIAN — TWO UNBROKEN BLADES",
+  "visual": {
+    "vrm_path": "res://assets/characters/cassian/cassian.vrm",
+    "weapon_path": "res://assets/weapons/cassian_estoc.glb",
+    "tint": "#263656"
+  },
+  "stats": {
+    "max_hp": 920,
+    "max_posture": 275,
+    "move_speed": 5.1,
+    "aggro_range": 24,
+    "attack_range": 2.9,
+    "guard_chance": 0.54,
+    "dodge_chance": 0.28
+  },
+  "attacks": [
+    { "id": "eclipse_lunge", "name": "Silver Eclipse", "windup_sec": 0.38, "active_sec": 0.16, "recovery_sec": 0.40, "damage": 40, "posture_damage": 44, "parryable": true },
+    { "id": "oath_riposte", "name": "Oath Riposte", "windup_sec": 0.42, "active_sec": 0.16, "recovery_sec": 0.42, "damage": 42, "posture_damage": 48, "parryable": true },
+    { "id": "harrow_storm", "name": "Iron Eclipse (DODGE!)", "windup_sec": 0.68, "active_sec": 0.22, "recovery_sec": 0.68, "damage": 62, "posture_damage": 72, "parryable": false, "dodge_only": true }
+  ],
+  "rewards": { "station_delta": 14, "legend_delta": 26, "suspicion_on_gravefire": 10, "skill_points": 2 }
+}

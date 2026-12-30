@@ -1,0 +1,14 @@
+{
+  "id": "arc3_press_sable",
+  "title": "Ash-Ink Printshop — The Truth in Print",
+  "lines": [
+    { "speaker": "Sable", "text": "Bram smuggled your sister down the cellar stair five minutes ahead of the watch. She's safe—for tonight." },
+    { "speaker": "Bram", "text": "Regent Varek isn't hunting tax evaders, Rook. He's hunting the erased folio under the capital—something Thomas hid before you were born." },
+    { "speaker": "Sable", "text": "Cool your Overburn at the brazier, take our broadsheets, and break High Inquisitor Vesper's hold on the Tribunal." }
+  ],
+  "choices": [
+    { "id": "share_press", "label": "[Legend +10] Promise the press will print every erased name.", "station_delta": -2, "legend_delta": 10, "reply": "Sable grins sharply. 'Now you're speaking my ink.'" },
+    { "id": "guard_lise", "label": "[Station +6] Ask Bram to move Lise to the palace gallery under Isolde.", "station_delta": 6, "legend_delta": 2, "reply": "Bram nods. 'Isolde's room is the last locked door Varek won't kick in.'" }
+  ],
+  "charred_warning_line": "Lead type clatters loudly inside a fevered skull... [Journal Overburn >= 65%: Memory charred!]"
+}

@@ -8,7 +8,7 @@ const CombatMathScript := preload("res://scripts/combat/combat_math.gd")
 const SMOKE_SAVE_PATH: String = "user://smoke_test_save.json"
 
 func _ready() -> void:
-	print("[smoke_runner] Starting full Arc 1 & Arc 2 regression verification...")
+	print("[smoke_runner] Starting full 5-Arc regression verification...")
 	# Ensure a clean default save state in headless CI so stale encounters never leak across runs.
 	if FileAccess.file_exists(GameState.SAVE_SLOT_DEFAULT):
 		DirAccess.remove_absolute(GameState.SAVE_SLOT_DEFAULT)
@@ -249,11 +249,86 @@ func _ready() -> void:
 		arc2_inst.queue_free()
 		await get_tree().process_frame
 
+	# Test 5-Arc Gating & Arc 3 Main Scene
+	GameState.reset_new_game(SMOKE_SAVE_PATH)
+	ok = _check(not GameState.is_arc3_unlocked() and not GameState.is_arc4_unlocked() and not GameState.is_arc5_unlocked(), "Arcs 3-5 locked on a new game") and ok
+	GameState.arc1_completed = true
+	GameState.arc2_completed = true
+	GameState.mark_father_fallen()
+	GameState.grant_skill_direct("gravefire_hollow_bell")
+	ok = _check(GameState.enter_arc3_preserving_progress(SMOKE_SAVE_PATH), "Arc 3 unlocks after Arc 2 completion") and ok
+	var arc3_packed: PackedScene = load("res://scenes/arc3/vaunt_capital_arc3.tscn") as PackedScene
+	ok = _check(arc3_packed != null, "Arc 3 Vaunt scene resource loaded") and ok
+	if ok and arc3_packed != null:
+		var arc3_inst: Node = arc3_packed.instantiate()
+		add_child(arc3_inst)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var hud3: CanvasLayer = arc3_inst.get_node_or_null("TouchHUD") as CanvasLayer
+		var enemy_box3: Control = hud3.get_node_or_null("TopCenter/EnemyBox") as Control
+		ok = _check(enemy_box3 != null and not enemy_box3.visible, "Enemy bar hidden at Arc 3 open") and ok
+		var vesper_node: Node = arc3_inst.get_node_or_null("Enemies/HighInquisitorVesper")
+		ok = _check(vesper_node != null, "High Inquisitor Vesper present in Arc 3") and ok
+		if vesper_node != null:
+			vesper_node.load_enemy_config("boss_high_inquisitor")
+			vesper_node.begin_duel()
+			vesper_node.receive_rook_hit(450, 120.0, false)
+			ok = _check(int(vesper_node.get("phase")) == 2, "High Inquisitor Vesper enters Phase 2") and ok
+		arc3_inst.queue_free()
+		await get_tree().process_frame
+
+	# Test Arc 4 Main Scene
+	GameState.arc3_completed = true
+	ok = _check(GameState.enter_arc4_preserving_progress(SMOKE_SAVE_PATH), "Arc 4 unlocks after Arc 3 completion") and ok
+	var arc4_packed: PackedScene = load("res://scenes/arc4/shattered_register_arc4.tscn") as PackedScene
+	ok = _check(arc4_packed != null, "Arc 4 Shattered Register scene resource loaded") and ok
+	if ok and arc4_packed != null:
+		var arc4_inst: Node = arc4_packed.instantiate()
+		add_child(arc4_inst)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var aldric_node: Node = arc4_inst.get_node_or_null("Enemies/KingAldric")
+		ok = _check(aldric_node != null, "King Aldric IV present in Arc 4") and ok
+		if aldric_node != null:
+			aldric_node.load_enemy_config("boss_king_aldric")
+			aldric_node.begin_duel()
+			aldric_node.receive_rook_hit(520, 120.0, false)
+			ok = _check(int(aldric_node.get("phase")) == 2, "King Aldric IV enters Phase 2") and ok
+		arc4_inst.queue_free()
+		await get_tree().process_frame
+
+	# Test Arc 5 Main Scene & Ending Overlay
+	GameState.arc4_completed = true
+	ok = _check(GameState.enter_arc5_preserving_progress(SMOKE_SAVE_PATH), "Arc 5 unlocks after Arc 4 completion") and ok
+	var arc5_packed: PackedScene = load("res://scenes/arc5/eclipse_spire_arc5.tscn") as PackedScene
+	ok = _check(arc5_packed != null, "Arc 5 Eclipse Spire scene resource loaded") and ok
+	if ok and arc5_packed != null:
+		var arc5_inst: Node = arc5_packed.instantiate()
+		add_child(arc5_inst)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var cassian_e_node: Node = arc5_inst.get_node_or_null("Enemies/CassianEclipse")
+		var varek_node: Node = arc5_inst.get_node_or_null("Enemies/RegentVarek")
+		ok = _check(cassian_e_node != null and varek_node != null, "Cassian Eclipse & Regent Varek present in Arc 5") and ok
+		if varek_node != null:
+			varek_node.load_enemy_config("boss_regent_varek")
+			varek_node.begin_duel()
+			varek_node.receive_rook_hit(650, 120.0, false)
+			ok = _check(int(varek_node.get("phase")) == 2, "Lord Regent Varek enters Phase 2") and ok
+		var hud5: CanvasLayer = arc5_inst.get_node_or_null("TouchHUD") as CanvasLayer
+		var ending_ov: Control = hud5.get_node_or_null("EndingOverlay") as Control
+		ok = _check(ending_ov != null, "EndingOverlay exists on TouchHUD") and ok
+		hud5.show_ending_screen("Ending I — The Unwritten Dawn", "Smoke epilogue.")
+		ok = _check(ending_ov.visible and get_tree().paused == true, "EndingOverlay shows and pauses game tree") and ok
+		get_tree().paused = false
+		arc5_inst.queue_free()
+		await get_tree().process_frame
+
 	if FileAccess.file_exists(SMOKE_SAVE_PATH):
 		DirAccess.remove_absolute(SMOKE_SAVE_PATH)
 
 	if ok:
-		print("[smoke_runner] PASS: All Arc 1 & Arc 2 regression checks verified.")
+		print("[smoke_runner] PASS: All 5-Arc regression checks verified.")
 		get_tree().quit(0)
 	else:
 		push_error("[smoke_runner] FAIL: One or more smoke checks failed.")

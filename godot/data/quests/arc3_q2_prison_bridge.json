@@ -1,0 +1,15 @@
+{
+  "id": "arc3_q2_prison_bridge",
+  "title": "Chain-Bridge Dungeon",
+  "arc": 3,
+  "order": 2,
+  "region": "vaunt_capital_arc3",
+  "dialogue_id": "arc3_bridge_lise",
+  "steps": [
+    { "id": "reach_lise_cell", "objective": "Reach Lise on the Chain-Bridge.", "trigger_type": "interact", "target_id": "npc_lise_cell", "dialogue_id": "arc3_bridge_lise" },
+    { "id": "defeat_jailer", "objective": "Defeat Jailer Mordecai to free Lise.", "trigger_type": "enemy_defeated", "enemy_id": "vaunt_jailer_elite" }
+  ],
+  "rewards": { "station_delta": 0, "legend_delta": 22, "skill_points": 1 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

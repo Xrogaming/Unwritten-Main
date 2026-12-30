@@ -26,7 +26,8 @@ func _ready() -> void:
 	if has_save:
 		GameState.load_game()
 		continue_btn.disabled = false
-		var chapter_lbl: String = "Arc 2" if GameState.active_scene_path == GameState.ARC2_SCENE_PATH else "Arc 1"
+		var arc_num: int = GameState.get_current_arc_number()
+		var chapter_lbl: String = "Completed" if GameState.game_completed else ("Arc %d" % arc_num)
 		var q_data: Dictionary = DataRegistry.get_quest(GameState.active_quest_id)
 		var q_title: String = String(q_data.get("title", GameState.active_quest_id))
 		status_label.text = "Saved: %s — %s" % [chapter_lbl, q_title]
@@ -84,7 +85,7 @@ func _on_continue_pressed() -> void:
 		return
 	GameState.load_game()
 	var target: String = GameState.active_scene_path
-	if target != GameState.ARC1_SCENE_PATH and target != GameState.ARC2_SCENE_PATH:
+	if not GameState.is_valid_scene_path(target):
 		target = GameState.ARC1_SCENE_PATH
 	get_tree().change_scene_to_file(target)
 

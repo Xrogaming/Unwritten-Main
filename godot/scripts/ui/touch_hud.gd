@@ -58,6 +58,13 @@ signal retry_checkpoint_requested
 @onready var defeat_overlay: ColorRect = $DefeatOverlay
 @onready var retry_btn: Button = $DefeatOverlay/Center/VBox/RetryBtn
 
+@onready var ending_overlay: ColorRect = $EndingOverlay
+@onready var ending_title_lbl: Label = $EndingOverlay/Center/VBox/EndingTitle
+@onready var ending_epilogue_lbl: Label = $EndingOverlay/Center/VBox/EndingEpilogue
+@onready var ending_stats_lbl: Label = $EndingOverlay/Center/VBox/EndingStats
+@onready var ending_title_btn: Button = $EndingOverlay/Center/VBox/BtnRow/EndingTitleBtn
+@onready var ending_new_game_btn: Button = $EndingOverlay/Center/VBox/BtnRow/EndingNewGameBtn
+
 @onready var touch_controls: Control = $TouchControls
 @onready var stick_base: Panel = $TouchControls/LeftStickBase
 @onready var stick_knob: Panel = $TouchControls/LeftStickBase/Knob
@@ -131,6 +138,19 @@ func _ready() -> void:
 	confirm_yes_btn.pressed.connect(_on_confirm_yes)
 	confirm_no_btn.pressed.connect(_on_confirm_no)
 	retry_btn.pressed.connect(_on_retry_pressed)
+	ending_title_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui")
+		ending_overlay.visible = false
+		get_tree().paused = false
+		emit_signal("chapter_switch_requested", "res://scenes/ui/title_screen.tscn")
+	)
+	ending_new_game_btn.pressed.connect(func():
+		AudioManager.play_sfx("ui")
+		ending_overlay.visible = false
+		get_tree().paused = false
+		GameState.reset_new_game()
+		emit_signal("chapter_switch_requested", GameState.ARC1_SCENE_PATH)
+	)
 
 	_combat_buttons = [
 		light_btn, heavy_btn, parry_btn, dodge_btn,
@@ -179,6 +199,26 @@ func _on_retry_pressed() -> void:
 	AudioManager.play_sfx("ui")
 	hide_defeat_screen()
 	emit_signal("retry_checkpoint_requested")
+
+
+func show_ending_screen(title_text: String, epilogue_text: String) -> void:
+	_clear_all_touch_holds()
+	if ending_title_lbl != null:
+		ending_title_lbl.text = title_text
+	if ending_epilogue_lbl != null:
+		ending_epilogue_lbl.text = epilogue_text
+	if ending_stats_lbl != null:
+		ending_stats_lbl.text = "Station: %s (%d)  |  Legend: %d  |  Suspicion: %d%%\nQuests Completed: %d  |  Playtime: %s" % [
+			GameState.get_station_rank_name(),
+			GameState.station,
+			GameState.legend,
+			GameState.suspicion,
+			GameState.completed_quests.size(),
+			GameState.get_total_measured_playtime_label(),
+		]
+	ending_overlay.visible = true
+	touch_controls.visible = false
+	get_tree().paused = true
 
 
 func _cache_stick_home() -> void:
@@ -498,10 +538,10 @@ func _close_journal_menu() -> void:
 	AudioManager.play_sfx("ui")
 	journal_menu.visible = false
 	confirm_dialog.visible = false
-	if not defeat_overlay.visible:
+	if not defeat_overlay.visible and not ending_overlay.visible:
 		get_tree().paused = false
-	touch_controls.visible = not cold_open_overlay.visible and not dialogue_panel.visible and not defeat_overlay.visible
-	if _player and not defeat_overlay.visible:
+	touch_controls.visible = not cold_open_overlay.visible and not dialogue_panel.visible and not defeat_overlay.visible and not ending_overlay.visible
+	if _player and not defeat_overlay.visible and not ending_overlay.visible:
 		_player.set("movement_frozen", false)
 
 
@@ -631,14 +671,14 @@ func _build_skills_tab() -> void:
 
 
 func _build_save_tab() -> void:
-	var in_arc2: bool = (GameState.active_scene_path == GameState.ARC2_SCENE_PATH)
+	var cur_arc: int = GameState.get_current_arc_number()
 	_add_menu_heading("Royal Hierarchy & Standing")
 	_add_menu_text("Current Rung: %s (Station %d)" % [GameState.get_station_rank_name(), GameState.station])
 	_add_menu_text("People's Legend: %d | Public Suspicion: %d%% | Overburn: %d%%" % [
 		GameState.legend, GameState.suspicion, int(GameState.overburn)
 	])
-	_add_menu_text("Villages Freed: %d | Completed Quests: %d" % [
-		GameState.villages_freed.size(), GameState.completed_quests.size()
+	_add_menu_text("Villages Freed: %d | Completed Quests: %d | %s" % [
+		GameState.villages_freed.size(), GameState.completed_quests.size(), GameState.get_total_measured_playtime_label()
 	])
 
 	var btn_row := HBoxContainer.new()
@@ -671,8 +711,12 @@ func _build_save_tab() -> void:
 	reset_b.custom_minimum_size = Vector2(180, 52)
 	reset_b.focus_mode = Control.FOCUS_NONE
 	reset_b.add_theme_font_size_override("font_size", 16)
-	reset_b.text = "Restart Arc 2" if in_arc2 else "Restart Arc 1"
-	var reset_msg: String = "Restart Arc 2 from quest 1? Your Arc 1 progress and skills stay intact." if in_arc2 else "Erase your save and restart Arc 1 from the beginning?"
+	reset_b.text = "Restart Arc %d" % cur_arc
+	var reset_msg: String = (
+		"Erase your save and restart Arc 1 from the beginning?"
+		if cur_arc == 1
+		else ("Restart Arc %d from quest 1? Your earlier progress and skills stay intact." % cur_arc)
+	)
 	reset_b.pressed.connect(func():
 		_request_confirmation(reset_msg, func():
 			_close_journal_menu()
@@ -680,11 +724,6 @@ func _build_save_tab() -> void:
 		)
 	)
 	btn_row.add_child(reset_b)
-
-	menu_content_box.add_child(btn_row)
-
-	var chap_row := HBoxContainer.new()
-	chap_row.add_theme_constant_override("separation", 14)
 
 	var title_b := Button.new()
 	title_b.custom_minimum_size = Vector2(160, 52)
@@ -695,35 +734,59 @@ func _build_save_tab() -> void:
 		_close_journal_menu()
 		emit_signal("chapter_switch_requested", "res://scenes/ui/title_screen.tscn")
 	)
-	chap_row.add_child(title_b)
+	btn_row.add_child(title_b)
 
-	var arc1_b := Button.new()
-	arc1_b.custom_minimum_size = Vector2(180, 52)
-	arc1_b.focus_mode = Control.FOCUS_NONE
-	arc1_b.add_theme_font_size_override("font_size", 16)
-	arc1_b.text = "Go to Arc 1"
-	arc1_b.disabled = not in_arc2
-	arc1_b.pressed.connect(func():
-		GameState.active_scene_path = GameState.ARC1_SCENE_PATH
-		GameState.save_game()
-		_close_journal_menu()
-		emit_signal("chapter_switch_requested", GameState.ARC1_SCENE_PATH)
-	)
-	chap_row.add_child(arc1_b)
+	menu_content_box.add_child(btn_row)
 
-	var arc2_b := Button.new()
-	arc2_b.custom_minimum_size = Vector2(230, 52)
-	arc2_b.focus_mode = Control.FOCUS_NONE
-	arc2_b.add_theme_font_size_override("font_size", 16)
-	var unlocked: bool = GameState.is_arc2_unlocked()
-	arc2_b.text = "Continue Arc 2" if unlocked else "Arc 2 (Finish Arc 1)"
-	arc2_b.disabled = not unlocked or in_arc2
-	arc2_b.pressed.connect(func():
-		if GameState.enter_arc2_preserving_progress():
-			_close_journal_menu()
-			emit_signal("chapter_switch_requested", GameState.ARC2_SCENE_PATH)
-	)
-	chap_row.add_child(arc2_b)
+	_add_menu_heading("Chronicle Chapters")
+	var chap_row := HBoxContainer.new()
+	chap_row.add_theme_constant_override("separation", 10)
+
+	var chap_defs: Array[Dictionary] = [
+		{"arc": 1, "label": "Arc 1", "unlocked": true, "scene": GameState.ARC1_SCENE_PATH},
+		{"arc": 2, "label": "Arc 2", "unlocked": GameState.is_arc2_unlocked(), "scene": GameState.ARC2_SCENE_PATH},
+		{"arc": 3, "label": "Arc 3", "unlocked": GameState.is_arc3_unlocked(), "scene": GameState.ARC3_SCENE_PATH},
+		{"arc": 4, "label": "Arc 4", "unlocked": GameState.is_arc4_unlocked(), "scene": GameState.ARC4_SCENE_PATH},
+		{"arc": 5, "label": "Arc 5", "unlocked": GameState.is_arc5_unlocked(), "scene": GameState.ARC5_SCENE_PATH},
+	]
+	for ch: Dictionary in chap_defs:
+		var a_num: int = int(ch["arc"])
+		var is_unl: bool = bool(ch["unlocked"])
+		var sc_path: String = String(ch["scene"])
+		var cb := Button.new()
+		cb.custom_minimum_size = Vector2(150, 50)
+		cb.focus_mode = Control.FOCUS_NONE
+		cb.add_theme_font_size_override("font_size", 15)
+		if a_num == cur_arc:
+			cb.text = "%s (Here)" % String(ch["label"])
+			cb.disabled = true
+		elif is_unl:
+			cb.text = String(ch["label"])
+			cb.disabled = false
+		else:
+			cb.text = "%s (Locked)" % String(ch["label"])
+			cb.disabled = true
+		cb.pressed.connect(func():
+			AudioManager.play_sfx("ui")
+			var entered: bool = false
+			match a_num:
+				1:
+					GameState.active_scene_path = GameState.ARC1_SCENE_PATH
+					GameState.save_game()
+					entered = true
+				2:
+					entered = GameState.enter_arc2_preserving_progress()
+				3:
+					entered = GameState.enter_arc3_preserving_progress()
+				4:
+					entered = GameState.enter_arc4_preserving_progress()
+				5:
+					entered = GameState.enter_arc5_preserving_progress()
+			if entered:
+				_close_journal_menu()
+				emit_signal("chapter_switch_requested", sc_path)
+		)
+		chap_row.add_child(cb)
 
 	menu_content_box.add_child(chap_row)
 

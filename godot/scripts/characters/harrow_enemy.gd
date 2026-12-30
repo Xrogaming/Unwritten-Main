@@ -134,7 +134,7 @@ func _try_load_vrm() -> void:
 			fallback_mesh.visible = false
 		var arch: String = "harrow_scout"
 		var wkind: String = "halberd"
-		if enemy_id == "boss_cassian_veyre" or enemy_id == "boss_cassian_tourney":
+		if enemy_id == "boss_cassian_veyre" or enemy_id == "boss_cassian_tourney" or enemy_id == "boss_cassian_eclipse":
 			arch = "cassian"
 			wkind = "estoc"
 		elif enemy_id == "harrow_warden_captain":
@@ -150,6 +150,30 @@ func _try_load_vrm() -> void:
 		elif enemy_id == "boss_ser_corin_harrow":
 			arch = "corin"
 			wkind = "halberd"
+		elif enemy_id == "vaunt_gate_captain" or enemy_id == "vaunt_vanguard_warden" or enemy_id == "spire_halberdier":
+			arch = "vaunt_guard"
+			wkind = "halberd"
+		elif enemy_id == "vaunt_jailer_elite":
+			arch = "inquisitor"
+			wkind = "halberd"
+		elif enemy_id == "boss_high_inquisitor":
+			arch = "high_inquisitor"
+			wkind = "estoc"
+		elif enemy_id == "archive_sentinel":
+			arch = "executor"
+			wkind = "halberd"
+		elif enemy_id == "black_ink_assassin":
+			arch = "inquisitor"
+			wkind = "estoc"
+		elif enemy_id == "boss_vault_executor":
+			arch = "executor"
+			wkind = "halberd"
+		elif enemy_id == "boss_king_aldric":
+			arch = "king_aldric"
+			wkind = "estoc"
+		elif enemy_id == "boss_regent_varek":
+			arch = "regent_varek"
+			wkind = "halberd"
 		_stylized_rig = StylizedRigBuilder.build_character_rig(visual_root, arch)
 		var fb_halberd: Node = weapon_pivot.get_node_or_null("FallbackHalberd")
 		if fb_halberd:
@@ -157,9 +181,9 @@ func _try_load_vrm() -> void:
 		StylizedRigBuilder.build_weapon_mesh(weapon_pivot, wkind)
 
 		var slash_tex: String = "res://assets/textures/vfx/slash_arc_gold.png"
-		if arch == "cassian":
+		if arch == "cassian" or arch == "vaunt_guard":
 			slash_tex = "res://assets/textures/vfx/slash_arc_steel_blue.png"
-		elif arch == "inquisitor" or arch == "garrick":
+		elif arch == "inquisitor" or arch == "garrick" or arch == "high_inquisitor" or arch == "executor" or arch == "regent_varek":
 			slash_tex = "res://assets/textures/vfx/slash_arc_black_ember.png"
 		if _slash_arc != null:
 			_slash_arc.queue_free()
@@ -424,7 +448,7 @@ func receive_rook_hit(damage: int, posture_damage: float, is_finisher: bool, byp
 
 	if is_boss and phase == 1 and hp > 0 and hp <= int(float(max_hp) * _phase2_hp_ratio):
 		phase = 2
-		if enemy_id == "boss_cassian_veyre" or enemy_id == "boss_cassian_tourney":
+		if enemy_id == "boss_cassian_veyre" or enemy_id == "boss_cassian_tourney" or enemy_id == "boss_cassian_eclipse":
 			StylizedRigBuilder.set_face_texture(_stylized_rig, "res://assets/textures/faces/cassian_face_phase2.png")
 		emit_signal("boss_phase_changed", 2, _phase2_cutin)
 

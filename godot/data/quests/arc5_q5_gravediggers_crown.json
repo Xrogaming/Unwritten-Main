@@ -1,0 +1,14 @@
+{
+  "id": "arc5_q5_gravediggers_crown",
+  "title": "The Gravedigger's Crown",
+  "arc": 5,
+  "order": 5,
+  "region": "eclipse_spire_arc5",
+  "dialogue_id": "arc5_crown_choice",
+  "steps": [
+    { "id": "claim_or_burn_crown", "objective": "Approach the Crown Altar and choose the fate of the Register.", "trigger_type": "interact", "target_id": "altar_crown", "dialogue_id": "arc5_crown_choice" }
+  ],
+  "rewards": { "station_delta": 0, "legend_delta": 0, "skill_points": 0 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

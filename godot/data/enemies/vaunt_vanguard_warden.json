@@ -1,0 +1,26 @@
+{
+  "id": "vaunt_vanguard_warden",
+  "name": "Regent's Vanguard",
+  "house": "Regency",
+  "magic_school": "iron",
+  "is_boss": false,
+  "visual": {
+    "vrm_path": "res://assets/characters/vanguard/vanguard.vrm",
+    "weapon_path": "res://assets/weapons/harrow_halberd.glb",
+    "tint": "#4a2626"
+  },
+  "stats": {
+    "max_hp": 580,
+    "max_posture": 205,
+    "move_speed": 4.5,
+    "aggro_range": 20,
+    "attack_range": 2.9,
+    "guard_chance": 0.50,
+    "dodge_chance": 0.20
+  },
+  "attacks": [
+    { "id": "vanguard_halberd", "name": "Keep Halberd", "windup_sec": 0.44, "active_sec": 0.16, "recovery_sec": 0.46, "damage": 36, "posture_damage": 42, "parryable": true },
+    { "id": "iron_overhead", "name": "Regent's Cleave (DODGE!)", "windup_sec": 0.72, "active_sec": 0.22, "recovery_sec": 0.72, "damage": 54, "posture_damage": 64, "parryable": false, "dodge_only": true }
+  ],
+  "rewards": { "station_delta": 8, "legend_delta": 20, "suspicion_on_gravefire": 20, "skill_points": 2 }
+}

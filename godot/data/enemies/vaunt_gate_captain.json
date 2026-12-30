@@ -1,0 +1,27 @@
+{
+  "id": "vaunt_gate_captain",
+  "name": "Vaunt Gate Captain",
+  "house": "Crown Watch",
+  "magic_school": "iron",
+  "is_boss": false,
+  "visual": {
+    "vrm_path": "res://assets/characters/vaunt_captain/vaunt_captain.vrm",
+    "weapon_path": "res://assets/weapons/harrow_halberd.glb",
+    "tint": "#41526e"
+  },
+  "stats": {
+    "max_hp": 420,
+    "max_posture": 165,
+    "move_speed": 4.2,
+    "aggro_range": 18,
+    "attack_range": 2.7,
+    "guard_chance": 0.46,
+    "dodge_chance": 0.16
+  },
+  "attacks": [
+    { "id": "gate_sweep", "name": "Watch Sweep", "windup_sec": 0.48, "active_sec": 0.18, "recovery_sec": 0.48, "damage": 28, "posture_damage": 30, "parryable": true },
+    { "id": "pike_drive", "name": "Gate Pike", "windup_sec": 0.42, "active_sec": 0.16, "recovery_sec": 0.50, "damage": 32, "posture_damage": 34, "parryable": true },
+    { "id": "shield_slam", "name": "Shield Breaker (DODGE!)", "windup_sec": 0.72, "active_sec": 0.22, "recovery_sec": 0.70, "damage": 44, "posture_damage": 52, "parryable": false, "dodge_only": true }
+  ],
+  "rewards": { "station_delta": -4, "legend_delta": 14, "suspicion_on_gravefire": 20, "skill_points": 1 }
+}

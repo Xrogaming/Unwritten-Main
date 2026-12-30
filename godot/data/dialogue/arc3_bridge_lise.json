@@ -1,0 +1,11 @@
+{
+  "id": "arc3_bridge_lise",
+  "title": "Chain-Bridge — Lise Found",
+  "lines": [
+    { "speaker": "Lise", "text": "Rook! You came all this way—the iron door won't budge until the Jailer's ring drops!" },
+    { "speaker": "Jailer Mordecai", "text": "Another Unwritten rat sniffing around the cages. The Register doesn't allow rescues." },
+    { "speaker": "Rook Halden", "text": "Step aside, or I'll bury those keys with you." }
+  ],
+  "choices": [],
+  "charred_warning_line": "My sister's voice echoes faintly across the wet stone... [Journal Overburn >= 65%: Memory charred!]"
+}

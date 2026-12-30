@@ -1,0 +1,14 @@
+{
+  "id": "arc3_gate_isolde",
+  "title": "Silver Gate — Rain Over Vaunt",
+  "lines": [
+    { "speaker": "Princess Isolde", "text": "Welcome to Vaunt, Rook. Stay out of the center lantern light—Regent Varek has doubled the watch while my father lies ill." },
+    { "speaker": "Rook Halden", "text": "Where did they take Lise?" },
+    { "speaker": "Princess Isolde", "text": "To the Chain-Bridge cells on the west wall. I have no Ember to shield you, only maps and timing. Clear the Gate Captain before the bell tolls." }
+  ],
+  "choices": [
+    { "id": "thank_isolde", "label": "[Station +6] Accept Isolde's route and keep your hood low.", "station_delta": 6, "legend_delta": 0, "reply": "Isolde nods once. 'Then move fast.'" },
+    { "id": "defiant_gate", "label": "[Legend +8] Say every guard in Vaunt will remember Gallowmere.", "station_delta": -2, "legend_delta": 8, "reply": "Isolde sighs quietly. 'Try to survive long enough to prove it.'" }
+  ],
+  "charred_warning_line": "Rain blurs the marble crest into ashes... [Journal Overburn >= 65%: Memory charred!]"
+}

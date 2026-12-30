@@ -1,0 +1,15 @@
+{
+  "id": "arc3_q1_vaunt_gate",
+  "title": "The Silver Gate",
+  "arc": 3,
+  "order": 1,
+  "region": "vaunt_capital_arc3",
+  "dialogue_id": "arc3_gate_isolde",
+  "steps": [
+    { "id": "speak_isolde_gate", "objective": "Speak with Princess Isolde inside the Silver Gate.", "trigger_type": "interact", "target_id": "npc_isolde_gate", "dialogue_id": "arc3_gate_isolde" },
+    { "id": "defeat_gate_captain", "objective": "Break through the Vaunt Gate Captain.", "trigger_type": "enemy_defeated", "enemy_id": "vaunt_gate_captain" }
+  ],
+  "rewards": { "station_delta": 2, "legend_delta": 14, "skill_points": 1 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

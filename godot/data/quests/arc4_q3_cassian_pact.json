@@ -1,0 +1,15 @@
+{
+  "id": "arc4_q3_cassian_pact",
+  "title": "Shadow in the Vault",
+  "arc": 4,
+  "order": 3,
+  "region": "shattered_register_arc4",
+  "dialogue_id": "arc4_isolde_pact",
+  "steps": [
+    { "id": "speak_isolde_vault", "objective": "Meet Princess Isolde & Cassian in the Archive corridor.", "trigger_type": "interact", "target_id": "npc_isolde_vault", "dialogue_id": "arc4_isolde_pact" },
+    { "id": "defeat_assassin", "objective": "Defeat Regent Varek's Black-Ink Blade.", "trigger_type": "enemy_defeated", "enemy_id": "black_ink_assassin" }
+  ],
+  "rewards": { "station_delta": 8, "legend_delta": 18, "skill_points": 1 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

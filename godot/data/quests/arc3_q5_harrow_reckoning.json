@@ -1,0 +1,15 @@
+{
+  "id": "arc3_q5_harrow_reckoning",
+  "title": "Rain Steps",
+  "arc": 3,
+  "order": 5,
+  "region": "vaunt_capital_arc3",
+  "dialogue_id": "arc3_steps_cassian",
+  "steps": [
+    { "id": "speak_cassian_steps", "objective": "Meet Lord Cassian on the Rain Steps to the Inner Keep.", "trigger_type": "interact", "target_id": "npc_cassian_steps", "dialogue_id": "arc3_steps_cassian" },
+    { "id": "defeat_vanguard", "objective": "Defeat Regent Varek's Vanguard to enter the Shattered Register.", "trigger_type": "enemy_defeated", "enemy_id": "vaunt_vanguard_warden" }
+  ],
+  "rewards": { "station_delta": 12, "legend_delta": 24, "skill_points": 2 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

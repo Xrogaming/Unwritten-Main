@@ -1,0 +1,13 @@
+{
+  "id": "arc4_isolde_pact",
+  "title": "Archive Corridor — The Regent's Blade",
+  "lines": [
+    { "speaker": "Princess Isolde", "text": "Varek knows you're down here. He locked the Spire stairs and sent his Black-Ink Blade to silence the vault." },
+    { "speaker": "Lord Cassian Veyre", "text": "If my father's house is ever going to wash off Varek's ash, we face the Register together. Watch your back, Rook!" }
+  ],
+  "choices": [
+    { "id": "pact_unity", "label": "[Station +8] Pledge to restore the Register fairly.", "station_delta": 8, "legend_delta": 2, "reply": "Isolde draws a clean map line. 'Then first, survive this ambush.'" },
+    { "id": "pact_people", "label": "[Legend +8] Say the people decide what gets rewritten.", "station_delta": 0, "legend_delta": 8, "reply": "Cassian grins darkly. 'Fine by me—watch the shadow on your left!'" }
+  ],
+  "charred_warning_line": "Shadows stretch between the shelves like sharp quills... [Journal Overburn >= 65%: Memory charred!]"
+}

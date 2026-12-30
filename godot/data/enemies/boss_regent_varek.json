@@ -1,0 +1,30 @@
+{
+  "id": "boss_regent_varek",
+  "name": "Lord Regent Varek",
+  "house": "Regency",
+  "magic_school": "sovereign",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "REGENT VAREK — THE BURNED CROWN",
+  "visual": {
+    "vrm_path": "res://assets/characters/varek/varek.vrm",
+    "weapon_path": "res://assets/weapons/harrow_halberd.glb",
+    "tint": "#401822"
+  },
+  "stats": {
+    "max_hp": 1240,
+    "max_posture": 340,
+    "move_speed": 5.0,
+    "aggro_range": 26,
+    "attack_range": 3.1,
+    "guard_chance": 0.55,
+    "dodge_chance": 0.26
+  },
+  "attacks": [
+    { "id": "usurper_cleave", "name": "Regency Cleave", "windup_sec": 0.42, "active_sec": 0.16, "recovery_sec": 0.44, "damage": 46, "posture_damage": 52, "parryable": true },
+    { "id": "crown_ash", "name": "Ash Decree (DODGE!)", "windup_sec": 0.68, "active_sec": 0.22, "recovery_sec": 0.66, "damage": 68, "posture_damage": 78, "parryable": false, "dodge_only": true },
+    { "id": "twin_verdict", "name": "Redacted Tempest (PARRY!)", "windup_sec": 0.52, "active_sec": 0.22, "recovery_sec": 0.54, "damage": 50, "posture_damage": 60, "parryable": true },
+    { "id": "eclipse_execution", "name": "Sovereign Pyre (DODGE!)", "windup_sec": 0.74, "active_sec": 0.24, "recovery_sec": 0.76, "damage": 74, "posture_damage": 84, "parryable": false, "dodge_only": true }
+  ],
+  "rewards": { "station_delta": 20, "legend_delta": 45, "suspicion_on_gravefire": 0, "skill_points": 4 }
+}

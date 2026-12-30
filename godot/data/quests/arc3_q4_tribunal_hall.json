@@ -1,0 +1,15 @@
+{
+  "id": "arc3_q4_tribunal_hall",
+  "title": "The Ink Tribunal",
+  "arc": 3,
+  "order": 4,
+  "region": "vaunt_capital_arc3",
+  "dialogue_id": "arc3_tribunal_vesper",
+  "steps": [
+    { "id": "confront_vesper", "objective": "Confront High Inquisitor Vesper inside the Tribunal Nave.", "trigger_type": "interact", "target_id": "npc_vesper", "dialogue_id": "arc3_tribunal_vesper" },
+    { "id": "defeat_vesper", "objective": "Defeat High Inquisitor Vesper.", "trigger_type": "enemy_defeated", "enemy_id": "boss_high_inquisitor" }
+  ],
+  "rewards": { "station_delta": 10, "legend_delta": 38, "skill_points": 2 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

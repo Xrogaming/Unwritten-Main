@@ -1,0 +1,14 @@
+{
+  "id": "arc5_q2_isolde_counsel",
+  "title": "The Last Map",
+  "arc": 5,
+  "order": 2,
+  "region": "eclipse_spire_arc5",
+  "dialogue_id": "arc5_isolde_counsel",
+  "steps": [
+    { "id": "speak_isolde_spire", "objective": "Hear Princess Isolde's final plan in the Strategy Gallery.", "trigger_type": "interact", "target_id": "npc_isolde_spire", "dialogue_id": "arc5_isolde_counsel" }
+  ],
+  "rewards": { "station_delta": 10, "legend_delta": 10, "skill_points": 2 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

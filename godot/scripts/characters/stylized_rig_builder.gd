@@ -1140,6 +1140,86 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"helmet": true,
 				"rim": Color(1.0, 0.42, 0.32, 1.0),
 			}
+		"vaunt_guard":
+			return {
+				"scale": 1.06,
+				"face_tex": "res://assets/textures/faces/inquisitor_face.png",
+				"coat_tex": "res://assets/textures/outfits/cassian_coat_navy_gold.png",
+				"inner_tex": "res://assets/textures/outfits/inquisitor_trim_silver.png",
+				"trim_tex": "res://assets/textures/outfits/inquisitor_trim_silver.png",
+				"scarf_tex": "res://assets/textures/outfits/cassian_cape_filigree.png",
+				"armor_tex": "res://assets/textures/outfits/cassian_pauldron_silver.png",
+				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
+				"skin": Color(0.92, 0.84, 0.80, 1.0),
+				"trousers": Color(0.12, 0.14, 0.22, 1.0),
+				"armored": true,
+				"helmet": true,
+				"rim": Color(0.76, 0.88, 1.0, 1.0),
+			}
+		"high_inquisitor":
+			return {
+				"scale": 1.12,
+				"face_tex": "res://assets/textures/faces/inquisitor_face.png",
+				"coat_tex": "res://assets/textures/outfits/inquisitor_robe_obsidian.png",
+				"inner_tex": "res://assets/textures/outfits/isolde_coat_silver_plum.png",
+				"trim_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
+				"scarf_tex": "res://assets/textures/outfits/inquisitor_trim_silver.png",
+				"armor_tex": "res://assets/textures/outfits/inquisitor_trim_silver.png",
+				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
+				"skin": Color(0.94, 0.86, 0.84, 1.0),
+				"trousers": Color(0.08, 0.08, 0.14, 1.0),
+				"armored": true,
+				"helmet": true,
+				"rim": Color(0.86, 0.72, 1.0, 1.0),
+			}
+		"executor":
+			return {
+				"scale": 1.14,
+				"face_tex": "res://assets/textures/faces/inquisitor_face.png",
+				"coat_tex": "res://assets/textures/outfits/cloth_weave_dark.png",
+				"inner_tex": "res://assets/textures/outfits/aldric_surcoat_ash.png",
+				"trim_tex": "res://assets/textures/outfits/metal_forged_iron.png",
+				"scarf_tex": "res://assets/textures/outfits/harrow_cloak_tatter.png",
+				"armor_tex": "res://assets/textures/outfits/metal_forged_iron.png",
+				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
+				"skin": Color(0.88, 0.80, 0.78, 1.0),
+				"trousers": Color(0.09, 0.09, 0.12, 1.0),
+				"armored": true,
+				"helmet": true,
+				"rim": Color(0.68, 0.86, 0.92, 1.0),
+			}
+		"king_aldric":
+			return {
+				"scale": 1.10,
+				"face_tex": "res://assets/textures/faces/bram_face.png",
+				"hair_tex": "res://assets/textures/hair/hair_bram_ash_grey.png",
+				"coat_tex": "res://assets/textures/outfits/isolde_royal_cloak.png",
+				"inner_tex": "res://assets/textures/outfits/cloth_weave_ivory.png",
+				"trim_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
+				"scarf_tex": "res://assets/textures/outfits/cassian_sash_royal.png",
+				"armor_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
+				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
+				"skin": Color(0.92, 0.82, 0.74, 1.0),
+				"trousers": Color(0.14, 0.12, 0.20, 1.0),
+				"armored": true,
+				"rim": Color(1.0, 0.86, 0.44, 1.0),
+			}
+		"regent_varek":
+			return {
+				"scale": 1.16,
+				"face_tex": "res://assets/textures/faces/harrow_face.png",
+				"coat_tex": "res://assets/textures/outfits/inquisitor_robe_obsidian.png",
+				"inner_tex": "res://assets/textures/outfits/harrow_brigandine_red.png",
+				"trim_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
+				"scarf_tex": "res://assets/textures/outfits/isolde_royal_cloak.png",
+				"armor_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
+				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
+				"skin": Color(0.90, 0.78, 0.74, 1.0),
+				"trousers": Color(0.10, 0.08, 0.12, 1.0),
+				"armored": true,
+				"helmet": true,
+				"rim": Color(1.0, 0.56, 0.24, 1.0),
+			}
 		_:
 			return {
 				"scale": 1.02,

@@ -1,0 +1,15 @@
+{
+  "id": "arc5_q4_varek_throne",
+  "title": "The Burned Crown",
+  "arc": 5,
+  "order": 4,
+  "region": "eclipse_spire_arc5",
+  "dialogue_id": "arc5_varek_final",
+  "steps": [
+    { "id": "confront_varek", "objective": "Confront Lord Regent Varek beneath the Eclipse.", "trigger_type": "interact", "target_id": "npc_varek", "dialogue_id": "arc5_varek_final" },
+    { "id": "defeat_varek", "objective": "Defeat Lord Regent Varek.", "trigger_type": "enemy_defeated", "enemy_id": "boss_regent_varek" }
+  ],
+  "rewards": { "station_delta": 20, "legend_delta": 45, "skill_points": 4 },
+  "measured_seconds": null,
+  "measured_minutes": null
+}

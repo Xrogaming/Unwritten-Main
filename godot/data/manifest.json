@@ -11,12 +11,26 @@
     "res://data/enemies/tourney_halberdier.json",
     "res://data/enemies/hedge_knight_ash.json",
     "res://data/enemies/boss_ser_corin_harrow.json",
-    "res://data/enemies/boss_cassian_tourney.json"
+    "res://data/enemies/boss_cassian_tourney.json",
+    "res://data/enemies/vaunt_gate_captain.json",
+    "res://data/enemies/vaunt_jailer_elite.json",
+    "res://data/enemies/boss_high_inquisitor.json",
+    "res://data/enemies/vaunt_vanguard_warden.json",
+    "res://data/enemies/archive_sentinel.json",
+    "res://data/enemies/black_ink_assassin.json",
+    "res://data/enemies/boss_vault_executor.json",
+    "res://data/enemies/boss_king_aldric.json",
+    "res://data/enemies/spire_halberdier.json",
+    "res://data/enemies/boss_cassian_eclipse.json",
+    "res://data/enemies/boss_regent_varek.json"
   ],
   "areas": [
     "res://data/areas/gallowmere_street_01.json",
     "res://data/areas/gallowmere_arc1.json",
-    "res://data/areas/ducal_marches_arc2.json"
+    "res://data/areas/ducal_marches_arc2.json",
+    "res://data/areas/vaunt_capital_arc3.json",
+    "res://data/areas/shattered_register_arc4.json",
+    "res://data/areas/eclipse_spire_arc5.json"
   ],
   "quests": [
     "res://data/quests/step1_benchmark_slice.json",
@@ -29,7 +43,22 @@
     "res://data/quests/arc2_q2_tourney_qualifier.json",
     "res://data/quests/arc2_q3_ash_oath.json",
     "res://data/quests/arc2_q4_harrow_semifinal.json",
-    "res://data/quests/arc2_q5_silver_eclipse.json"
+    "res://data/quests/arc2_q5_silver_eclipse.json",
+    "res://data/quests/arc3_q1_vaunt_gate.json",
+    "res://data/quests/arc3_q2_prison_bridge.json",
+    "res://data/quests/arc3_q3_rebel_press.json",
+    "res://data/quests/arc3_q4_tribunal_hall.json",
+    "res://data/quests/arc3_q5_harrow_reckoning.json",
+    "res://data/quests/arc4_q1_sunken_steps.json",
+    "res://data/quests/arc4_q2_buried_ring.json",
+    "res://data/quests/arc4_q3_cassian_pact.json",
+    "res://data/quests/arc4_q4_oath_of_ash.json",
+    "res://data/quests/arc4_q5_aldric_audition.json",
+    "res://data/quests/arc5_q1_spire_ascent.json",
+    "res://data/quests/arc5_q2_isolde_counsel.json",
+    "res://data/quests/arc5_q3_cassian_oath.json",
+    "res://data/quests/arc5_q4_varek_throne.json",
+    "res://data/quests/arc5_q5_gravediggers_crown.json"
   ],
   "dialogue": [
     "res://data/dialogue/gallowmere_intro.json",
@@ -43,7 +72,21 @@
     "res://data/dialogue/arc2_qualifier_intro.json",
     "res://data/dialogue/arc2_aldric_echo.json",
     "res://data/dialogue/arc2_corin_semifinal.json",
-    "res://data/dialogue/arc2_isolde_finale.json"
+    "res://data/dialogue/arc2_isolde_finale.json",
+    "res://data/dialogue/arc3_gate_isolde.json",
+    "res://data/dialogue/arc3_bridge_lise.json",
+    "res://data/dialogue/arc3_press_sable.json",
+    "res://data/dialogue/arc3_tribunal_vesper.json",
+    "res://data/dialogue/arc3_steps_cassian.json",
+    "res://data/dialogue/arc4_bram_vault.json",
+    "res://data/dialogue/arc4_isolde_pact.json",
+    "res://data/dialogue/arc4_executor_stand.json",
+    "res://data/dialogue/arc4_king_aldric.json",
+    "res://data/dialogue/arc5_landing_rally.json",
+    "res://data/dialogue/arc5_isolde_counsel.json",
+    "res://data/dialogue/arc5_cassian_oath.json",
+    "res://data/dialogue/arc5_varek_final.json",
+    "res://data/dialogue/arc5_crown_choice.json"
   ],
   "skills": [
     "res://data/skills/skill_tree.json"

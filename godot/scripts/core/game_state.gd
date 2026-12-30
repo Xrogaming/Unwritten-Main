@@ -20,6 +20,9 @@ const SAVE_SLOT_DEFAULT: String = "user://unwritten_save_slot_1.json"
 const SETTINGS_PATH: String = "user://unwritten_settings.json"
 const ARC1_SCENE_PATH: String = "res://scenes/arc1/gallowmere_arc1.tscn"
 const ARC2_SCENE_PATH: String = "res://scenes/arc2/ducal_marches_arc2.tscn"
+const ARC3_SCENE_PATH: String = "res://scenes/arc3/vaunt_capital_arc3.tscn"
+const ARC4_SCENE_PATH: String = "res://scenes/arc4/shattered_register_arc4.tscn"
+const ARC5_SCENE_PATH: String = "res://scenes/arc5/eclipse_spire_arc5.tscn"
 
 var station: int = 0
 var legend: int = 10
@@ -46,6 +49,13 @@ var father_fallen: bool = false
 var thomas_removed: bool = false
 var lise_taken: bool = false
 var arc1_completed: bool = false
+var arc2_completed: bool = false
+var arc3_completed: bool = false
+var arc4_completed: bool = false
+var game_completed: bool = false
+var chosen_ending_id: String = ""
+var chosen_ending_title: String = ""
+var chosen_ending_epilogue: String = ""
 var inquisitor_spawned: bool = false
 
 var saved_player_pos: Vector3 = Vector3(0.0, 0.2, 16.0)
@@ -73,6 +83,36 @@ func has_magic_awakened() -> bool:
 
 func is_arc2_unlocked() -> bool:
 	return arc1_completed or completed_quests.has("arc1_q5_marsh_sanctuary")
+
+
+func is_arc3_unlocked() -> bool:
+	return arc2_completed or completed_quests.has("arc2_q5_silver_eclipse")
+
+
+func is_arc4_unlocked() -> bool:
+	return arc3_completed or completed_quests.has("arc3_q5_harrow_reckoning")
+
+
+func is_arc5_unlocked() -> bool:
+	return arc4_completed or completed_quests.has("arc4_q5_aldric_audition")
+
+
+func get_current_arc_number() -> int:
+	match active_scene_path:
+		ARC2_SCENE_PATH:
+			return 2
+		ARC3_SCENE_PATH:
+			return 3
+		ARC4_SCENE_PATH:
+			return 4
+		ARC5_SCENE_PATH:
+			return 5
+		_:
+			return 1
+
+
+func is_valid_scene_path(path: String) -> bool:
+	return path == ARC1_SCENE_PATH or path == ARC2_SCENE_PATH or path == ARC3_SCENE_PATH or path == ARC4_SCENE_PATH or path == ARC5_SCENE_PATH
 
 
 func get_station_rank_name() -> String:
@@ -106,6 +146,20 @@ func get_measured_quest_label(quest_id: String) -> String:
 		return "Unmeasured"
 	var mins: int = int(sec / 60.0)
 	var rem_s: int = int(sec) % 60
+	return "%dm %02ds measured" % [mins, rem_s]
+
+
+func get_total_measured_playtime_label() -> String:
+	var total_sec: float = 0.0
+	for k: Variant in quest_elapsed_seconds.keys():
+		total_sec += maxf(0.0, float(quest_elapsed_seconds[k]))
+	if total_sec < 1.0:
+		return "Unmeasured"
+	var hrs: int = int(total_sec / 3600.0)
+	var mins: int = int(fmod(total_sec, 3600.0) / 60.0)
+	var rem_s: int = int(total_sec) % 60
+	if hrs > 0:
+		return "%dh %02dm %02ds measured" % [hrs, mins, rem_s]
 	return "%dm %02ds measured" % [mins, rem_s]
 
 
@@ -236,6 +290,12 @@ func complete_quest_and_advance(quest_id: String, next_quest_id: String) -> void
 		completed_quests.append(quest_id)
 	if quest_id == "arc1_q5_marsh_sanctuary":
 		arc1_completed = true
+	elif quest_id == "arc2_q5_silver_eclipse":
+		arc2_completed = true
+	elif quest_id == "arc3_q5_harrow_reckoning":
+		arc3_completed = true
+	elif quest_id == "arc4_q5_aldric_audition":
+		arc4_completed = true
 	active_quest_id = next_quest_id
 	active_step_idx = 0
 	active_enemy_id = ""
@@ -244,9 +304,23 @@ func complete_quest_and_advance(quest_id: String, next_quest_id: String) -> void
 	emit_signal("story_flags_changed")
 
 
+func complete_game_with_ending(ending_id: String, title: String, epilogue: String) -> void:
+	game_completed = true
+	chosen_ending_id = ending_id
+	chosen_ending_title = title
+	chosen_ending_epilogue = epilogue
+	active_quest_id = "arc5_complete"
+	active_step_idx = 0
+	active_enemy_id = ""
+	active_enemy_engaged = false
+	save_game()
+	emit_signal("journal_updated")
+	emit_signal("story_flags_changed")
+
+
 func export_save_dict() -> Dictionary:
 	return {
-		"version": 3,
+		"version": 4,
 		"station": station,
 		"legend": legend,
 		"suspicion": suspicion,
@@ -268,6 +342,13 @@ func export_save_dict() -> Dictionary:
 		"thomas_removed": thomas_removed,
 		"lise_taken": lise_taken,
 		"arc1_completed": arc1_completed,
+		"arc2_completed": arc2_completed,
+		"arc3_completed": arc3_completed,
+		"arc4_completed": arc4_completed,
+		"game_completed": game_completed,
+		"chosen_ending_id": chosen_ending_id,
+		"chosen_ending_title": chosen_ending_title,
+		"chosen_ending_epilogue": chosen_ending_epilogue,
 		"inquisitor_spawned": inquisitor_spawned,
 		"player_pos": [saved_player_pos.x, saved_player_pos.y, saved_player_pos.z],
 	}
@@ -310,20 +391,38 @@ func import_save_dict(data: Dictionary) -> void:
 	active_quest_id = String(data.get("active_quest_id", "arc1_q1_parish_parley"))
 	active_step_idx = int(data.get("active_step_idx", 0))
 	var sp: String = String(data.get("active_scene_path", ""))
-	if sp == ARC1_SCENE_PATH or sp == ARC2_SCENE_PATH:
+	if is_valid_scene_path(sp):
 		active_scene_path = sp
+	elif active_quest_id.begins_with("arc5_"):
+		active_scene_path = ARC5_SCENE_PATH
+	elif active_quest_id.begins_with("arc4_"):
+		active_scene_path = ARC4_SCENE_PATH
+	elif active_quest_id.begins_with("arc3_"):
+		active_scene_path = ARC3_SCENE_PATH
 	elif active_quest_id.begins_with("arc2_"):
 		active_scene_path = ARC2_SCENE_PATH
 	else:
 		active_scene_path = ARC1_SCENE_PATH
 
+	var past_arc1: bool = active_quest_id.begins_with("arc2_") or active_quest_id.begins_with("arc3_") or active_quest_id.begins_with("arc4_") or active_quest_id.begins_with("arc5_")
+	var past_arc2: bool = active_quest_id.begins_with("arc3_") or active_quest_id.begins_with("arc4_") or active_quest_id.begins_with("arc5_")
+	var past_arc3: bool = active_quest_id.begins_with("arc4_") or active_quest_id.begins_with("arc5_")
+	var past_arc4: bool = active_quest_id.begins_with("arc5_")
+
 	active_enemy_id = String(data.get("active_enemy_id", ""))
 	active_enemy_engaged = bool(data.get("active_enemy_engaged", false))
-	cold_open_seen = bool(data.get("cold_open_seen", false))
-	father_fallen = bool(data.get("father_fallen", completed_quests.has("arc1_q3_grave_echo_father") or active_quest_id.begins_with("arc2_")))
-	thomas_removed = bool(data.get("thomas_removed", completed_quests.has("arc1_q3_grave_echo_father") or active_quest_id.begins_with("arc2_")))
-	lise_taken = bool(data.get("lise_taken", completed_quests.has("arc1_q4_cassian_duel") or active_quest_id.begins_with("arc2_")))
-	arc1_completed = bool(data.get("arc1_completed", completed_quests.has("arc1_q5_marsh_sanctuary") or active_quest_id.begins_with("arc2_")))
+	cold_open_seen = bool(data.get("cold_open_seen", past_arc1))
+	father_fallen = bool(data.get("father_fallen", completed_quests.has("arc1_q3_grave_echo_father") or past_arc1))
+	thomas_removed = bool(data.get("thomas_removed", completed_quests.has("arc1_q3_grave_echo_father") or past_arc1))
+	lise_taken = bool(data.get("lise_taken", (completed_quests.has("arc1_q4_cassian_duel") or past_arc1) and not completed_quests.has("arc3_q2_prison_bridge")))
+	arc1_completed = bool(data.get("arc1_completed", completed_quests.has("arc1_q5_marsh_sanctuary") or past_arc1))
+	arc2_completed = bool(data.get("arc2_completed", completed_quests.has("arc2_q5_silver_eclipse") or past_arc2))
+	arc3_completed = bool(data.get("arc3_completed", completed_quests.has("arc3_q5_harrow_reckoning") or past_arc3))
+	arc4_completed = bool(data.get("arc4_completed", completed_quests.has("arc4_q5_aldric_audition") or past_arc4))
+	game_completed = bool(data.get("game_completed", active_quest_id == "arc5_complete"))
+	chosen_ending_id = String(data.get("chosen_ending_id", ""))
+	chosen_ending_title = String(data.get("chosen_ending_title", ""))
+	chosen_ending_epilogue = String(data.get("chosen_ending_epilogue", ""))
 	inquisitor_spawned = bool(data.get("inquisitor_spawned", false))
 
 	var pos_arr: Array = data.get("player_pos", [0.0, 0.2, 16.0]) as Array
@@ -392,6 +491,13 @@ func reset_new_game(path: String = SAVE_SLOT_DEFAULT) -> void:
 	thomas_removed = false
 	lise_taken = false
 	arc1_completed = false
+	arc2_completed = false
+	arc3_completed = false
+	arc4_completed = false
+	game_completed = false
+	chosen_ending_id = ""
+	chosen_ending_title = ""
+	chosen_ending_epilogue = ""
 	inquisitor_spawned = false
 	saved_player_pos = Vector3(0.0, 0.2, 16.0)
 	has_saved_pos = false
@@ -445,6 +551,147 @@ func restart_arc2_chapter(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
 	emit_signal("journal_updated")
 	emit_signal("story_flags_changed")
 	emit_signal("save_status_changed", "Restarted Arc 2: The Nameless Knight.")
+	return true
+
+
+func enter_arc3_preserving_progress(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
+	if not is_arc3_unlocked():
+		return false
+	active_scene_path = ARC3_SCENE_PATH
+	if not active_quest_id.begins_with("arc3_"):
+		active_quest_id = "arc3_q1_vaunt_gate"
+		active_step_idx = 0
+		active_enemy_id = ""
+		active_enemy_engaged = false
+		saved_player_pos = Vector3(0.0, 0.2, 22.0)
+		has_saved_pos = false
+	father_fallen = true
+	thomas_removed = true
+	cold_open_seen = true
+	if save_path != "":
+		save_game(save_path)
+	emit_signal("story_flags_changed")
+	emit_signal("journal_updated")
+	return true
+
+
+func restart_arc3_chapter(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
+	if not is_arc3_unlocked():
+		return false
+	active_scene_path = ARC3_SCENE_PATH
+	active_quest_id = "arc3_q1_vaunt_gate"
+	active_step_idx = 0
+	active_enemy_id = ""
+	active_enemy_engaged = false
+	saved_player_pos = Vector3(0.0, 0.2, 22.0)
+	has_saved_pos = false
+	father_fallen = true
+	thomas_removed = true
+	lise_taken = true
+	cold_open_seen = true
+	if save_path != "":
+		save_game(save_path)
+	emit_signal("meters_changed", station, legend, suspicion, overburn)
+	emit_signal("skills_changed")
+	emit_signal("journal_updated")
+	emit_signal("story_flags_changed")
+	emit_signal("save_status_changed", "Restarted Arc 3: The Capital of Vaunt.")
+	return true
+
+
+func enter_arc4_preserving_progress(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
+	if not is_arc4_unlocked():
+		return false
+	active_scene_path = ARC4_SCENE_PATH
+	if not active_quest_id.begins_with("arc4_"):
+		active_quest_id = "arc4_q1_sunken_steps"
+		active_step_idx = 0
+		active_enemy_id = ""
+		active_enemy_engaged = false
+		saved_player_pos = Vector3(0.0, 0.2, 20.0)
+		has_saved_pos = false
+	father_fallen = true
+	thomas_removed = true
+	lise_taken = false
+	cold_open_seen = true
+	if save_path != "":
+		save_game(save_path)
+	emit_signal("story_flags_changed")
+	emit_signal("journal_updated")
+	return true
+
+
+func restart_arc4_chapter(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
+	if not is_arc4_unlocked():
+		return false
+	active_scene_path = ARC4_SCENE_PATH
+	active_quest_id = "arc4_q1_sunken_steps"
+	active_step_idx = 0
+	active_enemy_id = ""
+	active_enemy_engaged = false
+	saved_player_pos = Vector3(0.0, 0.2, 20.0)
+	has_saved_pos = false
+	father_fallen = true
+	thomas_removed = true
+	lise_taken = false
+	cold_open_seen = true
+	if save_path != "":
+		save_game(save_path)
+	emit_signal("meters_changed", station, legend, suspicion, overburn)
+	emit_signal("skills_changed")
+	emit_signal("journal_updated")
+	emit_signal("story_flags_changed")
+	emit_signal("save_status_changed", "Restarted Arc 4: The Shattered Register.")
+	return true
+
+
+func enter_arc5_preserving_progress(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
+	if not is_arc5_unlocked():
+		return false
+	active_scene_path = ARC5_SCENE_PATH
+	if not active_quest_id.begins_with("arc5_"):
+		active_quest_id = "arc5_q1_spire_ascent"
+		active_step_idx = 0
+		active_enemy_id = ""
+		active_enemy_engaged = false
+		saved_player_pos = Vector3(0.0, 0.2, 22.0)
+		has_saved_pos = false
+	father_fallen = true
+	thomas_removed = true
+	lise_taken = false
+	cold_open_seen = true
+	if save_path != "":
+		save_game(save_path)
+	emit_signal("story_flags_changed")
+	emit_signal("journal_updated")
+	return true
+
+
+func restart_arc5_chapter(save_path: String = SAVE_SLOT_DEFAULT) -> bool:
+	if not is_arc5_unlocked():
+		return false
+	active_scene_path = ARC5_SCENE_PATH
+	active_quest_id = "arc5_q1_spire_ascent"
+	active_step_idx = 0
+	active_enemy_id = ""
+	active_enemy_engaged = false
+	game_completed = false
+	chosen_ending_id = ""
+	chosen_ending_title = ""
+	chosen_ending_epilogue = ""
+	saved_player_pos = Vector3(0.0, 0.2, 22.0)
+	has_saved_pos = false
+	father_fallen = true
+	thomas_removed = true
+	lise_taken = false
+	cold_open_seen = true
+	if save_path != "":
+		save_game(save_path)
+	emit_signal("meters_changed", station, legend, suspicion, overburn)
+	emit_signal("skills_changed")
+	emit_signal("journal_updated")
+	emit_signal("story_flags_changed")
+	emit_signal("save_status_changed", "Restarted Arc 5: The Gravedigger's Crown.")
 	return true
 
 

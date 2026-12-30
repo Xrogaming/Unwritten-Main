@@ -2,49 +2,37 @@
 
 **Engine & Renderer:** Godot 4.3-stable · GDScript · Mobile Renderer (`vulkan/mobile`)
 **Target Hardware:** realme P3 Ultra (device playtest target)
-**Workflow:** GitHub Actions APK release (uses permanent signing secrets when configured; currently falls back to a temporary keystore per user request, bumping `version/code` every build)
+**Workflow:** GitHub Actions APK release (`unwritten-full-game.apk`, version `1.0.<run>`, uses permanent signing secrets when configured and falls back to a masked temporary keystore per user request, bumping `version/code` every build)
 
 ---
 
-## Current Focus: Arc 1 & Arc 2 Stabilization Pass (No Arc 3 Started)
+## Complete 5-Arc Build Status
 
-### Key Fixes Applied
-- **Multi-finger touch controls:** Combat buttons track finger index independently from movement stick & camera look in `touch_hud.gd`, with `mouse_filter = 2` on combat buttons.
-- **Encounter & chapter persistence:** Save format v3 records `active_scene_path`, `active_enemy_id`, `active_enemy_engaged`, `father_fallen`, `thomas_removed`, `lise_taken`, `arc1_completed`, and measured per-quest seconds.
-- **Defeat & combat depth:** Removed instant HP refill on defeat, added `YOU FELL` defeat screen + checkpoint retry (unpausing cleanly), enemy guarding/sidestepping, unblockable dodge-only patterns, counter windows, and **Hollow Bell** button (`gravefire_3`).
-- **Blueprint alignment:** Locked magic until Thomas falls; gave Thomas a distinct visual rig (`"thomas"`), fell/removed Thomas and removed Lise when story dictates; cut invented cold-open line; removed House Vael and `boss_isolde_vael`; renamed Ser Aldric to **Ser Garrick the Ash-Oath**; made **Princess Isolde** a non-magic strategist NPC; set **Lord Cassian Veyre** as the Arc 2 Grand Tourney final boss; gated Arc 2 behind Arc 1 completion with automatic transition.
-- **Presentation & UI:** Added Title Screen (`title_screen.tscn`), persistent Settings (music, SFX, vibration, parry assist, graphics), procedural offline music/SFX/haptics (`audio_manager.gd`), Pause on Journal/Settings, labeled health/posture/ember bars, hidden enemy bar outside fights, removed Lighting button, compact quest markers, and confirmation modal for destructive resets.
-- **CI Signing & Smoke Verification:** Smoke runner isolates test saves to `user://smoke_test_save.json` and verifies defeat/retry unpausing (passed in GitHub Actions CI). Workflow prefers permanent signing secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`), falls back to a masked temporary keystore per user request when secrets are missing, and auto-increments `version/code` (`10 + run_number`) every build.
+All 5 story arcs, 25 story quests (+1 benchmark slice), 19 enemies & multi-phase bosses, 26 dialogues, save format v4, full chapter gating, and 3 distinct endings with epilogue & credits screen are now implemented.
 
-### Arc 1 & Arc 2 Fix Status (16 Items)
-| # | Item | Status |
-|---:|---|---|
-| 1 | Multi-finger touch controls | **Fixed** (CI headless test passed; device check untested) |
-| 2 | Save/reload restores active encounter | **Fixed** (CI headless test passed; device check untested) |
-| 3 | Reopen saved chapter & non-destructive Arc 2 entry | **Fixed** (CI headless test passed; device check untested) |
-| 4 | Single GitHub signing secret & rising version code | **Partially fixed** — version code increments every build; permanent secret supported but temporary key fallback enabled per user choice |
-| 5 | Defeat screen & checkpoint retry | **Fixed** (CI headless test passed; device check untested) |
-| 6 | Guarding, counters, parry/dodge boss patterns | **Fixed** (CI math/boss tests passed; device feel untested) |
-| 7 | Hollow Bell combat skill & button | **Fixed** (CI visibility/scene check passed; device check untested) |
-| 8 | Journal pauses game | **Fixed** (CI headless test passed) |
-| 9 | Block all magic until Thomas falls | **Fixed** (CI headless test passed) |
-| 10 | Distinct Thomas model, fall/removal, Lise removal, cut cold-open line | **Fixed** (verified in data/scene tests; visual review untested) |
-| 11 | Cassian tourney final, Isolde non-magic strategist, remove House Vael, rename Ser Garrick | **Fixed** (CI headless test passed) |
-| 12 | Gate Arc 2 behind Arc 1 & auto-continue | **Fixed** (CI headless test passed) |
-| 13 | Hide enemy bar outside fights, label bars, fix button text/Arc 2 restart label, remove Lighting button, shrink markers | **Fixed** (CI checks passed; visual review untested) |
-| 14 | Title screen, settings, music, SFX, vibration | **Fixed** (Title/settings verified headless; audio/haptics untested on device) |
-| 15 | Replace procedural character/building models | **Not fixed** — awaiting your option approval for Rook + Old Parish Row |
-| 16 | Replace fake 6h/12h estimates with measured playtime | **Fixed** (validated by Node & CI tests) |
+### Story Arcs & Content
+| Arc | Title & Setting | Quests | Enemies / Bosses | Status |
+|---|---|---:|---|---|
+| **Arc 1** | *The Gravedigger* (Gallowmere Village) | 5 | Harrow Bailiff, Warden Captain, Tithe Inquisitor, **Lord Cassian Veyre** | Approved; smoke verified in CI |
+| **Arc 2** | *The Nameless Knight* (Ducal Marches Tourney) | 5 | Tourney Qualifier, Ser Garrick the Ash-Oath, Ser Corin Harrow, **Lord Cassian (Tourney Final)** | Approved; auto-continues to Arc 3 |
+| **Arc 3** | *The Capital of Vaunt* (Silver Gate, Prison Bridge, Ash-Ink Press, Tribunal) | 5 | Gate Captain, Jailer Mordecai, **High Inquisitor Vesper**, Regent Vanguard | Built; local data/static checks passed; CI/device pending |
+| **Arc 4** | *The Shattered Register* (Sunken Vault & Royal Chamber) | 5 | Archive Sentinel, Black-Ink Assassin, **Vault Executor**, **King Aldric IV** | Built; local data/static checks passed; CI/device pending |
+| **Arc 5** | *The Gravedigger's Crown* (Eclipse Spire & Crown Altar) | 5 | Spire Halberdier, **Lord Cassian (Eclipse Oath)**, **Lord Regent Varek** + 3 Endings | Built; local data/static checks passed; CI/device pending |
+
+### Endings (Arc 5 Crown Altar)
+1. **Ending I — The Unwritten Dawn** (`unwritten_dawn`): Burn the Register and free every parish.
+2. **Ending II — The Gravedigger's Crown** (`gravediggers_crown`): Claim the Crown beside Isolde & Cassian.
+3. **Ending III — The Autumn Candle** (`autumn_candle`): Refuse the Crown and return home to Gallowmere with Lise.
+
+### Key Architecture & Quality Guarantees
+- **Multi-finger touch controls:** Independent finger-index tracking on stick, camera look, and combat buttons (including **Hollow Bell**).
+- **Encounter & 5-Arc persistence (Save v4):** Saves/reloads `active_scene_path` across Arcs 1–5, active enemy encounter, story flags, unlocked arcs, chosen ending, and real measured quest playtimes.
+- **Blueprint fidelity preserved:** No House Vael, no Ser Aldric ambiguity, no invented cold-open line, Princess Isolde remains a non-magic strategist, magic stays locked until Thomas falls, distinct `"thomas"` rig, King Aldric IV distinct from Ser Garrick the Ash-Oath.
+- **Honest playtime tracking:** Zero fake hour estimates (`measured_seconds: null`, `measured_minutes: null` until actually timed in play).
+- **Visual rigs:** Uses procedural stylized cel-shaded rigs and 110+ anime textures; external `.vrm`/`.glb` character/building replacements remain optional if assets are provided later.
 
 ---
 
-## Measured Playtime Log (No Estimates)
-
-All quest JSONs store `measured_seconds` and `measured_minutes` (`null` until actually timed in a full playthrough). In-game Journal tracks real elapsed play seconds per quest.
-
-| Batch / Slice | Content | Measured Playtime | Status |
-|---|---|---:|---|
-| Step 1 Benchmark | Rook, Gallowmere street, Harrow Scout duel | Unmeasured (60 fps reported by user) | Baseline approved |
-| Arc 1 | *The Gravedigger* (5-quest chapter) | Unmeasured | Smoke passed in CI; awaiting APK install & device playtest |
-| Arc 2 | *The Nameless Knight* (Grand Tourney) | Unmeasured | Smoke passed in CI; awaiting APK install & device playtest |
-| Arc 3–5 | Locked pending user approval of Arcs 1–2 fixes & 3D asset plan | — | Not started |
+## Verification Notes
+- **Local (Node.js):** `validate_data.mjs` + `validate_data.test.mjs` (9/9 tests passed) + static `.tscn`/`.gd`/`@onready`/`res://` audit passed (0 issues).
+- **Not run locally:** Godot 4.3 headless smoke test & Android APK compilation (requires GitHub Actions CI runner) and on-device playtest (requires realme P3 Ultra).

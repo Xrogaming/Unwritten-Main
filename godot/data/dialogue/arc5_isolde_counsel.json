@@ -1,0 +1,14 @@
+{
+  "id": "arc5_isolde_counsel",
+  "title": "Strategy Gallery — Princess Isolde",
+  "lines": [
+    { "speaker": "Princess Isolde", "text": "Varek guards the Crown Altar with everything left of the Regency. Remember: I cannot cast Ember—only choose who deserves the pen." },
+    { "speaker": "Rook Halden", "text": "After tonight, nobody writes a parish out of existence." },
+    { "speaker": "Princess Isolde", "text": "First, Cassian waits inside the Oath Circle. He wants one honest duel before you stand before the throne. Break Varek's decree, Rook Halden." }
+  ],
+  "choices": [
+    { "id": "promise_isolde_rule", "label": "[Station +10] Ask Isolde to rule beside you if you claim the Crown.", "station_delta": 10, "legend_delta": 2, "reply": "Isolde's gaze steadies. 'Then bring me back the Crown unbroken.'" },
+    { "id": "promise_isolde_free", "label": "[Legend +10] Tell her the throne itself may have to burn.", "station_delta": -2, "legend_delta": 10, "reply": "Isolde smiles faintly. 'Then burn it honestly.'" }
+  ],
+  "charred_warning_line": "Maps tremble in the cold Spire wind... [Journal Overburn >= 65%: Memory charred!]"
+}

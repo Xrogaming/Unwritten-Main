@@ -1,0 +1,11 @@
+{
+  "id": "arc5_landing_rally",
+  "title": "Spire Landing — One Last Candle",
+  "lines": [
+    { "speaker": "Lise", "text": "Dawn's coming over Gallowmere too, isn't it, Rook? Finish Varek—then take us home." },
+    { "speaker": "Bram", "text": "The bells across Vaunt are waiting on your spade. Cool off whenever you need—we hold the stair behind you." },
+    { "speaker": "Sable", "text": "Every copy of the erased folio is already in the streets. No matter what happens on the altar, nobody can erase you again." }
+  ],
+  "choices": [],
+  "charred_warning_line": "Dawn breaks warmly through the ash clouds... [Journal Overburn >= 65%: Memory charred!]"
+}

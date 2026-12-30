@@ -49,6 +49,18 @@ func set_track(track_id: String) -> void:
 	if track_id == "tourney":
 		base_hz = 130.81
 		fifth_hz = 196.0
+	elif track_id == "vaunt":
+		base_hz = 116.54
+		fifth_hz = 174.61
+	elif track_id == "vault":
+		base_hz = 82.41
+		fifth_hz = 123.47
+	elif track_id == "spire":
+		base_hz = 146.83
+		fifth_hz = 220.0
+	elif track_id == "ending":
+		base_hz = 174.61
+		fifth_hz = 261.63
 	elif track_id == "title":
 		base_hz = 98.0
 		fifth_hz = 146.83

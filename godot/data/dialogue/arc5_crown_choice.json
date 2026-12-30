@@ -1,0 +1,34 @@
+{
+  "id": "arc5_crown_choice",
+  "title": "The Gravedigger's Crown",
+  "lines": [
+    { "speaker": "Narration", "text": "The Register lies open upon the dawn-lit stone. Beside it rests Thomas's autumn candle, unlit no longer—burning steadily in black-gold light." }
+  ],
+  "choices": [
+    {
+      "id": "ending_unwritten_dawn",
+      "label": "[Ending I — Legend] Burn the Register. Free every parish from Ink chains.",
+      "station_delta": -10,
+      "legend_delta": 25,
+      "ending_id": "unwritten_dawn",
+      "reply": "Golden ash lifts above Vaunt and Gallowmere alike. No child will ever be erased from the living again."
+    },
+    {
+      "id": "ending_gravediggers_crown",
+      "label": "[Ending II — Station] Claim the Gravedigger's Crown beside Isolde & Cassian.",
+      "station_delta": 25,
+      "legend_delta": 10,
+      "ending_id": "gravediggers_crown",
+      "reply": "Rook lifts Mourner beside the throne. A new Register opens—written first with the names of every forgotten village."
+    },
+    {
+      "id": "ending_autumn_candle",
+      "label": "[Ending III — Hearth] Refuse the Crown and return home to Gallowmere.",
+      "station_delta": 0,
+      "legend_delta": 15,
+      "ending_id": "autumn_candle",
+      "reply": "Lise takes Rook's hand as the sun breaks. On Old Parish Row, one autumn candle burns quietly in peace."
+    }
+  ],
+  "charred_warning_line": "Even burned pages yield to dawn... [Journal Overburn >= 65%]"
+}

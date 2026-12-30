@@ -1,0 +1,58 @@
+{
+  "id": "shattered_register_arc4",
+  "name": "The Shattered Register — Sunken Vault",
+  "region": "Vault Beneath Vaunt",
+  "scene_path": "res://scenes/arc4/shattered_register_arc4.tscn",
+  "village_asset_dir": "res://assets/environments/shattered_register/",
+  "lighting_presets": {
+    "noon_sun": {
+      "label": "Vault Shafts",
+      "sun_energy": 1.12,
+      "sun_color": "#d8d6f0",
+      "sun_pitch_deg": -58.0,
+      "ambient_color": "#4f4a68",
+      "ambient_energy": 0.58,
+      "fog_enabled": true,
+      "fog_density": 0.011,
+      "fog_color": "#403c58",
+      "rain_wetness": 0.16,
+      "rain_active": false,
+      "lantern_energy": 2.0
+    },
+    "rain": {
+      "label": "Candle Ash",
+      "sun_energy": 0.48,
+      "sun_color": "#8b7fb8",
+      "sun_pitch_deg": -40.0,
+      "ambient_color": "#262238",
+      "ambient_energy": 0.58,
+      "fog_enabled": true,
+      "fog_density": 0.015,
+      "fog_color": "#241f35",
+      "rain_wetness": 0.25,
+      "rain_active": false,
+      "lantern_energy": 3.8
+    },
+    "candlelight": {
+      "label": "Sovereign Vigil",
+      "sun_energy": 0.24,
+      "sun_color": "#6c6496",
+      "sun_pitch_deg": -32.0,
+      "ambient_color": "#1a1728",
+      "ambient_energy": 0.42,
+      "fog_enabled": true,
+      "fog_density": 0.016,
+      "fog_color": "#1a1628",
+      "rain_wetness": 0.20,
+      "rain_active": false,
+      "lantern_energy": 4.6
+    }
+  },
+  "landmarks": [
+    { "id": "sunken_steps", "name": "Sunken Archive Steps", "position": [0.0, 0.0, 22.0] },
+    { "id": "erased_folio", "name": "Erased Folio Gallery", "position": [10.0, 0.0, 10.0] },
+    { "id": "buried_ring_shrine", "name": "Autumn Ring Vault", "position": [-10.0, 0.0, 4.0] },
+    { "id": "vault_brazier", "name": "Ash-Oath Brazier", "position": [0.0, 0.0, -4.0] },
+    { "id": "hall_of_names", "name": "Hall of Names", "position": [0.0, 0.0, -18.0] }
+  ]
+}
