@@ -108,8 +108,8 @@ func set_touch_move(vec: Vector2) -> void:
 func rotate_camera_by(delta_look: Vector2) -> void:
 	if camera_pivot == null:
 		return
-	camera_pivot.rotate_y(-delta_look.x * 0.0055)
-	spring_arm.rotation.x = clampf(spring_arm.rotation.x - delta_look.y * 0.0045, -0.75, 0.45)
+	camera_pivot.rotate_y(-delta_look.x * 0.0046)
+	spring_arm.rotation.x = clampf(spring_arm.rotation.x - delta_look.y * 0.0036, -0.75, 0.45)
 
 
 func queue_action(action_name: String) -> void:
@@ -261,7 +261,41 @@ func _execute_action(action_name: String) -> void:
 			_perform_echo_step()
 
 
+func _face_target_if_close() -> void:
+	var target: Node3D = _locked_target
+	if target == null or not is_instance_valid(target):
+		var candidate: Node3D = get_node_or_null(target_enemy_path) as Node3D
+		if candidate != null and is_instance_valid(candidate):
+			if global_position.distance_to(candidate.global_position) <= 4.5:
+				target = candidate
+	if target != null and is_instance_valid(target):
+		var to_enemy: Vector3 = target.global_position - global_position
+		to_enemy.y = 0.0
+		if to_enemy.length() > 0.1:
+			visual_root.rotation.y = atan2(to_enemy.x, to_enemy.z)
+
+
+func _collect_melee_targets(max_range: float) -> Array[Node]:
+	var hits: Array[Node] = []
+	for body: Node in attack_hitbox.get_overlapping_bodies():
+		if body.has_method("receive_rook_hit") and not hits.has(body):
+			hits.append(body)
+	var candidate: Node3D = get_node_or_null(target_enemy_path) as Node3D
+	if candidate != null and is_instance_valid(candidate) and candidate.has_method("receive_rook_hit") and not hits.has(candidate):
+		var to_target: Vector3 = candidate.global_position - global_position
+		to_target.y = 0.0
+		var dist: float = to_target.length()
+		if dist <= max_range:
+			var fwd: Vector3 = visual_root.global_transform.basis.z
+			fwd.y = 0.0
+			fwd = fwd.normalized()
+			if dist < 0.35 or fwd.dot(to_target.normalized()) >= 0.25:
+				hits.append(candidate)
+	return hits
+
+
 func _perform_spade_attack(is_heavy: bool) -> void:
+	_face_target_if_close()
 	_attack_timer = 0.52 if is_heavy else 0.34
 	_combo_step = (_combo_step + 1) % 3
 	spade_pivot.rotation_degrees.y = -55.0 if _combo_step % 2 == 0 else 55.0
@@ -269,16 +303,15 @@ func _perform_spade_attack(is_heavy: bool) -> void:
 	var base_dmg := 26.0 if is_heavy else 16.0
 	var base_pos := 28.0 if is_heavy else 15.0
 
-	for body in attack_hitbox.get_overlapping_bodies():
-		if body.has_method("receive_rook_hit"):
-			var is_finisher := bool(body.get("is_posture_broken"))
-			var dmg := CombatMath.compute_attack_damage(base_dmg, stance_data, is_heavy, is_finisher)
-			var pos_dmg := CombatMath.compute_posture_damage(base_pos, stance_data, is_heavy)
-			body.receive_rook_hit(dmg, pos_dmg, is_finisher)
-			if is_finisher:
-				var impact := get_node_or_null(impact_controller_path)
-				if impact != null and impact.has_method("trigger_finisher_cutin"):
-					impact.trigger_finisher_cutin("MOURNER — GRAVE SPLIT", camera)
+	for body: Node in _collect_melee_targets(2.7):
+		var is_finisher := bool(body.get("is_posture_broken"))
+		var dmg := CombatMath.compute_attack_damage(base_dmg, stance_data, is_heavy, is_finisher)
+		var pos_dmg := CombatMath.compute_posture_damage(base_pos, stance_data, is_heavy)
+		body.receive_rook_hit(dmg, pos_dmg, is_finisher)
+		if is_finisher:
+			var impact := get_node_or_null(impact_controller_path)
+			if impact != null and impact.has_method("trigger_finisher_cutin"):
+				impact.trigger_finisher_cutin("MOURNER — GRAVE SPLIT", camera)
 
 
 func _perform_dodge() -> void:
@@ -298,6 +331,7 @@ func _perform_echo_step() -> void:
 	if ember < cost:
 		return
 
+	_face_target_if_close()
 	ember -= cost
 	var new_ob := CombatMath.compute_overburn_after_cast(GameState.overburn, skill, get_active_stance_id())
 	GameState.overburn = new_ob
@@ -312,9 +346,8 @@ func _perform_echo_step() -> void:
 				gravefire_vfx.visible = false
 		)
 
-	for body in attack_hitbox.get_overlapping_bodies():
-		if body.has_method("receive_rook_hit"):
-			body.receive_rook_hit(int(skill.get("damage", 32)), float(skill.get("posture_damage", 28)), false)
+	for body: Node in _collect_melee_targets(3.1):
+		body.receive_rook_hit(int(skill.get("damage", 32)), float(skill.get("posture_damage", 28)), false)
 
 	var impact := get_node_or_null(impact_controller_path)
 	if impact != null and impact.has_method("trigger_finisher_cutin"):
