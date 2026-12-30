@@ -35,13 +35,13 @@ func _ready() -> void:
 	ok = _check(bench_packed != null, "Benchmark scene resource loaded") and ok
 
 	if ok and bench_packed != null:
-		var bench_inst := bench_packed.instantiate()
+		var bench_inst: Node = bench_packed.instantiate()
 		ok = _check(bench_inst != null, "Benchmark scene instantiated") and ok
 		if bench_inst != null:
 			add_child(bench_inst)
 			await get_tree().process_frame
 
-			var env_ctrl := bench_inst.get_node_or_null("BenchmarkEnvironment")
+			var env_ctrl: Node = bench_inst.get_node_or_null("BenchmarkEnvironment")
 			ok = _check(env_ctrl != null, "BenchmarkEnvironment node present") and ok
 			if env_ctrl != null and env_ctrl.has_method("apply_preset"):
 				env_ctrl.apply_preset("noon_sun")
@@ -51,8 +51,8 @@ func _ready() -> void:
 				env_ctrl.apply_preset("rain")
 				ok = _check(GameState.active_lighting_preset == "rain", "Switched lighting to rain") and ok
 
-			var rook_node := bench_inst.get_node_or_null("Rook")
-			var bailiff_node := bench_inst.get_node_or_null("HarrowBailiff")
+			var rook_node: Node = bench_inst.get_node_or_null("Rook")
+			var bailiff_node: Node = bench_inst.get_node_or_null("HarrowBailiff")
 			ok = _check(rook_node != null and bailiff_node != null, "Rook and HarrowBailiff spawned") and ok
 			if rook_node != null and bailiff_node != null:
 				rook_node.cycle_stance()
@@ -80,14 +80,14 @@ func _check(cond: bool, label: String) -> bool:
 
 func _validate_all_json_folders() -> bool:
 	var all_ok := true
-	var folders := [
+	var folders: Array[String] = [
 		"res://data/characters",
 		"res://data/enemies",
 		"res://data/areas",
 		"res://data/quests",
 		"res://data/dialogue",
 	]
-	for folder in folders:
+	for folder: String in folders:
 		var dir := DirAccess.open(folder)
 		if dir == null:
 			push_error("  [FAIL] Missing data folder: " + folder)
@@ -97,13 +97,13 @@ func _validate_all_json_folders() -> bool:
 		var fname := dir.get_next()
 		while fname != "":
 			if not dir.current_is_dir() and fname.ends_with(".json"):
-				var path := folder.path_join(fname)
+				var path: String = folder.path_join(fname)
 				var f := FileAccess.open(path, FileAccess.READ)
 				if f == null:
 					push_error("  [FAIL] Cannot read: " + path)
 					all_ok = false
 				else:
-					var parsed = JSON.parse_string(f.get_as_text())
+					var parsed: Variant = JSON.parse_string(f.get_as_text())
 					f.close()
 					if not (parsed is Dictionary) or not parsed.has("id"):
 						push_error("  [FAIL] Invalid JSON or missing id: " + path)

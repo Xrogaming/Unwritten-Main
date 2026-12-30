@@ -80,11 +80,12 @@ func _mount_optional_village_kit() -> void:
 	var fname := dir.get_next()
 	while fname != "":
 		if not dir.current_is_dir() and (fname.ends_with(".glb") or fname.ends_with(".gltf") or fname.ends_with(".tscn")):
-			var res := load(dir_path.path_join(fname))
+			var res: Resource = load(dir_path.path_join(fname))
 			if res is PackedScene:
-				var inst := (res as PackedScene).instantiate()
-				inst.position = Vector3(offset_x, 0.0, -4.0)
-				village_mount.add_child(inst)
-				offset_x += 7.5
+				var inst := (res as PackedScene).instantiate() as Node3D
+				if inst != null:
+					inst.position = Vector3(offset_x, 0.0, -4.0)
+					village_mount.add_child(inst)
+					offset_x += 7.5
 		fname = dir.get_next()
 	dir.list_dir_end()

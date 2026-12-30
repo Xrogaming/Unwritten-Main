@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func reload_all() -> void:
-	var manifest := _read_json_file("res://data/manifest.json")
+	var manifest: Variant = _read_json_file("res://data/manifest.json")
 	var m_dict: Dictionary = manifest if manifest is Dictionary else {}
 	characters = _load_category("res://data/characters", m_dict.get("characters", []))
 	enemies = _load_category("res://data/enemies", m_dict.get("enemies", []))
@@ -44,7 +44,7 @@ func _load_category(dir_path: String, manifest_paths: Array) -> Dictionary:
 
 
 func _register_json_entry(full_path: String, target: Dictionary) -> void:
-	var parsed := _read_json_file(full_path)
+	var parsed: Variant = _read_json_file(full_path)
 	if parsed is Dictionary and parsed.has("id"):
 		target[String(parsed["id"])] = parsed
 	else:
