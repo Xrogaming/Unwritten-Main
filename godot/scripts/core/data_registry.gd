@@ -15,33 +15,40 @@ func _ready() -> void:
 
 
 func reload_all() -> void:
-	characters = _load_folder("res://data/characters")
-	enemies = _load_folder("res://data/enemies")
-	areas = _load_folder("res://data/areas")
-	quests = _load_folder("res://data/quests")
-	dialogues = _load_folder("res://data/dialogue")
+	var manifest := _read_json_file("res://data/manifest.json")
+	var m_dict: Dictionary = manifest if manifest is Dictionary else {}
+	characters = _load_category("res://data/characters", m_dict.get("characters", []))
+	enemies = _load_category("res://data/enemies", m_dict.get("enemies", []))
+	areas = _load_category("res://data/areas", m_dict.get("areas", []))
+	quests = _load_category("res://data/quests", m_dict.get("quests", []))
+	dialogues = _load_category("res://data/dialogue", m_dict.get("dialogue", []))
 
 
-func _load_folder(dir_path: String) -> Dictionary:
+func _load_category(dir_path: String, manifest_paths: Array) -> Dictionary:
 	var result: Dictionary = {}
 	var dir := DirAccess.open(dir_path)
-	if dir == null:
-		push_warning("DataRegistry: missing folder " + dir_path)
-		return result
+	if dir != null:
+		dir.list_dir_begin()
+		var file_name := dir.get_next()
+		while file_name != "":
+			if not dir.current_is_dir() and file_name.ends_with(".json"):
+				var full_path := dir_path.path_join(file_name)
+				_register_json_entry(full_path, result)
+			file_name = dir.get_next()
+		dir.list_dir_end()
 
-	dir.list_dir_begin()
-	var file_name := dir.get_next()
-	while file_name != "":
-		if not dir.current_is_dir() and file_name.ends_with(".json"):
-			var full_path := dir_path.path_join(file_name)
-			var parsed := _read_json_file(full_path)
-			if parsed is Dictionary and parsed.has("id"):
-				result[String(parsed["id"])] = parsed
-			else:
-				push_error("DataRegistry: invalid JSON or missing 'id' in " + full_path)
-		file_name = dir.get_next()
-	dir.list_dir_end()
+	if result.is_empty():
+		for path_var in manifest_paths:
+			_register_json_entry(String(path_var), result)
 	return result
+
+
+func _register_json_entry(full_path: String, target: Dictionary) -> void:
+	var parsed := _read_json_file(full_path)
+	if parsed is Dictionary and parsed.has("id"):
+		target[String(parsed["id"])] = parsed
+	else:
+		push_error("DataRegistry: invalid JSON or missing 'id' in " + full_path)
 
 
 func _read_json_file(path: String) -> Variant:

@@ -51,28 +51,32 @@ func set_objective(text: String) -> void:
 	emit_signal("quest_step_updated", text)
 
 
-func apply_quality_preset(preset: QualityPreset) -> void:
-	active_quality = preset
+func apply_quality_preset(preset: int) -> void:
+	active_quality = preset as QualityPreset
+	var is_headless := DisplayServer.get_name() == "headless"
 	var vp := get_viewport()
 	match preset:
 		QualityPreset.LOW_30FPS:
 			Engine.max_fps = 30
-			if vp:
+			if vp and not is_headless:
 				vp.scaling_3d_scale = 0.72
 				vp.msaa_3d = Viewport.MSAA_DISABLED
-			RenderingServer.directional_shadow_atlas_set_size(1024, false)
+			if not is_headless:
+				RenderingServer.directional_shadow_atlas_set_size(1024, false)
 			emit_signal("quality_preset_changed", "Low (30 fps)")
 		QualityPreset.BALANCED:
 			Engine.max_fps = 45
-			if vp:
+			if vp and not is_headless:
 				vp.scaling_3d_scale = 0.85
 				vp.msaa_3d = Viewport.MSAA_2X
-			RenderingServer.directional_shadow_atlas_set_size(2048, false)
+			if not is_headless:
+				RenderingServer.directional_shadow_atlas_set_size(2048, false)
 			emit_signal("quality_preset_changed", "Balanced")
 		QualityPreset.HIGH_60FPS:
 			Engine.max_fps = 60
-			if vp:
+			if vp and not is_headless:
 				vp.scaling_3d_scale = 1.0
 				vp.msaa_3d = Viewport.MSAA_2X
-			RenderingServer.directional_shadow_atlas_set_size(2048, false)
+			if not is_headless:
+				RenderingServer.directional_shadow_atlas_set_size(2048, false)
 			emit_signal("quality_preset_changed", "High (60 fps)")

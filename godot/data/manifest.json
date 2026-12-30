@@ -1,0 +1,8 @@
+{
+  "id": "data_manifest",
+  "characters": ["res://data/characters/rook.json"],
+  "enemies": ["res://data/enemies/harrow_warden_scout.json"],
+  "areas": ["res://data/areas/gallowmere_street_01.json"],
+  "quests": ["res://data/quests/step1_benchmark_slice.json"],
+  "dialogue": ["res://data/dialogue/gallowmere_intro.json"]
+}

@@ -67,7 +67,7 @@ func _on_cycle_lighting() -> void:
 
 func _on_cycle_quality() -> void:
 	_quality_idx = (_quality_idx + 1) % 3
-	GameState.apply_quality_preset(_quality_idx as GameState.QualityPreset)
+	GameState.apply_quality_preset(_quality_idx)
 
 
 func _mount_optional_village_kit() -> void:
