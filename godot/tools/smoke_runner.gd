@@ -73,6 +73,8 @@ func _ready() -> void:
 			var cassian_node: Node = arc1_inst.get_node_or_null("Enemies/CassianVeyre")
 			ok = _check(rook_node != null and cassian_node != null, "Rook and CassianVeyre present in Arc 1") and ok
 			if rook_node != null and cassian_node != null:
+				var rook_rig: Node = rook_node.get_node_or_null("VisualRoot/StylizedRig")
+				ok = _check(rook_rig != null, "Rook stylized anime character rig built") and ok
 				rook_node.cycle_stance()
 				cassian_node.load_enemy_config("boss_cassian_veyre")
 				cassian_node.begin_duel()

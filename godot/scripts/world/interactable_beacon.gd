@@ -4,15 +4,21 @@ extends Node3D
 @export var prompt_label: String = "TALK"
 @export var interact_radius: float = 3.4
 @export var active_beacon: bool = true
+@export var npc_archetype: String = ""
 
 @onready var marker_mesh: MeshInstance3D = get_node_or_null("BeaconMesh") as MeshInstance3D
+
+
+func _ready() -> void:
+	if npc_archetype != "":
+		StylizedRigBuilder.build_character_rig(self, npc_archetype)
 
 
 func set_beacon_active(enabled: bool) -> void:
 	active_beacon = enabled
 	if marker_mesh != null:
 		marker_mesh.visible = enabled
-	visible = enabled or prompt_label.begins_with("NPC")
+	visible = enabled or npc_archetype != ""
 
 
 func is_player_in_range(player_pos: Vector3) -> bool:

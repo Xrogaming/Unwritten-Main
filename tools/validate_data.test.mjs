@@ -43,3 +43,22 @@ test('Step 1 & Arc 1 scenes reference existing scripts and shaders only', () => 
     }
   }
 });
+
+test('Stylized anime face, world, and Gravefire textures exist in godot/assets/textures', () => {
+  const expectedTextures = [
+    'faces/rook_face.png',
+    'faces/cassian_face.png',
+    'faces/harrow_face.png',
+    'faces/lise_face.png',
+    'faces/bram_face.png',
+    'faces/face_shadow_sdf.png',
+    'world/cobble_albedo.png',
+    'world/cottage_albedo.png',
+    'world/roof_slate_albedo.png',
+    'world/gravestone_albedo.png',
+    'vfx/gravefire_flipbook_4x4.png',
+  ];
+  for (const rel of expectedTextures) {
+    assert.equal(fs.existsSync(path.join(ROOT, 'godot', 'assets', 'textures', rel)), true, `Missing texture: ${rel}`);
+  }
+});

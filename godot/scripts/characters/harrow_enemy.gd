@@ -39,6 +39,8 @@ var combat_engaged: bool = false
 var _state_timer: float = 0.0
 var _hit_applied_this_swing: bool = false
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
+var _stylized_rig: Dictionary = {}
+var _anim_time: float = 0.0
 
 
 func _ready() -> void:
@@ -64,28 +66,21 @@ func load_enemy_config(id_str: String) -> void:
 	_phase2_cutin = String(_data.get("phase2_cutin", "HEIR OF HARROW — IRON TEMPER"))
 	is_posture_broken = false
 	state = State.IDLE
-	_apply_visual_tint()
 	_try_load_vrm()
 	if telegraph_glow:
 		telegraph_glow.visible = false
 	_emit_stats()
 
 
-func _apply_visual_tint() -> void:
-	if fallback_mesh == null or fallback_mesh.mesh == null:
-		return
-	var visual_cfg: Dictionary = _data.get("visual", {})
-	var tint_hex: String = String(visual_cfg.get("tint", ""))
-	if tint_hex == "":
-		return
-	var base_mat: Material = fallback_mesh.mesh.surface_get_material(0)
-	if base_mat is ShaderMaterial:
-		var dup: ShaderMaterial = (base_mat as ShaderMaterial).duplicate() as ShaderMaterial
-		dup.set_shader_parameter("albedo_color", Color.html(tint_hex))
-		fallback_mesh.set_surface_override_material(0, dup)
-
-
 func _try_load_vrm() -> void:
+	var old_rig: Node = visual_root.get_node_or_null("StylizedRig")
+	if old_rig != null:
+		old_rig.queue_free()
+	var old_w: Node = weapon_pivot.get_node_or_null("StylizedWeapon")
+	if old_w != null:
+		old_w.queue_free()
+
+	var vrm_loaded: bool = false
 	var visual_cfg: Dictionary = _data.get("visual", {})
 	var vrm_path: String = String(visual_cfg.get("vrm_path", ""))
 	if vrm_path != "" and ResourceLoader.exists(vrm_path):
@@ -95,6 +90,25 @@ func _try_load_vrm() -> void:
 			visual_root.add_child(inst)
 			if fallback_mesh:
 				fallback_mesh.visible = false
+			vrm_loaded = true
+
+	if not vrm_loaded:
+		if fallback_mesh:
+			fallback_mesh.visible = false
+		var arch: String = "harrow_scout"
+		var wkind: String = "halberd"
+		if enemy_id == "boss_cassian_veyre":
+			arch = "cassian"
+			wkind = "estoc"
+		elif enemy_id == "harrow_warden_captain":
+			arch = "harrow_captain"
+		elif enemy_id == "tithe_inquisitor":
+			arch = "inquisitor"
+		_stylized_rig = StylizedRigBuilder.build_character_rig(visual_root, arch)
+		var fb_halberd: Node = weapon_pivot.get_node_or_null("FallbackHalberd")
+		if fb_halberd:
+			fb_halberd.visible = false
+		StylizedRigBuilder.build_weapon_mesh(weapon_pivot, wkind)
 
 
 func begin_duel() -> void:
@@ -184,6 +198,16 @@ func _physics_process(delta: float) -> void:
 					telegraph_glow.visible = false
 				state = State.CHASE
 
+	_anim_time += delta
+	var h_spd: float = Vector2(velocity.x, velocity.z).length()
+	StylizedRigBuilder.animate_rig(
+		_stylized_rig,
+		clampf(h_spd / maxf(1.0, move_speed), 0.0, 1.0),
+		state == State.WINDUP or state == State.ACTIVE,
+		false,
+		_anim_time,
+		delta
+	)
 	move_and_slide()
 
 

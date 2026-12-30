@@ -46,6 +46,8 @@ var _combo_step: int = 0
 var _locked_target: Node3D = null
 var _touch_move_vec: Vector2 = Vector2.ZERO
 var _face_materials: Array[ShaderMaterial] = []
+var _stylized_rig: Dictionary = {}
+var _anim_time: float = 0.0
 
 
 func _ready() -> void:
@@ -78,6 +80,7 @@ func _refresh_skill_derived_stats() -> void:
 
 
 func _try_load_vrm_or_spade() -> void:
+	var vrm_loaded: bool = false
 	var visual_cfg: Dictionary = _data.get("visual", {})
 	var vrm_path: String = String(visual_cfg.get("vrm_path", ""))
 	if vrm_path != "" and ResourceLoader.exists(vrm_path):
@@ -88,7 +91,18 @@ func _try_load_vrm_or_spade() -> void:
 			if fallback_mesh:
 				fallback_mesh.visible = false
 			_collect_face_materials(inst)
+			vrm_loaded = true
 
+	if not vrm_loaded:
+		if fallback_mesh:
+			fallback_mesh.visible = false
+		_stylized_rig = StylizedRigBuilder.build_character_rig(visual_root, "rook")
+		var f_mats: Array = _stylized_rig.get("face_materials", [])
+		for fm: Variant in f_mats:
+			if fm is ShaderMaterial:
+				_face_materials.append(fm as ShaderMaterial)
+
+	var weapon_loaded: bool = false
 	var weapon_path: String = String(_data.get("weapon", {}).get("asset_path", ""))
 	if weapon_path != "" and ResourceLoader.exists(weapon_path):
 		var w_packed: PackedScene = load(weapon_path) as PackedScene
@@ -98,6 +112,13 @@ func _try_load_vrm_or_spade() -> void:
 			var fb_spade: Node = spade_pivot.get_node_or_null("FallbackSpade")
 			if fb_spade:
 				fb_spade.visible = false
+			weapon_loaded = true
+
+	if not weapon_loaded:
+		var fb_spade: Node = spade_pivot.get_node_or_null("FallbackSpade")
+		if fb_spade:
+			fb_spade.visible = false
+		StylizedRigBuilder.build_weapon_mesh(spade_pivot, "spade")
 
 
 func _collect_face_materials(node: Node) -> void:
@@ -282,6 +303,17 @@ func _physics_process(delta: float) -> void:
 		ember = minf(max_ember, ember + regen * delta)
 	if posture > 0.0 and not _is_blocking:
 		posture = maxf(0.0, posture - 9.0 * delta)
+
+	_anim_time += delta
+	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+	StylizedRigBuilder.animate_rig(
+		_stylized_rig,
+		clampf(horiz_speed / maxf(1.0, sprint_speed), 0.0, 1.0),
+		_attack_timer > 0.0,
+		_is_blocking,
+		_anim_time,
+		delta
+	)
 
 	_sync_head_shader_vectors()
 	move_and_slide()

@@ -431,6 +431,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.1, 13.5)
 script = ExtResource("5_beacon")
 interact_id = "npc_lise"
 prompt_label = "TALK: Lise"
+npc_archetype = "lise"
 
 [node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/LiseBeacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -461,6 +462,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -15.5)
 script = ExtResource("5_beacon")
 interact_id = "npc_father"
 prompt_label = "TALK: Thomas"
+npc_archetype = "bram"
 
 [node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/FatherGraveBeacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -481,6 +483,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.1, -21.0)
 script = ExtResource("5_beacon")
 interact_id = "npc_cassian"
 prompt_label = "FACE CASSIAN"
+npc_archetype = "cassian"
 
 [node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/CassianBeacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
@@ -491,6 +494,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 0.1, -29.0)
 script = ExtResource("5_beacon")
 interact_id = "npc_bram_sable"
 prompt_label = "TALK: Bram & Sable"
+npc_archetype = "bram"
 
 [node name="BeaconMesh" type="MeshInstance3D" parent="Interactables/BramSableBeacon"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)

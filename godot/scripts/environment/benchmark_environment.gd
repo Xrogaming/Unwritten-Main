@@ -18,7 +18,70 @@ func _ready() -> void:
 	_area_data = DataRegistry.get_area(area_id)
 	if _area_data.is_empty():
 		_area_data = DataRegistry.get_area("gallowmere_street_01")
+	_apply_painted_world_textures(get_parent())
 	apply_preset("rain")
+
+
+func _apply_painted_world_textures(root_node: Node) -> void:
+	if root_node == null:
+		return
+	var cobble_tex: Texture2D = load("res://assets/textures/world/cobble_albedo.png") as Texture2D if ResourceLoader.exists("res://assets/textures/world/cobble_albedo.png") else null
+	var cottage_tex: Texture2D = load("res://assets/textures/world/cottage_albedo.png") as Texture2D if ResourceLoader.exists("res://assets/textures/world/cottage_albedo.png") else null
+	var roof_tex: Texture2D = load("res://assets/textures/world/roof_slate_albedo.png") as Texture2D if ResourceLoader.exists("res://assets/textures/world/roof_slate_albedo.png") else null
+	var grave_tex: Texture2D = load("res://assets/textures/world/gravestone_albedo.png") as Texture2D if ResourceLoader.exists("res://assets/textures/world/gravestone_albedo.png") else null
+	var fire_tex: Texture2D = load("res://assets/textures/vfx/gravefire_flipbook_4x4.png") as Texture2D if ResourceLoader.exists("res://assets/textures/vfx/gravefire_flipbook_4x4.png") else null
+
+	_bind_textures_recursive(root_node, cobble_tex, cottage_tex, roof_tex, grave_tex, fire_tex)
+
+
+func _bind_textures_recursive(node: Node, cobble_tex: Texture2D, cottage_tex: Texture2D, roof_tex: Texture2D, grave_tex: Texture2D, fire_tex: Texture2D) -> void:
+	if node is MeshInstance3D:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		var nlow: String = mi.name.to_lower()
+		var p_low: String = mi.get_parent().name.to_lower() if mi.get_parent() != null else ""
+		if mi.mesh != null and mi.mesh.get_surface_count() > 0:
+			var mat: Material = mi.mesh.surface_get_material(0)
+			if mat is ShaderMaterial:
+				var sm: ShaderMaterial = mat as ShaderMaterial
+				if (nlow.contains("ground") or p_low.contains("ground")) and cobble_tex != null:
+					sm.set_shader_parameter("albedo_texture", cobble_tex)
+					sm.set_shader_parameter("has_albedo_texture", true)
+				elif (nlow.contains("cottage") or nlow.contains("hut")) and cottage_tex != null:
+					sm.set_shader_parameter("albedo_texture", cottage_tex)
+					sm.set_shader_parameter("has_albedo_texture", true)
+					sm.set_shader_parameter("base_tint", Color(0.88, 0.84, 0.78, 1.0))
+					_attach_pitched_roof(mi, roof_tex)
+				elif (nlow.contains("grave") or nlow.contains("shrine")) and grave_tex != null:
+					sm.set_shader_parameter("albedo_texture", grave_tex)
+					sm.set_shader_parameter("has_albedo_texture", true)
+					sm.set_shader_parameter("base_tint", Color(0.85, 0.86, 0.88, 1.0))
+				elif (nlow.contains("gravefire") or nlow.contains("telegraph")) and fire_tex != null:
+					sm.set_shader_parameter("flipbook_texture", fire_tex)
+					sm.set_shader_parameter("has_flipbook_texture", true)
+	for child: Node in node.get_children():
+		_bind_textures_recursive(child, cobble_tex, cottage_tex, roof_tex, grave_tex, fire_tex)
+
+
+func _attach_pitched_roof(house_mi: MeshInstance3D, roof_tex: Texture2D) -> void:
+	if house_mi.get_node_or_null("PitchedRoof") != null:
+		return
+	var roof_mi := MeshInstance3D.new()
+	roof_mi.name = "PitchedRoof"
+	var prism := PrismMesh.new()
+	prism.left_to_right = 0.5
+	prism.size = Vector3(7.4, 2.4, 8.8)
+	roof_mi.mesh = prism
+	var base_mat: Material = house_mi.mesh.surface_get_material(0)
+	if base_mat is ShaderMaterial:
+		var rmat: ShaderMaterial = (base_mat as ShaderMaterial).duplicate() as ShaderMaterial
+		rmat.set_shader_parameter("base_tint", Color(0.55, 0.58, 0.68, 1.0))
+		rmat.set_shader_parameter("uv_scale", Vector2(2.0, 2.0))
+		if roof_tex != null:
+			rmat.set_shader_parameter("albedo_texture", roof_tex)
+			rmat.set_shader_parameter("has_albedo_texture", true)
+		roof_mi.material_override = rmat
+	roof_mi.position = Vector3(0.0, 3.8, 0.0)
+	house_mi.add_child(roof_mi)
 
 
 func cycle_preset() -> String:
