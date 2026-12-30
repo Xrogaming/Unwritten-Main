@@ -72,11 +72,13 @@ test('Blocker 1 & UI fixes: multi-finger touch tracking, paused Journal, no Ligh
   assert.match(hudGd, /enemy_box\.visible\s*=\s*false/);
 });
 
-test('Blocker 4: CI workflow refuses ephemeral signing key and raises version/code every build', () => {
+test('Blocker 4: CI workflow prefers permanent signing secrets, warns on temporary fallback, and raises version/code every build', () => {
   const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'android_release.yml'), 'utf8');
-  assert.equal(wf.includes('keytool -genkey'), false, 'Must not generate ephemeral keystore');
   assert.match(wf, /ANDROID_KEYSTORE_BASE64/);
-  assert.match(wf, /exit 1/);
+  assert.match(wf, /::warning::Signing secrets missing/);
+  assert.match(wf, /keytool -genkeypair/);
+  assert.match(wf, /::add-mask::/);
+  assert.match(wf, /RESOLVED_KEYSTORE_PASSWORD/);
   assert.match(wf, /version\/code=/);
   assert.match(wf, /github\.run_number/);
 });

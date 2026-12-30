@@ -88,12 +88,28 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
-            echo "::error::Missing required signing secrets (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS). Refusing to generate an ephemeral key so APK updates stay installable."
-            exit 1
-          fi
           mkdir -p "${HOME}/.android" "${HOME}/.config/godot"
-          echo "$KEYSTORE_BASE64" | base64 --decode > "${HOME}/.android/release.keystore"
+          KS_PATH="${HOME}/.android/release.keystore"
+
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "${KS_PATH}"
+            RESOLVED_PASS="${KEYSTORE_PASSWORD}"
+            RESOLVED_ALIAS="${KEY_ALIAS}"
+            echo "Using permanent release keystore from GitHub Secrets."
+          else
+            echo "::warning::Signing secrets missing (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS). Generating a temporary signing keystore per user request; future updates may require uninstalling the previous test APK until permanent secrets are added."
+            RESOLVED_PASS="$(openssl rand -hex 16)"
+            echo "::add-mask::${RESOLVED_PASS}"
+            RESOLVED_ALIAS="unwritten-temp"
+            rm -f "${KS_PATH}"
+            keytool -genkeypair -noprompt -keystore "${KS_PATH}" -alias "${RESOLVED_ALIAS}" \
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "${RESOLVED_PASS}" -keypass "${RESOLVED_PASS}" \
+              -dname "CN=Unwritten Temp,O=Personal,C=IN"
+          fi
+
+          echo "RESOLVED_KEYSTORE_PASSWORD=${RESOLVED_PASS}" >> "$GITHUB_ENV"
+          echo "RESOLVED_KEY_ALIAS=${RESOLVED_ALIAS}" >> "$GITHUB_ENV"
 
           SDK_PATH="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           for SETTINGS_FILE in editor_settings-4.tres editor_settings-4.3.tres; do
@@ -103,21 +119,18 @@ jobs:
           [resource]
           export/android/android_sdk_path = "${SDK_PATH}"
           export/android/java_sdk_path = "${JAVA_HOME}"
-          export/android/debug_keystore = "${HOME}/.android/release.keystore"
-          export/android/debug_keystore_user = "${KEY_ALIAS}"
-          export/android/debug_keystore_pass = "${KEYSTORE_PASSWORD}"
+          export/android/debug_keystore = "${KS_PATH}"
+          export/android/debug_keystore_user = "${RESOLVED_ALIAS}"
+          export/android/debug_keystore_pass = "${RESOLVED_PASS}"
           EOF
           done
 
       - name: Export Android APK (Mobile Renderer)
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           mkdir -p "${{ github.workspace }}/build/android"
           KS_PATH="${HOME}/.android/release.keystore"
-          KS_USER="${KEY_ALIAS}"
-          KS_PASS="${KEYSTORE_PASSWORD}"
+          KS_USER="${RESOLVED_KEY_ALIAS}"
+          KS_PASS="${RESOLVED_KEYSTORE_PASSWORD}"
           VERSION_CODE=$((10 + ${{ github.run_number }}))
           VERSION_NAME="0.3.${{ github.run_number }}"
           export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${KS_PATH}"
