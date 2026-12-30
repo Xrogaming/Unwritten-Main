@@ -58,6 +58,7 @@ func _ready() -> void:
 		if arc1_inst != null:
 			add_child(arc1_inst)
 			await get_tree().process_frame
+			await get_tree().process_frame
 
 			var env_ctrl: Node = arc1_inst.get_node_or_null("BenchmarkEnvironment")
 			ok = _check(env_ctrl != null, "Arc 1 BenchmarkEnvironment present") and ok

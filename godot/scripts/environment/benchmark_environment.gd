@@ -21,10 +21,15 @@ func _ready() -> void:
 	_area_data = DataRegistry.get_area(area_id)
 	if _area_data.is_empty():
 		_area_data = DataRegistry.get_area("gallowmere_street_01")
+	apply_preset("rain")
+	call_deferred("_setup_scene_visuals")
+
+
+func _setup_scene_visuals() -> void:
 	var parent_root: Node = get_parent()
 	_apply_painted_world_textures(parent_root)
 	_build_anime_world_dressing(parent_root)
-	apply_preset("rain")
+	apply_preset(GameState.active_lighting_preset)
 
 
 static func _safe_tex(res_path: String) -> Texture2D:
@@ -410,7 +415,7 @@ func cycle_preset() -> String:
 
 
 func apply_preset(preset_id: String) -> void:
-	var presets: Dictionary = _area_data.get("lighting_presets", {})
+	var presets: Dictionary = _area_data.get("lighting_presets", {}) as Dictionary
 	if not presets.has(preset_id):
 		return
 

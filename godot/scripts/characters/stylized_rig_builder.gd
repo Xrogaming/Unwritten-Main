@@ -245,10 +245,12 @@ static func _make_hair_lock_mesh(pts: Array[Vector3], widths: Array[float], thic
 		else:
 			tang = (pts[i + 1] - pts[i - 1]).normalized()
 
-		var outward: Vector3 = Vector3(p.x, p.y * 0.25, p.z).normalized()
+		var raw_out := Vector3(p.x, p.y * 0.25, p.z)
+		var outward: Vector3 = raw_out.normalized() if raw_out.length_squared() > 0.0001 else Vector3(0.0, 0.0, -1.0)
 		if absf(outward.dot(tang)) > 0.92:
 			outward = Vector3(0.0, 0.0, 1.0)
-		var side: Vector3 = outward.cross(tang).normalized()
+		var raw_side: Vector3 = outward.cross(tang)
+		var side: Vector3 = raw_side.normalized() if raw_side.length_squared() > 0.0001 else Vector3(1.0, 0.0, 0.0)
 		var out_perp: Vector3 = tang.cross(side).normalized()
 
 		var w: float = widths[i] * 0.5
@@ -398,13 +400,14 @@ static func build_character_rig(parent_root: Node3D, archetype: String) -> Dicti
 	var glove_tex: Texture2D = _load_tex_safe("res://assets/textures/outfits/rook_glove_trim.png")
 	var crest_tex: Texture2D = _load_tex_safe(String(cfg.get("crest_tex", "")))
 
-	var skin_col: Color = cfg.get("skin", Color.html("#fbd1b1"))
-	var rim_col: Color = cfg.get("rim", Color(1.0, 0.86, 0.48, 1.0))
-	var hair_col: Color = Color(1.0, 1.0, 1.0, 1.0) if hair_tex != null else cfg.get("hair", Color(0.16, 0.16, 0.22, 1.0))
-	var coat_col: Color = Color(1.0, 1.0, 1.0, 1.0) if coat_tex != null else cfg.get("coat", Color(0.2, 0.2, 0.26, 1.0))
-	var inner_col: Color = Color(1.0, 1.0, 1.0, 1.0) if inner_tex != null else cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0))
-	var trim_col: Color = Color(1.0, 1.0, 1.0, 1.0) if trim_tex != null else cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0))
-	var scarf_col: Color = Color(1.0, 1.0, 1.0, 1.0) if scarf_tex != null else cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0))
+	var skin_col: Color = cfg.get("skin", Color.html("#fbd1b1")) as Color
+	var rim_col: Color = cfg.get("rim", Color(1.0, 0.86, 0.48, 1.0)) as Color
+	var hair_col: Color = Color(1.0, 1.0, 1.0, 1.0) if hair_tex != null else (cfg.get("hair", Color(0.16, 0.16, 0.22, 1.0)) as Color)
+	var coat_col: Color = Color(1.0, 1.0, 1.0, 1.0) if coat_tex != null else (cfg.get("coat", Color(0.2, 0.2, 0.26, 1.0)) as Color)
+	var inner_col: Color = Color(1.0, 1.0, 1.0, 1.0) if inner_tex != null else (cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0)) as Color)
+	var trim_col: Color = Color(1.0, 1.0, 1.0, 1.0) if trim_tex != null else (cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0)) as Color)
+	var scarf_col: Color = Color(1.0, 1.0, 1.0, 1.0) if scarf_tex != null else (cfg.get("trim", Color(0.86, 0.66, 0.28, 1.0)) as Color)
+	var trousers_col: Color = cfg.get("trousers", Color(0.16, 0.16, 0.22, 1.0)) as Color
 
 	var face_mat: ShaderMaterial = _make_cel_mat(Color(1.0, 1.0, 1.0, 1.0), face_tex, Color(0.68, 0.56, 0.60, 1.0), rim_col, true, sdf_tex)
 	var skin_mat: ShaderMaterial = _make_cel_mat(skin_col, null, Color(0.68, 0.56, 0.60, 1.0), rim_col)
@@ -414,7 +417,7 @@ static func build_character_rig(parent_root: Node3D, archetype: String) -> Dicti
 	var inner_mat: ShaderMaterial = _make_cel_mat(inner_col, inner_tex, Color(0.24, 0.20, 0.18, 1.0), rim_col)
 	var trim_mat: ShaderMaterial = _make_cel_mat(trim_col, trim_tex, Color(0.28, 0.22, 0.18, 1.0), rim_col)
 	var scarf_mat: ShaderMaterial = _make_cel_mat(scarf_col, scarf_tex, Color(0.18, 0.16, 0.26, 1.0), rim_col)
-	var trousers_mat: ShaderMaterial = _make_cel_mat(cfg.get("trousers", Color(0.16, 0.16, 0.22, 1.0)), _load_tex_safe("res://assets/textures/outfits/cloth_weave_dark.png"), Color(0.09, 0.09, 0.15, 1.0), rim_col)
+	var trousers_mat: ShaderMaterial = _make_cel_mat(trousers_col, _load_tex_safe("res://assets/textures/outfits/cloth_weave_dark.png"), Color(0.09, 0.09, 0.15, 1.0), rim_col)
 	var boot_mat: ShaderMaterial = _make_cel_mat(Color(0.95, 0.95, 0.98, 1.0), boot_tex, Color(0.10, 0.09, 0.14, 1.0), rim_col)
 	var glove_mat: ShaderMaterial = _make_cel_mat(Color(0.95, 0.95, 0.98, 1.0), glove_tex, Color(0.12, 0.10, 0.16, 1.0), rim_col)
 	var armor_tex: Texture2D = _load_tex_safe(String(cfg.get("armor_tex", "res://assets/textures/outfits/cassian_pauldron_silver.png")))
@@ -470,7 +473,7 @@ static func build_character_rig(parent_root: Node3D, archetype: String) -> Dicti
 	scarf_tail.position = Vector3(-0.08, 0.46, -0.10)
 	torso.add_child(scarf_tail)
 	var scarf_mesh: ArrayMesh = _make_curved_cloth_mesh("anime_scarf_ribbon", [
-		Vector3(0.0, 0.0, 0.0),
+		Vector3(0.0, 0.0, -0.01),
 		Vector3(-0.04, -0.15, -0.10),
 		Vector3(-0.09, -0.34, -0.18),
 		Vector3(-0.12, -0.54, -0.26),

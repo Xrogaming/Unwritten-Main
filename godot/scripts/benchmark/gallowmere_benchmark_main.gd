@@ -27,7 +27,7 @@ func _ready() -> void:
 
 
 func _start_intro_dialogue() -> void:
-	var dlg := DataRegistry.get_dialogue("gallowmere_intro")
+	var dlg: Dictionary = DataRegistry.get_dialogue("gallowmere_intro")
 	_dialogue_lines = dlg.get("lines", [])
 	_dialogue_idx = 0
 	if not _dialogue_lines.is_empty():
@@ -71,18 +71,18 @@ func _on_cycle_quality() -> void:
 
 
 func _mount_optional_village_kit() -> void:
-	var dir_path := "res://assets/environments/gallowmere_village"
+	var dir_path: String = "res://assets/environments/gallowmere_village"
 	var dir := DirAccess.open(dir_path)
 	if dir == null:
 		return
-	var offset_x := -10.0
+	var offset_x: float = -10.0
 	dir.list_dir_begin()
-	var fname := dir.get_next()
+	var fname: String = dir.get_next()
 	while fname != "":
 		if not dir.current_is_dir() and (fname.ends_with(".glb") or fname.ends_with(".gltf") or fname.ends_with(".tscn")):
 			var res: Resource = load(dir_path.path_join(fname))
 			if res is PackedScene:
-				var inst := (res as PackedScene).instantiate() as Node3D
+				var inst: Node3D = (res as PackedScene).instantiate() as Node3D
 				if inst != null:
 					inst.position = Vector3(offset_x, 0.0, -4.0)
 					village_mount.add_child(inst)
