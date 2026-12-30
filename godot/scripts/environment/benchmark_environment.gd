@@ -42,7 +42,7 @@ static func _make_world_mat(tex: Texture2D, tint: Color, uv_scale: Vector2, wetn
 	var sm := ShaderMaterial.new()
 	sm.shader = WORLD_SHADER
 	sm.set_shader_parameter("base_tint", tint)
-	sm.set_shader_parameter("shadow_tint", Color(0.40, 0.43, 0.58, 1.0))
+	sm.set_shader_parameter("shadow_tint", Color(0.32, 0.35, 0.46, 1.0))
 	sm.set_shader_parameter("uv_scale", uv_scale)
 	sm.set_shader_parameter("rain_wetness", wetness)
 	if tex != null:
@@ -83,20 +83,20 @@ func _bind_textures_recursive(node: Node, tex_map: Dictionary) -> void:
 				if (nlow.contains("ground") or p_low.contains("ground")) and tex_map.get("cobble") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("cobble"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.96, 0.97, 0.98, 1.0))
-					sm.set_shader_parameter("shadow_tint", Color(0.42, 0.46, 0.62, 1.0))
-					sm.set_shader_parameter("uv_scale", Vector2(22.0, 24.0))
+					sm.set_shader_parameter("base_tint", Color(0.88, 0.90, 0.94, 1.0))
+					sm.set_shader_parameter("shadow_tint", Color(0.32, 0.35, 0.48, 1.0))
+					sm.set_shader_parameter("uv_scale", Vector2(20.0, 22.0))
 				elif nlow.contains("hut") and tex_map.get("cottage") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("cottage"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.88, 0.92, 0.86, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.82, 0.85, 0.80, 1.0))
 					sm.set_shader_parameter("uv_scale", Vector2(2.0, 1.0))
 					_attach_pitched_roof(mi, tex_map.get("roof_copper") as Texture2D)
 					_attach_cottage_door(mi, tex_map.get("door") as Texture2D)
 				elif nlow.contains("cottage") and tex_map.get("cottage") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("cottage"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.98, 0.96, 0.92, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.92, 0.90, 0.88, 1.0))
 					sm.set_shader_parameter("uv_scale", Vector2(2.0, 1.0))
 					_attach_pitched_roof(mi, tex_map.get("roof") as Texture2D)
 					_attach_cottage_window(mi, tex_map.get("glass") as Texture2D)
@@ -104,17 +104,17 @@ func _bind_textures_recursive(node: Node, tex_map: Dictionary) -> void:
 				elif nlow.contains("shrine") and tex_map.get("shrine") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("shrine"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.98, 0.98, 1.0, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.88, 0.88, 0.92, 1.0))
 					sm.set_shader_parameter("uv_scale", Vector2(1.5, 1.5))
 					_attach_shrine_accents(mi, tex_map.get("gold_inlay") as Texture2D, tex_map.get("banner") as Texture2D)
 				elif nlow.contains("gravestonec") and tex_map.get("grave_rune") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("grave_rune"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.96, 0.94, 0.88, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.86, 0.84, 0.80, 1.0))
 				elif nlow.contains("grave") and tex_map.get("grave") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("grave"))
 					sm.set_shader_parameter("has_albedo_texture", true)
-					sm.set_shader_parameter("base_tint", Color(0.94, 0.95, 0.98, 1.0))
+					sm.set_shader_parameter("base_tint", Color(0.82, 0.84, 0.88, 1.0))
 				elif (nlow.contains("gravefire") or nlow.contains("telegraph")) and tex_map.get("fire") != null:
 					sm.set_shader_parameter("flipbook_texture", tex_map.get("fire"))
 					sm.set_shader_parameter("has_flipbook_texture", true)
@@ -148,7 +148,7 @@ func _attach_cottage_window(house_mi: MeshInstance3D, glass_tex: Texture2D) -> v
 	sm.albedo_texture = glass_tex
 	sm.emission_enabled = true
 	sm.emission_texture = glass_tex
-	sm.emission_energy_multiplier = 1.4
+	sm.emission_energy_multiplier = 0.85
 	win.material_override = sm
 	var x_side: float = 3.46 if house_mi.position.x < 0.0 else -3.46
 	win.position = Vector3(x_side, 0.45, 1.6)
@@ -374,37 +374,40 @@ func _build_anime_world_dressing(root_node: Node) -> void:
 
 
 func _spawn_stylized_tree(parent: Node3D, pos: Vector3, bark_mat: Material, canopy_mat: Material) -> void:
+	# Mature Gothic northern pine / dark cypress silhouette (tiered cones, no round lollipop balls)
 	var tree := Node3D.new()
 	tree.position = pos
 	parent.add_child(tree)
 
 	var trunk := MeshInstance3D.new()
 	var tc := CylinderMesh.new()
-	tc.top_radius = 0.24
-	tc.bottom_radius = 0.44
-	tc.height = 3.6
+	tc.top_radius = 0.18
+	tc.bottom_radius = 0.36
+	tc.height = 4.2
 	trunk.mesh = tc
 	trunk.material_override = bark_mat
-	trunk.position = Vector3(0.0, 1.8, 0.0)
+	trunk.position = Vector3(0.0, 2.1, 0.0)
 	tree.add_child(trunk)
 
-	var lobes: Array = [
-		[Vector3(0.0, 4.4, 0.0), 1.95, 2.5],
-		[Vector3(-1.1, 3.8, 0.6), 1.35, 1.8],
-		[Vector3(1.05, 3.9, -0.5), 1.45, 1.9],
+	var tiers: Array = [
+		[2.85, 0.45, 2.15, 2.2],
+		[4.15, 0.30, 1.72, 2.1],
+		[5.35, 0.18, 1.28, 1.9],
+		[6.40, 0.04, 0.84, 1.7],
 	]
-	for spec_v: Variant in lobes:
+	for spec_v: Variant in tiers:
 		var spec: Array = spec_v as Array
-		var crown := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = float(spec[1])
-		sm.height = float(spec[2])
-		sm.radial_segments = 14
-		sm.rings = 10
-		crown.mesh = sm
-		crown.material_override = canopy_mat
-		crown.position = spec[0] as Vector3
-		tree.add_child(crown)
+		var bough := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = float(spec[1])
+		cm.bottom_radius = float(spec[2])
+		cm.height = float(spec[3])
+		cm.radial_segments = 9
+		bough.mesh = cm
+		bough.material_override = canopy_mat
+		bough.position = Vector3(0.0, float(spec[0]), 0.0)
+		bough.rotation_degrees = Vector3(0.0, float(spec[0]) * 18.0, 0.0)
+		tree.add_child(bough)
 
 
 func cycle_preset() -> String:

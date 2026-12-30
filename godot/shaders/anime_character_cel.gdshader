@@ -7,11 +7,11 @@ uniform vec4 albedo_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform sampler2D albedo_texture : source_color, filter_linear_mipmap;
 uniform bool has_albedo_texture = false;
 
-uniform vec4 shadow_tint : source_color = vec4(0.32, 0.30, 0.44, 1.0);
-uniform vec4 midtone_tint : source_color = vec4(0.76, 0.74, 0.82, 1.0);
-uniform float shadow_threshold : hint_range(-1.0, 1.0) = 0.08;
-uniform float midtone_threshold : hint_range(-1.0, 1.0) = 0.46;
-uniform float band_softness : hint_range(0.001, 0.25) = 0.014;
+uniform vec4 shadow_tint : source_color = vec4(0.30, 0.30, 0.42, 1.0);
+uniform vec4 midtone_tint : source_color = vec4(0.72, 0.72, 0.80, 1.0);
+uniform float shadow_threshold : hint_range(-1.0, 1.0) = 0.06;
+uniform float midtone_threshold : hint_range(-1.0, 1.0) = 0.48;
+uniform float band_softness : hint_range(0.001, 0.25) = 0.04;
 
 group_uniforms FaceShadowMap;
 uniform bool use_face_shadow_map = false;
@@ -20,11 +20,11 @@ uniform vec3 head_forward = vec3(0.0, 0.0, 1.0);
 uniform vec3 head_right = vec3(1.0, 0.0, 0.0);
 
 group_uniforms RimAndEmissive;
-uniform vec4 rim_color : source_color = vec4(1.0, 0.84, 0.46, 1.0);
-uniform float rim_power : hint_range(1.0, 10.0) = 3.8;
-uniform float rim_strength : hint_range(0.0, 2.0) = 0.62;
+uniform vec4 rim_color : source_color = vec4(0.86, 0.78, 0.58, 1.0);
+uniform float rim_power : hint_range(1.0, 10.0) = 4.2;
+uniform float rim_strength : hint_range(0.0, 2.0) = 0.44;
 uniform float rain_wetness : hint_range(0.0, 1.0) = 0.0;
-uniform vec4 emissive_color : source_color = vec4(1.0, 0.78, 0.32, 1.0);
+uniform vec4 emissive_color : source_color = vec4(0.95, 0.70, 0.30, 1.0);
 uniform float emissive_strength : hint_range(0.0, 4.0) = 0.0;
 
 void fragment() {
