@@ -40,6 +40,13 @@
           "description": "Unlocked in Arc 1 Quest 3. Earthen ash-arms erupt to restrain enemies and shatter posture."
         },
         {
+          "id": "gravefire_hollow_bell",
+          "name": "Hollow Bell",
+          "cost": 0,
+          "unlocks_skill": "hollow_bell",
+          "description": "Unlocked in Arc 2 Quest 3. Strikes a dead-toll wave of Gravefire that breaks shields and staggers duelists."
+        },
+        {
           "id": "gravefire_ember_well",
           "name": "Deep Water Table",
           "cost": 1,

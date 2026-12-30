@@ -67,11 +67,15 @@ func _apply_painted_world_textures(root_node: Node) -> void:
 		"door": _safe_tex("res://assets/textures/world/cottage_door_carved.png"),
 		"banner": _safe_tex("res://assets/textures/world/banner_harrow_torn.png"),
 		"gold_inlay": _safe_tex("res://assets/textures/world/shrine_gold_inlay.png"),
+		"tourney_ground": _safe_tex("res://assets/textures/world/tourney_arena_ground.png"),
+		"ducal_stone": _safe_tex("res://assets/textures/world/ducal_stone_wall.png"),
+		"tourney_banner": _safe_tex("res://assets/textures/world/tourney_banner_crimson.png"),
 	}
-	_bind_textures_recursive(root_node, tex_map)
+	var is_arc2: bool = root_node.name == "DucalMarchesArc2"
+	_bind_textures_recursive(root_node, tex_map, is_arc2)
 
 
-func _bind_textures_recursive(node: Node, tex_map: Dictionary) -> void:
+func _bind_textures_recursive(node: Node, tex_map: Dictionary, is_arc2: bool) -> void:
 	if node is MeshInstance3D:
 		var mi: MeshInstance3D = node as MeshInstance3D
 		var nlow: String = mi.name.to_lower()
@@ -80,7 +84,19 @@ func _bind_textures_recursive(node: Node, tex_map: Dictionary) -> void:
 			var mat: Material = mi.mesh.surface_get_material(0)
 			if mat is ShaderMaterial:
 				var sm: ShaderMaterial = mat as ShaderMaterial
-				if (nlow.contains("ground") or p_low.contains("ground")) and tex_map.get("cobble") != null:
+				if is_arc2 and (nlow.contains("ground") or p_low.contains("ground")) and tex_map.get("tourney_ground") != null:
+					sm.set_shader_parameter("albedo_texture", tex_map.get("tourney_ground"))
+					sm.set_shader_parameter("has_albedo_texture", true)
+					sm.set_shader_parameter("base_tint", Color(0.96, 0.94, 0.90, 1.0))
+					sm.set_shader_parameter("shadow_tint", Color(0.30, 0.28, 0.36, 1.0))
+					sm.set_shader_parameter("uv_scale", Vector2(18.0, 20.0))
+				elif is_arc2 and (nlow.contains("wall") or nlow.contains("pillar") or nlow.contains("gate") or nlow.contains("arch") or nlow.contains("crypt")) and tex_map.get("ducal_stone") != null:
+					sm.set_shader_parameter("albedo_texture", tex_map.get("ducal_stone"))
+					sm.set_shader_parameter("has_albedo_texture", true)
+					sm.set_shader_parameter("base_tint", Color(0.92, 0.92, 0.96, 1.0))
+					sm.set_shader_parameter("shadow_tint", Color(0.24, 0.24, 0.32, 1.0))
+					sm.set_shader_parameter("uv_scale", Vector2(3.0, 2.0))
+				elif (nlow.contains("ground") or p_low.contains("ground")) and tex_map.get("cobble") != null:
 					sm.set_shader_parameter("albedo_texture", tex_map.get("cobble"))
 					sm.set_shader_parameter("has_albedo_texture", true)
 					sm.set_shader_parameter("base_tint", Color(0.88, 0.90, 0.94, 1.0))
@@ -119,7 +135,7 @@ func _bind_textures_recursive(node: Node, tex_map: Dictionary) -> void:
 					sm.set_shader_parameter("flipbook_texture", tex_map.get("fire"))
 					sm.set_shader_parameter("has_flipbook_texture", true)
 	for child: Node in node.get_children():
-		_bind_textures_recursive(child, tex_map)
+		_bind_textures_recursive(child, tex_map, is_arc2)
 
 
 func _attach_pitched_roof(house_mi: MeshInstance3D, roof_tex: Texture2D) -> void:
@@ -244,6 +260,10 @@ func _build_anime_world_dressing(root_node: Node) -> void:
 	)
 
 	var is_benchmark: bool = root_node.name == "GallowmereStreetBenchmark"
+	var is_arc2: bool = root_node.name == "DucalMarchesArc2"
+	if is_arc2:
+		_build_arc2_tourney_dressing(dressing, bark_mat, canopy_mat)
+		return
 
 	# 0. Distant anime meadow apron below the street so the world flows seamlessly into horizon mountains
 	var horizon_apron := MeshInstance3D.new()
@@ -410,6 +430,140 @@ func _spawn_stylized_tree(parent: Node3D, pos: Vector3, bark_mat: Material, cano
 		tree.add_child(bough)
 
 
+func _build_arc2_tourney_dressing(dressing: Node3D, bark_mat: Material, canopy_mat: Material) -> void:
+	var stone_mat: ShaderMaterial = _make_world_mat(
+		_safe_tex("res://assets/textures/world/ducal_stone_wall.png"),
+		Color(0.92, 0.92, 0.96, 1.0),
+		Vector2(2.0, 2.0),
+		0.35
+	)
+	var floor_mat: ShaderMaterial = _make_world_mat(
+		_safe_tex("res://assets/textures/world/tourney_arena_ground.png"),
+		Color(0.92, 0.90, 0.86, 1.0),
+		Vector2(18.0, 18.0),
+		0.25
+	)
+	var banner_tex: Texture2D = _safe_tex("res://assets/textures/world/tourney_banner_crimson.png")
+	var banner_mat := StandardMaterial3D.new()
+	banner_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if banner_tex != null:
+		banner_mat.albedo_texture = banner_tex
+
+	# Distant slate-sand plain to horizon
+	var apron := MeshInstance3D.new()
+	var ap_mesh := BoxMesh.new()
+	ap_mesh.size = Vector3(240.0, 0.1, 240.0)
+	apron.mesh = ap_mesh
+	apron.material_override = floor_mat
+	apron.position = Vector3(0.0, -0.18, -4.0)
+	dressing.add_child(apron)
+
+	# Gothic stone colonnade pillars & hanging crimson heraldic banners around the lists
+	for side_x: float in [-16.5, 16.5]:
+		for pz: float in [14.0, 5.0, -4.0, -13.0, -22.0]:
+			var pillar := MeshInstance3D.new()
+			var p_box := BoxMesh.new()
+			p_box.size = Vector3(2.2, 8.8, 2.2)
+			pillar.mesh = p_box
+			pillar.material_override = stone_mat
+			pillar.position = Vector3(side_x, 4.4, pz)
+			dressing.add_child(pillar)
+
+			var cap := MeshInstance3D.new()
+			var c_box := BoxMesh.new()
+			c_box.size = Vector3(2.8, 0.7, 2.8)
+			cap.mesh = c_box
+			cap.material_override = stone_mat
+			cap.position = Vector3(side_x, 8.95, pz)
+			dressing.add_child(cap)
+
+			if banner_tex != null:
+				var ban := MeshInstance3D.new()
+				var bq := QuadMesh.new()
+				bq.size = Vector2(1.9, 4.4)
+				ban.mesh = bq
+				ban.material_override = banner_mat
+				var bx: float = side_x + (-1.18 if side_x > 0.0 else 1.18)
+				ban.position = Vector3(bx, 5.1, pz)
+				ban.rotation_degrees = Vector3(0.0, -90.0 if side_x > 0.0 else 90.0, 0.0)
+				dressing.add_child(ban)
+
+	# Stone lintel balustrades linking colonnade tops
+	for side_x: float in [-16.5, 16.5]:
+		var rail := MeshInstance3D.new()
+		var r_box := BoxMesh.new()
+		r_box.size = Vector3(1.6, 1.4, 38.0)
+		rail.mesh = r_box
+		rail.material_override = stone_mat
+		rail.position = Vector3(side_x, 0.7, -4.0)
+		dressing.add_child(rail)
+
+	# Back High Gallery backdrop wall facing player
+	var back_wall := MeshInstance3D.new()
+	var bw_box := BoxMesh.new()
+	bw_box.size = Vector3(36.0, 9.6, 2.4)
+	back_wall.mesh = bw_box
+	back_wall.material_override = stone_mat
+	back_wall.position = Vector3(0.0, 4.8, -26.5)
+	dressing.add_child(back_wall)
+
+	if banner_tex != null:
+		for bx_back: float in [-8.0, 0.0, 8.0]:
+			var gb := MeshInstance3D.new()
+			var gbq := QuadMesh.new()
+			gbq.size = Vector2(2.6, 5.6)
+			gb.mesh = gbq
+			gb.material_override = banner_mat
+			gb.position = Vector3(bx_back, 5.2, -25.18)
+			dressing.add_child(gb)
+
+	# Perimeter dark Gothic pines framing the ducal skyline
+	for tpos: Vector3 in [
+		Vector3(-23.0, 0.0, 18.0), Vector3(23.0, 0.0, 18.0),
+		Vector3(-24.5, 0.0, 2.0), Vector3(24.5, 0.0, 2.0),
+		Vector3(-24.0, 0.0, -16.0), Vector3(24.0, 0.0, -16.0),
+		Vector3(-12.0, 0.0, -34.0), Vector3(12.0, 0.0, -34.0),
+	]:
+		_spawn_stylized_tree(dressing, tpos, bark_mat, canopy_mat)
+
+	# Iron Tourney Braziers at every OmniLight3D in Lanterns group
+	var lanterns_root: Node = get_node_or_null(lanterns_group_path)
+	if lanterns_root != null:
+		var iron_mat: ShaderMaterial = _make_world_mat(
+			_safe_tex("res://assets/textures/outfits/metal_forged_iron.png"),
+			Color(0.82, 0.84, 0.90, 1.0),
+			Vector2.ONE,
+			0.4
+		)
+		var ember_mat := StandardMaterial3D.new()
+		ember_mat.albedo_color = Color(1.0, 0.56, 0.20, 1.0)
+		ember_mat.emission_enabled = true
+		ember_mat.emission = Color(1.0, 0.48, 0.14, 1.0)
+		ember_mat.emission_energy_multiplier = 2.8
+		for child: Node in lanterns_root.get_children():
+			if child is OmniLight3D:
+				var lpos: Vector3 = (child as OmniLight3D).position
+				var stand := MeshInstance3D.new()
+				var scyl := CylinderMesh.new()
+				scyl.top_radius = 0.55
+				scyl.bottom_radius = 0.28
+				scyl.height = 1.65
+				stand.mesh = scyl
+				stand.material_override = iron_mat
+				stand.position = Vector3(lpos.x, 0.82, lpos.z)
+				dressing.add_child(stand)
+
+				var bowl := MeshInstance3D.new()
+				var bcyl := CylinderMesh.new()
+				bcyl.top_radius = 0.48
+				bcyl.bottom_radius = 0.42
+				bcyl.height = 0.28
+				bowl.mesh = bcyl
+				bowl.material_override = ember_mat
+				bowl.position = Vector3(lpos.x, 1.72, lpos.z)
+				dressing.add_child(bowl)
+
+
 func cycle_preset() -> String:
 	_preset_index = (_preset_index + 1) % _preset_order.size()
 	var preset_id: String = _preset_order[_preset_index]
@@ -441,7 +595,9 @@ func apply_preset(preset_id: String) -> void:
 		env.fog_light_color = Color.html(String(cfg.get("fog_color", "#667788")))
 
 		var sky_path: String = "res://assets/textures/sky/sky_rain.png"
-		if preset_id == "noon_sun":
+		if area_id == "ducal_marches_arc2" and preset_id == "rain":
+			sky_path = "res://assets/textures/sky/sky_dusk_tourney.png"
+		elif preset_id == "noon_sun":
 			sky_path = "res://assets/textures/sky/sky_noon_sun.png"
 		elif preset_id == "candlelight":
 			sky_path = "res://assets/textures/sky/sky_candlelight.png"

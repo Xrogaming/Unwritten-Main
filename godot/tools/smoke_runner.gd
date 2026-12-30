@@ -95,8 +95,37 @@ func _ready() -> void:
 
 			arc1_inst.queue_free()
 
+	# Test Arc 2 Main Scene (Ducal Marches & Grand Tourney)
+	var arc2_packed: PackedScene = load("res://scenes/arc2/ducal_marches_arc2.tscn") as PackedScene
+	ok = _check(arc2_packed != null, "Arc 2 scene resource loaded") and ok
+	if ok and arc2_packed != null:
+		GameState.start_arc2_chapter()
+		GameState.grant_skill_direct("gravefire_hollow_bell")
+		ok = _check(GameState.has_skill("gravefire_hollow_bell"), "Hollow Bell skill unlocks cleanly") and ok
+		var arc2_inst: Node = arc2_packed.instantiate()
+		ok = _check(arc2_inst != null, "Arc 2 scene instantiated") and ok
+		if arc2_inst != null:
+			add_child(arc2_inst)
+			await get_tree().process_frame
+			await get_tree().process_frame
+
+			var dressing2: Node = arc2_inst.get_node_or_null("AnimeWorldDressing")
+			var we2: WorldEnvironment = arc2_inst.get_node_or_null("WorldEnvironment") as WorldEnvironment
+			ok = _check(dressing2 != null, "Arc 2 tourney dressing (colonnade, banners, braziers) spawned") and ok
+			ok = _check(we2 != null and we2.environment != null and we2.environment.background_mode == Environment.BG_SKY, "Arc 2 dusk tourney skybox mounted") and ok
+
+			var isolde_node: Node = arc2_inst.get_node_or_null("Enemies/LadyIsoldeVael")
+			ok = _check(isolde_node != null, "Lady Isolde Vael boss present in Arc 2") and ok
+			if isolde_node != null:
+				isolde_node.load_enemy_config("boss_isolde_vael")
+				isolde_node.begin_duel()
+				isolde_node.receive_rook_hit(310, 210.0, false)
+				ok = _check(int(isolde_node.get("phase")) == 2, "Lady Isolde transitions to Phase 2 (Silver Eclipse)") and ok
+
+			arc2_inst.queue_free()
+
 	if ok:
-		print("[smoke_runner] PASS: All Step 1 & Arc 1 data, combat, skills, save/load, and boss checks verified.")
+		print("[smoke_runner] PASS: All Step 1, Arc 1 & Arc 2 data, combat, skills, save/load, and boss checks verified.")
 		get_tree().quit(0)
 	else:
 		push_error("[smoke_runner] FAIL: One or more smoke checks failed.")

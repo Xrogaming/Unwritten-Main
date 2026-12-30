@@ -1,0 +1,35 @@
+{
+  "id": "arc2_isolde_finale",
+  "title": "Grand Tourney Final — Lady Isolde Vael",
+  "lines": [
+    {
+      "speaker": "Lady Isolde Vael",
+      "text": "Hold your breath, Nameless Knight. The High Gallery watches every step—and the Register watches every spark."
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "House Vael holds the seal to Vaunt's upper ward. Win or lose, tell me where they moved Lise."
+    },
+    {
+      "speaker": "Lady Isolde Vael",
+      "text": "She sits in the glass gallery unharmed—for now. Defeat Silver Eclipse under dusk sky, and I will carry your petition inside the walls myself."
+    }
+  ],
+  "choices": [
+    {
+      "id": "respect_vael",
+      "label": "[Station +10] Pledge an honorable blade without hidden fire.",
+      "station_delta": 10,
+      "legend_delta": 4,
+      "reply": "Isolde draws her froststeel estoc cleanly. 'Good. Show me what Gallowmere taught you.'"
+    },
+    {
+      "id": "truth_unwritten",
+      "label": "[Legend +12] Refuse to hide behind a noble's parchment.",
+      "station_delta": -2,
+      "legend_delta": 12,
+      "reply": "A faint, sharp smile crosses her face. 'Then let the realm remember the man with no Name.'"
+    }
+  ],
+  "charred_warning_line": "Isolde looks at my wrist—as if she recognizes the buried ring mark... [Journal Overburn >= 65%: Memory charred!]"
+}

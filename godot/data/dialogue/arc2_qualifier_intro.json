@@ -1,0 +1,31 @@
+{
+  "id": "arc2_qualifier_intro",
+  "title": "Outer Lists — House Veyre Qualifier",
+  "lines": [
+    {
+      "speaker": "House Veyre Qualifier",
+      "text": "That spade-blade belongs in ditch-clay, not under the crimson banners of Vaunt."
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "Lord Cassian carried Lise through these gates. Step aside, or measure the sand yourself."
+    }
+  ],
+  "choices": [
+    {
+      "id": "honor_bow",
+      "label": "[Station +5] Salute with crisp tourney posture.",
+      "station_delta": 5,
+      "legend_delta": 2,
+      "reply": "Murmurs ripple across the stone gallery. 'He fights like a man trained at court...'"
+    },
+    {
+      "id": "spade_taunt",
+      "label": "[Legend +8] Plant the spade in the flagstones.",
+      "station_delta": -2,
+      "legend_delta": 8,
+      "reply": "Stone cracks underfoot. The Qualifier tightens his grip on the halberd."
+    }
+  ],
+  "charred_warning_line": "Why does the sand smell like Thomas's lantern oil? [Journal Overburn >= 65%: Memory charred!]"
+}

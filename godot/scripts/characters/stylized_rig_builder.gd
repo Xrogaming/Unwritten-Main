@@ -791,6 +791,19 @@ static func _build_sculpted_anime_hair(head: Node3D, archetype: String, hair_mat
 			Vector3(0.01, -0.205, -0.182),
 		], [0.052, 0.064, 0.012], [0.028, 0.034, 0.008])
 		_add_mesh(hair_root, tail, hair_mat)
+	elif archetype == "isolde":
+		# Aristocratic long swept silver-lilac layered back locks + silver circlet band
+		_add_cyl(hair_root, Vector3(0.0, 0.098, -0.006), 0.117, 0.121, 0.016, accent_mat)
+		for ang_iso: float in [-0.72, -0.36, 0.0, 0.36, 0.72]:
+			var s_iso: float = sin(ang_iso)
+			var c_iso: float = -cos(ang_iso)
+			var long_lock: ArrayMesh = _make_hair_lock_mesh([
+				Vector3(s_iso * 0.088, 0.042, c_iso * 0.104 - 0.014),
+				Vector3(s_iso * 0.124, -0.095, c_iso * 0.146 - 0.022),
+				Vector3(s_iso * 0.138, -0.265, c_iso * 0.162 - 0.034),
+				Vector3(s_iso * 0.122, -0.455, c_iso * 0.150 - 0.046),
+			], [0.072, 0.086, 0.074, 0.014], [0.022, 0.026, 0.020, 0.006])
+			_add_mesh(hair_root, long_lock, hair_mat)
 
 
 static func set_face_texture(rig: Dictionary, tex_path: String) -> void:
@@ -1051,6 +1064,68 @@ static func _get_archetype_palette(archetype: String) -> Dictionary:
 				"skin": Color.html("#dda984"),
 				"trousers": Color(0.16, 0.14, 0.13, 1.0),
 				"rim": Color(0.95, 0.78, 0.46, 1.0),
+			}
+		"isolde":
+			return {
+				"scale": 0.99,
+				"face_tex": "res://assets/textures/faces/isolde_face.png",
+				"hair_tex": "res://assets/textures/hair/hair_isolde_silver_lilac.png",
+				"coat_tex": "res://assets/textures/outfits/isolde_coat_silver_plum.png",
+				"inner_tex": "res://assets/textures/outfits/cloth_weave_ivory.png",
+				"trim_tex": "res://assets/textures/outfits/cassian_pauldron_silver.png",
+				"scarf_tex": "res://assets/textures/outfits/cassian_cape_filigree.png",
+				"armor_tex": "res://assets/textures/outfits/cassian_pauldron_silver.png",
+				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
+				"skin": Color.html("#f1d6cc"),
+				"trousers": Color(0.16, 0.14, 0.22, 1.0),
+				"armored": true,
+				"rim": Color(0.76, 0.72, 1.0, 1.0),
+			}
+		"herald":
+			return {
+				"scale": 1.02,
+				"face_tex": "res://assets/textures/faces/bram_face.png",
+				"hair_tex": "res://assets/textures/hair/hair_bram_ash_grey.png",
+				"coat_tex": "res://assets/textures/outfits/cassian_coat_navy_gold.png",
+				"inner_tex": "res://assets/textures/outfits/cloth_weave_ivory.png",
+				"trim_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
+				"scarf_tex": "res://assets/textures/outfits/cassian_sash_royal.png",
+				"crest_tex": "res://assets/textures/eyes_decals/royal_register_seal.png",
+				"skin": Color.html("#dda984"),
+				"trousers": Color(0.12, 0.12, 0.18, 1.0),
+				"rim": Color(0.95, 0.80, 0.45, 1.0),
+			}
+		"aldric":
+			return {
+				"scale": 1.08,
+				"face_tex": "res://assets/textures/faces/harrow_face.png",
+				"coat_tex": "res://assets/textures/outfits/aldric_surcoat_ash.png",
+				"inner_tex": "res://assets/textures/outfits/cloth_weave_dark.png",
+				"trim_tex": "res://assets/textures/outfits/metal_forged_iron.png",
+				"scarf_tex": "res://assets/textures/outfits/harrow_cloak_tatter.png",
+				"armor_tex": "res://assets/textures/outfits/harrow_pauldron_iron.png",
+				"crest_tex": "res://assets/textures/eyes_decals/unwritten_spade_sigil.png",
+				"skin": Color(0.88, 0.78, 0.72, 1.0),
+				"trousers": Color(0.12, 0.12, 0.15, 1.0),
+				"armored": true,
+				"helmet": true,
+				"rim": Color(0.76, 0.78, 0.88, 1.0),
+			}
+		"corin":
+			return {
+				"scale": 1.12,
+				"face_tex": "res://assets/textures/faces/harrow_face.png",
+				"coat_tex": "res://assets/textures/outfits/harrow_brigandine_red.png",
+				"inner_tex": "res://assets/textures/outfits/harrow_cloak_tatter.png",
+				"trim_tex": "res://assets/textures/outfits/metal_brushed_gold.png",
+				"scarf_tex": "res://assets/textures/outfits/harrow_cloak_tatter.png",
+				"armor_tex": "res://assets/textures/outfits/harrow_pauldron_iron.png",
+				"crest_tex": "res://assets/textures/eyes_decals/house_harrow_crest.png",
+				"skin": Color(0.92, 0.82, 0.76, 1.0),
+				"trousers": Color(0.14, 0.12, 0.16, 1.0),
+				"armored": true,
+				"helmet": true,
+				"rim": Color(1.0, 0.42, 0.32, 1.0),
 			}
 		_:
 			return {

@@ -1,0 +1,30 @@
+{
+  "id": "arc2_q1_forged_writ",
+  "title": "Ink & Wet Wax",
+  "arc": 2,
+  "order": 1,
+  "region": "ducal_marches_arc2",
+  "estimated_minutes": 120,
+  "real_minutes": null,
+  "dialogue_id": "arc2_herald_writ",
+  "steps": [
+    {
+      "id": "speak_herald",
+      "objective": "Present your forged pass to Herald Vane at the Ducal Gate.",
+      "trigger_type": "interact",
+      "target_id": "npc_herald",
+      "dialogue_id": "arc2_herald_writ"
+    },
+    {
+      "id": "inspect_tithe_seal",
+      "objective": "Inspect the broken Royal Tithe Seal stone behind the gate.",
+      "trigger_type": "interact",
+      "target_id": "clue_tithe_seal"
+    }
+  ],
+  "rewards": {
+    "station_delta": 8,
+    "legend_delta": 10,
+    "skill_points": 1
+  }
+}

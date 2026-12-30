@@ -1,0 +1,35 @@
+{
+  "id": "arc2_corin_semifinal",
+  "title": "Grand Tourney Semi-Final — Ser Corin Harrow",
+  "lines": [
+    {
+      "speaker": "Ser Corin Harrow",
+      "text": "Cassian wrote from Gallowmere about an Unwritten dog carrying black-gold embers."
+    },
+    {
+      "speaker": "Ser Corin Harrow",
+      "text": "Before the High Gallery I will strip your helm, burn your forged writ, and feed your name to the braziers!"
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "Tell Cassian I kept his parry rhythm in mind."
+    }
+  ],
+  "choices": [
+    {
+      "id": "cold_defiance",
+      "label": "[Station +6] Cite the Tourney Peace before the Herald.",
+      "station_delta": 6,
+      "legend_delta": 4,
+      "reply": "The crowd roars for fair steel. Corin spits on the sand and levels his halberd."
+    },
+    {
+      "id": "ignite_crowd",
+      "label": "[Legend +12] Tell the commons House Harrow burns parish roofs.",
+      "station_delta": -4,
+      "legend_delta": 12,
+      "reply": "Boos rattle the crimson banners. Corin's eyes burn behind his visor."
+    }
+  ],
+  "charred_warning_line": "The herald's scroll shows a crown blotted out in soot... [Journal Overburn >= 65%: Memory charred!]"
+}

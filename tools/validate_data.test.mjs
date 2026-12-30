@@ -9,14 +9,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, '..');
 
-test('Step 1 & Arc 1 game data schemas and cross-references validate cleanly', () => {
+test('Step 1, Arc 1 & Arc 2 game data schemas and cross-references validate cleanly', () => {
   const res = validateGameData();
   assert.equal(res.ok, true, res.errors.join('; '));
   assert.ok(res.counts.characters >= 1);
-  assert.ok(res.counts.enemies >= 4);
-  assert.ok(res.counts.areas >= 2);
-  assert.ok(res.counts.quests >= 6);
-  assert.ok(res.counts.dialogues >= 7);
+  assert.ok(res.counts.enemies >= 8);
+  assert.ok(res.counts.areas >= 3);
+  assert.ok(res.counts.quests >= 11);
+  assert.ok(res.counts.dialogues >= 12);
   assert.ok(res.counts.skills >= 1);
 });
 
@@ -28,10 +28,11 @@ test('Godot project.godot uses Mobile renderer, ETC2/ASTC compression, and Arc 1
   assert.match(proj, /run\/main_scene="res:\/\/scenes\/arc1\/gallowmere_arc1\.tscn"/);
 });
 
-test('Step 1 & Arc 1 scenes reference existing scripts and shaders only', () => {
+test('Step 1, Arc 1 & Arc 2 scenes reference existing scripts and shaders only', () => {
   const sceneFiles = [
     path.join(ROOT, 'godot', 'scenes', 'benchmark', 'gallowmere_street_benchmark.tscn'),
     path.join(ROOT, 'godot', 'scenes', 'arc1', 'gallowmere_arc1.tscn'),
+    path.join(ROOT, 'godot', 'scenes', 'arc2', 'ducal_marches_arc2.tscn'),
     path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'),
   ];
   for (const scenePath of sceneFiles) {
@@ -105,6 +106,14 @@ test('100+ Genshin/ZZZ-style anime textures exist across all 7 texture categorie
     'vfx/impact_speedlines.png',
     'vfx/hit_flash_halftone.png',
     'vfx/parry_spark_star.png',
+    'faces/isolde_face.png',
+    'hair/hair_isolde_silver_lilac.png',
+    'outfits/isolde_coat_silver_plum.png',
+    'outfits/aldric_surcoat_ash.png',
+    'world/tourney_arena_ground.png',
+    'world/ducal_stone_wall.png',
+    'world/tourney_banner_crimson.png',
+    'sky/sky_dusk_tourney.png',
     'vfx/lockon_reticle_anime.png',
   ];
   for (const rel of expectedTextures) {

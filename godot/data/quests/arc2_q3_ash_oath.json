@@ -1,0 +1,37 @@
+{
+  "id": "arc2_q3_ash_oath",
+  "title": "The Hollow Bell",
+  "arc": 2,
+  "order": 3,
+  "region": "ducal_marches_arc2",
+  "estimated_minutes": 145,
+  "real_minutes": null,
+  "dialogue_id": "arc2_aldric_echo",
+  "steps": [
+    {
+      "id": "confront_aldric",
+      "objective": "Meet Ser Aldric inside the Fallen Knights' Ash Crypt.",
+      "trigger_type": "interact",
+      "target_id": "npc_aldric",
+      "dialogue_id": "arc2_aldric_echo"
+    },
+    {
+      "id": "defeat_aldric",
+      "objective": "Break Ser Aldric's vigil to reach the buried bell.",
+      "enemy_id": "hedge_knight_ash",
+      "trigger_type": "enemy_defeated"
+    },
+    {
+      "id": "awaken_hollow_bell",
+      "objective": "Touch the Ash Crypt Bell Echo to awaken Hollow Bell.",
+      "trigger_type": "interact",
+      "target_id": "echo_hollow_bell",
+      "unlock_skill": "gravefire_hollow_bell"
+    }
+  ],
+  "rewards": {
+    "station_delta": 4,
+    "legend_delta": 24,
+    "skill_points": 1
+  }
+}

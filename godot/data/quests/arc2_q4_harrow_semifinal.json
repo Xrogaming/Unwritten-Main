@@ -1,0 +1,30 @@
+{
+  "id": "arc2_q4_harrow_semifinal",
+  "title": "Crimson Lance",
+  "arc": 2,
+  "order": 4,
+  "region": "ducal_marches_arc2",
+  "estimated_minutes": 150,
+  "real_minutes": null,
+  "dialogue_id": "arc2_corin_semifinal",
+  "steps": [
+    {
+      "id": "confront_corin",
+      "objective": "Answer Ser Corin Harrow's challenge beneath the crimson banners.",
+      "trigger_type": "interact",
+      "target_id": "npc_corin",
+      "dialogue_id": "arc2_corin_semifinal"
+    },
+    {
+      "id": "defeat_corin",
+      "objective": "Defeat Ser Corin Harrow in the two-phase semi-final.",
+      "enemy_id": "boss_ser_corin_harrow",
+      "trigger_type": "enemy_defeated"
+    }
+  ],
+  "rewards": {
+    "station_delta": 10,
+    "legend_delta": 32,
+    "skill_points": 2
+  }
+}

@@ -232,7 +232,7 @@ func import_save_dict(data: Dictionary) -> void:
 
 
 func save_game(path: String = SAVE_SLOT_DEFAULT) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	var f: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		emit_signal("save_status_changed", "Save failed.")
 		return false
@@ -245,7 +245,7 @@ func save_game(path: String = SAVE_SLOT_DEFAULT) -> bool:
 func load_game(path: String = SAVE_SLOT_DEFAULT) -> bool:
 	if not FileAccess.file_exists(path):
 		return false
-	var f := FileAccess.open(path, FileAccess.READ)
+	var f: FileAccess = FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return false
 	var text: String = f.get_as_text()
@@ -281,6 +281,20 @@ func reset_new_game(path: String = SAVE_SLOT_DEFAULT) -> void:
 	emit_signal("skills_changed")
 	emit_signal("journal_updated")
 	emit_signal("save_status_changed", "Started new Arc 1 save.")
+
+
+func start_arc2_chapter() -> void:
+	cold_open_seen = true
+	if not completed_quests.has("arc1_q5_marsh_sanctuary"):
+		grant_skill_direct("gravefire_buried_hands")
+	active_quest_id = "arc2_q1_forged_writ"
+	active_step_idx = 0
+	saved_player_pos = Vector3(0.0, 0.2, 20.0)
+	has_saved_pos = false
+	emit_signal("meters_changed", station, legend, suspicion, overburn)
+	emit_signal("skills_changed")
+	emit_signal("journal_updated")
+	emit_signal("save_status_changed", "Entered Arc 2: The Nameless Knight.")
 
 
 func apply_quality_preset(preset: int) -> void:

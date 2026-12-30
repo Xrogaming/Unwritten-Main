@@ -1,0 +1,59 @@
+{
+  "id": "boss_isolde_vael",
+  "name": "Lady Isolde Vael",
+  "house": "Vael",
+  "magic_school": "frost_steel",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "HOUSE VAEL — SILVER ECLIPSE",
+  "visual": {
+    "vrm_path": "res://assets/characters/isolde/isolde.vrm",
+    "weapon_path": "res://assets/weapons/isolde_estoc.glb",
+    "tint": "#453b56"
+  },
+  "stats": {
+    "max_hp": 580,
+    "max_posture": 205,
+    "move_speed": 4.75,
+    "aggro_range": 22.0,
+    "attack_range": 2.8
+  },
+  "attacks": [
+    {
+      "id": "silver_thread",
+      "name": "Silver Thread",
+      "windup_sec": 0.36,
+      "active_sec": 0.14,
+      "recovery_sec": 0.38,
+      "damage": 30,
+      "posture_damage": 30,
+      "parryable": true
+    },
+    {
+      "id": "eclipse_flurry",
+      "name": "Vael Riposte",
+      "windup_sec": 0.32,
+      "active_sec": 0.16,
+      "recovery_sec": 0.44,
+      "damage": 34,
+      "posture_damage": 36,
+      "parryable": true
+    },
+    {
+      "id": "moonfall_lunge",
+      "name": "Silver Eclipse Lunge",
+      "windup_sec": 0.7,
+      "active_sec": 0.22,
+      "recovery_sec": 0.68,
+      "damage": 46,
+      "posture_damage": 52,
+      "parryable": true
+    }
+  ],
+  "rewards": {
+    "station_delta": 18,
+    "legend_delta": 40,
+    "suspicion_on_gravefire": 40,
+    "skill_points": 3
+  }
+}

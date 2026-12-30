@@ -9,6 +9,7 @@ signal interact_pressed
 signal save_requested
 signal load_requested
 signal new_game_requested
+signal chapter_switch_requested(scene_path: String)
 
 @export var player_path: NodePath
 @export var enemy_path: NodePath
@@ -392,7 +393,7 @@ func _on_skills_or_journal_changed() -> void:
 
 
 func _sync_skill_button_visibility() -> void:
-	skill2_btn.visible = GameState.has_skill("gravefire_buried_hands")
+	skill2_btn.visible = GameState.has_skill("gravefire_buried_hands") or GameState.has_skill("gravefire_hollow_bell")
 
 
 func _rebuild_menu_content() -> void:
@@ -511,6 +512,34 @@ func _build_save_tab() -> void:
 	btn_row.add_child(reset_b)
 
 	menu_content_box.add_child(btn_row)
+
+	var chap_row := HBoxContainer.new()
+	chap_row.add_theme_constant_override("separation", 14)
+
+	var arc1_b := Button.new()
+	arc1_b.custom_minimum_size = Vector2(210, 52)
+	arc1_b.focus_mode = Control.FOCUS_NONE
+	arc1_b.add_theme_font_size_override("font_size", 16)
+	arc1_b.text = "Return to Arc 1"
+	arc1_b.pressed.connect(func():
+		_close_journal_menu()
+		emit_signal("chapter_switch_requested", "res://scenes/arc1/gallowmere_arc1.tscn")
+	)
+	chap_row.add_child(arc1_b)
+
+	var arc2_b := Button.new()
+	arc2_b.custom_minimum_size = Vector2(260, 52)
+	arc2_b.focus_mode = Control.FOCUS_NONE
+	arc2_b.add_theme_font_size_override("font_size", 16)
+	arc2_b.text = "Play Arc 2 (Grand Tourney)"
+	arc2_b.pressed.connect(func():
+		GameState.start_arc2_chapter()
+		_close_journal_menu()
+		emit_signal("chapter_switch_requested", "res://scenes/arc2/ducal_marches_arc2.tscn")
+	)
+	chap_row.add_child(arc2_b)
+
+	menu_content_box.add_child(chap_row)
 
 
 func _add_menu_heading(txt: String) -> void:

@@ -1,0 +1,59 @@
+{
+  "id": "boss_ser_corin_harrow",
+  "name": "Ser Corin Harrow",
+  "house": "Harrow",
+  "magic_school": "iron",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "CRIMSON LANCE — BLOOD OATH",
+  "visual": {
+    "vrm_path": "res://assets/characters/corin/corin.vrm",
+    "weapon_path": "res://assets/weapons/corin_halberd.glb",
+    "tint": "#4f1e22"
+  },
+  "stats": {
+    "max_hp": 490,
+    "max_posture": 185,
+    "move_speed": 4.2,
+    "aggro_range": 19.0,
+    "attack_range": 2.95
+  },
+  "attacks": [
+    {
+      "id": "crimson_arc",
+      "name": "Crimson Sweep",
+      "windup_sec": 0.48,
+      "active_sec": 0.18,
+      "recovery_sec": 0.44,
+      "damage": 28,
+      "posture_damage": 32,
+      "parryable": true
+    },
+    {
+      "id": "lance_impale",
+      "name": "Harrow Impale",
+      "windup_sec": 0.4,
+      "active_sec": 0.16,
+      "recovery_sec": 0.52,
+      "damage": 32,
+      "posture_damage": 36,
+      "parryable": true
+    },
+    {
+      "id": "blood_tempest",
+      "name": "Blood Oath Execution",
+      "windup_sec": 0.8,
+      "active_sec": 0.24,
+      "recovery_sec": 0.72,
+      "damage": 42,
+      "posture_damage": 48,
+      "parryable": true
+    }
+  ],
+  "rewards": {
+    "station_delta": 10,
+    "legend_delta": 32,
+    "suspicion_on_gravefire": 35,
+    "skill_points": 2
+  }
+}

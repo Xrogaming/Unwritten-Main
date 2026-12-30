@@ -7,11 +7,16 @@
     "res://data/enemies/harrow_warden_scout.json",
     "res://data/enemies/harrow_warden_captain.json",
     "res://data/enemies/tithe_inquisitor.json",
-    "res://data/enemies/boss_cassian_veyre.json"
+    "res://data/enemies/boss_cassian_veyre.json",
+    "res://data/enemies/tourney_halberdier.json",
+    "res://data/enemies/hedge_knight_ash.json",
+    "res://data/enemies/boss_ser_corin_harrow.json",
+    "res://data/enemies/boss_isolde_vael.json"
   ],
   "areas": [
     "res://data/areas/gallowmere_street_01.json",
-    "res://data/areas/gallowmere_arc1.json"
+    "res://data/areas/gallowmere_arc1.json",
+    "res://data/areas/ducal_marches_arc2.json"
   ],
   "quests": [
     "res://data/quests/step1_benchmark_slice.json",
@@ -19,7 +24,12 @@
     "res://data/quests/arc1_q2_return_the_ember.json",
     "res://data/quests/arc1_q3_grave_echo_father.json",
     "res://data/quests/arc1_q4_cassian_duel.json",
-    "res://data/quests/arc1_q5_marsh_sanctuary.json"
+    "res://data/quests/arc1_q5_marsh_sanctuary.json",
+    "res://data/quests/arc2_q1_forged_writ.json",
+    "res://data/quests/arc2_q2_tourney_qualifier.json",
+    "res://data/quests/arc2_q3_ash_oath.json",
+    "res://data/quests/arc2_q4_harrow_semifinal.json",
+    "res://data/quests/arc2_q5_silver_eclipse.json"
   ],
   "dialogue": [
     "res://data/dialogue/gallowmere_intro.json",
@@ -28,7 +38,12 @@
     "res://data/dialogue/arc1_warden_camp.json",
     "res://data/dialogue/arc1_fathers_stand.json",
     "res://data/dialogue/arc1_cassian_duel.json",
-    "res://data/dialogue/arc1_marsh_bram_sable.json"
+    "res://data/dialogue/arc1_marsh_bram_sable.json",
+    "res://data/dialogue/arc2_herald_writ.json",
+    "res://data/dialogue/arc2_qualifier_intro.json",
+    "res://data/dialogue/arc2_aldric_echo.json",
+    "res://data/dialogue/arc2_corin_semifinal.json",
+    "res://data/dialogue/arc2_isolde_finale.json"
   ],
   "skills": [
     "res://data/skills/skill_tree.json"

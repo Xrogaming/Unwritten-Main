@@ -1,0 +1,47 @@
+{
+  "id": "hedge_knight_ash",
+  "name": "Ser Aldric the Ash-Oath",
+  "house": "Hedge",
+  "magic_school": "iron",
+  "is_boss": false,
+  "visual": {
+    "vrm_path": "res://assets/characters/aldric/aldric.vrm",
+    "weapon_path": "res://assets/weapons/aldric_greatsword.glb",
+    "tint": "#45424a"
+  },
+  "stats": {
+    "max_hp": 310,
+    "max_posture": 135,
+    "move_speed": 3.6,
+    "aggro_range": 17.0,
+    "attack_range": 2.75
+  },
+  "attacks": [
+    {
+      "id": "ash_guard_cut",
+      "name": "Vigil Cut",
+      "windup_sec": 0.56,
+      "active_sec": 0.18,
+      "recovery_sec": 0.5,
+      "damage": 26,
+      "posture_damage": 30,
+      "parryable": true
+    },
+    {
+      "id": "oath_breaker",
+      "name": "Ash-Oath Thrust",
+      "windup_sec": 0.72,
+      "active_sec": 0.22,
+      "recovery_sec": 0.65,
+      "damage": 34,
+      "posture_damage": 38,
+      "parryable": true
+    }
+  ],
+  "rewards": {
+    "station_delta": 4,
+    "legend_delta": 22,
+    "suspicion_on_gravefire": 15,
+    "skill_points": 1
+  }
+}

@@ -107,6 +107,18 @@ func _try_load_vrm() -> void:
 			arch = "harrow_captain"
 		elif enemy_id == "tithe_inquisitor":
 			arch = "inquisitor"
+		elif enemy_id == "tourney_halberdier":
+			arch = "corin"
+			wkind = "halberd"
+		elif enemy_id == "hedge_knight_ash":
+			arch = "aldric"
+			wkind = "estoc"
+		elif enemy_id == "boss_ser_corin_harrow":
+			arch = "corin"
+			wkind = "halberd"
+		elif enemy_id == "boss_isolde_vael":
+			arch = "isolde"
+			wkind = "estoc"
 		_stylized_rig = StylizedRigBuilder.build_character_rig(visual_root, arch)
 		var fb_halberd: Node = weapon_pivot.get_node_or_null("FallbackHalberd")
 		if fb_halberd:
@@ -114,9 +126,9 @@ func _try_load_vrm() -> void:
 		StylizedRigBuilder.build_weapon_mesh(weapon_pivot, wkind)
 
 		var slash_tex: String = "res://assets/textures/vfx/slash_arc_gold.png"
-		if arch == "cassian":
+		if arch == "cassian" or arch == "isolde":
 			slash_tex = "res://assets/textures/vfx/slash_arc_steel_blue.png"
-		elif arch == "inquisitor":
+		elif arch == "inquisitor" or arch == "aldric":
 			slash_tex = "res://assets/textures/vfx/slash_arc_black_ember.png"
 		if _slash_arc != null:
 			_slash_arc.queue_free()
@@ -291,7 +303,8 @@ func receive_rook_hit(damage: int, posture_damage: float, is_finisher: bool) -> 
 
 	if is_boss and phase == 1 and hp > 0 and hp <= int(float(max_hp) * _phase2_hp_ratio):
 		phase = 2
-		StylizedRigBuilder.set_face_texture(_stylized_rig, "res://assets/textures/faces/cassian_face_phase2.png")
+		if enemy_id == "boss_cassian_veyre":
+			StylizedRigBuilder.set_face_texture(_stylized_rig, "res://assets/textures/faces/cassian_face_phase2.png")
 		emit_signal("boss_phase_changed", 2, _phase2_cutin)
 
 	if hp == 0:

@@ -57,6 +57,7 @@ func _ready() -> void:
 	hud.save_requested.connect(_on_save_requested)
 	hud.load_requested.connect(_on_load_requested)
 	hud.new_game_requested.connect(_on_new_game_requested)
+	hud.chapter_switch_requested.connect(_on_chapter_switch_requested)
 	rook.interact_requested.connect(_on_interact_triggered)
 
 	for en: CharacterBody3D in [enemy_bailiff, enemy_captain, enemy_cassian, enemy_inquisitor]:
@@ -310,7 +311,7 @@ func _complete_current_quest() -> void:
 
 func _sync_objective_text() -> void:
 	if GameState.active_quest_id == "arc1_complete":
-		GameState.set_objective("Arc 1 Complete! Forged Pass ready — Step 3 (Arc 2: Grand Tourney) awaits.")
+		GameState.set_objective("Arc 1 Complete! Open Menu → Save → Play Arc 2 (Grand Tourney).")
 		return
 	var q: Dictionary = DataRegistry.get_quest(GameState.active_quest_id)
 	var steps: Array = q.get("steps", [])
@@ -381,6 +382,11 @@ func _on_cycle_lighting() -> void:
 func _on_cycle_quality() -> void:
 	_quality_idx = (_quality_idx + 1) % 3
 	GameState.apply_quality_preset(_quality_idx)
+
+
+func _on_chapter_switch_requested(scene_path: String) -> void:
+	if scene_path != "" and ResourceLoader.exists(scene_path):
+		get_tree().change_scene_to_file(scene_path)
 
 
 func _mount_optional_village_kit() -> void:

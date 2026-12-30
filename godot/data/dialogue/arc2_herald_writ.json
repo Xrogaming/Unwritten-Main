@@ -1,0 +1,35 @@
+{
+  "id": "arc2_herald_writ",
+  "title": "Herald's Gate — The Forged Writ",
+  "lines": [
+    {
+      "speaker": "Herald Vane",
+      "text": "Every lance entering the Ducal Marches must carry wax from the Royal Register. Yours smells of fen-mud and fresh ink."
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "The road from Gallowmere is wet, Herald. My house seal rides dry beneath my coat."
+    },
+    {
+      "speaker": "Herald Vane",
+      "text": "Then declare your standing for the ledger—unless you prefer the crowds call you a hedge-knight."
+    }
+  ],
+  "choices": [
+    {
+      "id": "claim_noble",
+      "label": "[Station +8] Present Bram's forged House Halden writ calmly.",
+      "station_delta": 8,
+      "legend_delta": 0,
+      "reply": "Vane stamps the parchment with reluctant awe. 'Take the outer lists, Ser Halden. Watch your ink.'"
+    },
+    {
+      "id": "claim_commons",
+      "label": "[Legend +10] Toss a parish copper on the gate lectern.",
+      "station_delta": -2,
+      "legend_delta": 10,
+      "reply": "The yardmen laugh and cheer. 'A gravedigger's coin spends sharper than noble wax! Enter the sand!'"
+    }
+  ],
+  "charred_warning_line": "Wait—whose sigil was scratched beneath the wax before I inked it? [Journal Overburn >= 65%: Memory charred!]"
+}
