@@ -66,12 +66,12 @@ jobs:
 
       - name: Pre-heat Godot Import Cache
         run: |
-          godot --headless --path "${GODOT_PROJECT_DIR}" --import --quit
+          godot --headless --path "${GODOT_PROJECT_DIR}" --import
 
       - name: Validate Godot Data & Step 1 Headless Smoke Playthrough
         run: |
-          godot --headless --path "${GODOT_PROJECT_DIR}" --script res://tools/validate_data.gd --quit
-          godot --headless --path "${GODOT_PROJECT_DIR}" --script res://tools/run_benchmark_smoke.gd --quit
+          godot --headless --path "${GODOT_PROJECT_DIR}" --script res://tools/validate_data.gd
+          godot --headless --path "${GODOT_PROJECT_DIR}" res://tools/smoke_runner.tscn
 
       - name: Configure Godot Android SDK & Keystore
         env:

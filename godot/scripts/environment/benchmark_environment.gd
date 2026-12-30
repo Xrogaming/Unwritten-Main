@@ -68,10 +68,15 @@ func apply_preset(preset_id: String) -> void:
 func _sync_wetness_materials(node: Node, wetness: float) -> void:
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
+		if mi.mesh != null:
+			for i in range(mi.mesh.get_surface_count()):
+				var smat := mi.mesh.surface_get_material(i)
+				if smat is ShaderMaterial:
+					(smat as ShaderMaterial).set_shader_parameter("rain_wetness", wetness)
 		for i in range(mi.get_surface_override_material_count()):
 			var mat := mi.get_surface_override_material(i)
 			if mat is ShaderMaterial:
-				mat.set_shader_parameter("rain_wetness", wetness)
+				(mat as ShaderMaterial).set_shader_parameter("rain_wetness", wetness)
 		if mi.material_override is ShaderMaterial:
 			(mi.material_override as ShaderMaterial).set_shader_parameter("rain_wetness", wetness)
 	for child in node.get_children():
