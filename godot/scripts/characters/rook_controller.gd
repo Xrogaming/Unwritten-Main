@@ -48,6 +48,9 @@ var _touch_move_vec: Vector2 = Vector2.ZERO
 var _face_materials: Array[ShaderMaterial] = []
 var _stylized_rig: Dictionary = {}
 var _anim_time: float = 0.0
+var _slash_arc_gold: MeshInstance3D = null
+var _slash_arc_ember: MeshInstance3D = null
+var _slash_hide_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -120,6 +123,9 @@ func _try_load_vrm_or_spade() -> void:
 			fb_spade.visible = false
 		StylizedRigBuilder.build_weapon_mesh(spade_pivot, "spade")
 
+	_slash_arc_gold = StylizedRigBuilder.create_slash_arc(visual_root, "res://assets/textures/vfx/slash_arc_gold.png")
+	_slash_arc_ember = StylizedRigBuilder.create_slash_arc(visual_root, "res://assets/textures/vfx/slash_arc_black_ember.png")
+
 
 func _collect_face_materials(node: Node) -> void:
 	if node is MeshInstance3D:
@@ -173,12 +179,16 @@ func set_blocking(active: bool) -> void:
 
 func toggle_lock_on() -> void:
 	if _locked_target != null:
+		if is_instance_valid(_locked_target) and _locked_target.has_method("set_locked"):
+			_locked_target.set_locked(false)
 		_locked_target = null
 	else:
 		var cand: Node3D = _find_nearest_active_enemy(18.0)
 		if cand == null:
 			cand = get_node_or_null(target_enemy_path) as Node3D
 		_locked_target = cand
+		if _locked_target != null and _locked_target.has_method("set_locked"):
+			_locked_target.set_locked(true)
 	emit_signal("enemy_locked", _locked_target)
 
 
@@ -304,6 +314,14 @@ func _physics_process(delta: float) -> void:
 	if posture > 0.0 and not _is_blocking:
 		posture = maxf(0.0, posture - 9.0 * delta)
 
+	if _slash_hide_timer > 0.0:
+		_slash_hide_timer -= delta
+		if _slash_hide_timer <= 0.0:
+			if _slash_arc_gold != null:
+				_slash_arc_gold.visible = false
+			if _slash_arc_ember != null:
+				_slash_arc_ember.visible = false
+
 	_anim_time += delta
 	var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
 	StylizedRigBuilder.animate_rig(
@@ -314,6 +332,7 @@ func _physics_process(delta: float) -> void:
 		_anim_time,
 		delta
 	)
+	_update_rook_face_expression()
 
 	_sync_head_shader_vectors()
 	move_and_slide()
@@ -396,6 +415,7 @@ func _perform_spade_attack(is_heavy: bool) -> void:
 	_attack_timer = 0.52 if is_heavy else 0.34
 	_combo_step = (_combo_step + 1) % 3
 	spade_pivot.rotation_degrees.y = -55.0 if _combo_step % 2 == 0 else 55.0
+	_flash_slash_arc(is_heavy or get_active_stance_id() == "cinder")
 	var stance_data: Dictionary = get_active_stance_data()
 	var base_dmg: float = 26.0 if is_heavy else 16.0
 	var base_pos: float = 28.0 if is_heavy else 15.0
@@ -411,6 +431,30 @@ func _perform_spade_attack(is_heavy: bool) -> void:
 			var impact: Node = get_node_or_null(impact_controller_path)
 			if impact != null and impact.has_method("trigger_finisher_cutin"):
 				impact.trigger_finisher_cutin("MOURNER — GRAVE SPLIT", camera)
+
+
+func _flash_slash_arc(use_ember: bool) -> void:
+	var arc: MeshInstance3D = _slash_arc_ember if use_ember else _slash_arc_gold
+	var other: MeshInstance3D = _slash_arc_gold if use_ember else _slash_arc_ember
+	if other != null:
+		other.visible = false
+	if arc != null:
+		var roll_angles: Array[float] = [-26.0, 28.0, 8.0]
+		arc.rotation_degrees = Vector3(0.0, 0.0, roll_angles[_combo_step % 3])
+		arc.scale = Vector3(1.18, 1.0, 1.18) if use_ember else Vector3(1.0, 1.0, 1.0)
+		arc.visible = true
+		_slash_hide_timer = 0.22
+
+
+func _update_rook_face_expression() -> void:
+	if _stylized_rig.is_empty():
+		return
+	var face_path: String = "res://assets/textures/faces/rook_face.png"
+	if GameState.overburn >= 50.0 or get_active_stance_id() == "cinder":
+		face_path = "res://assets/textures/faces/rook_face_overburn.png"
+	elif _attack_timer > 0.0 or _is_blocking:
+		face_path = "res://assets/textures/faces/rook_face_fierce.png"
+	StylizedRigBuilder.set_face_texture(_stylized_rig, face_path)
 
 
 func _perform_dodge() -> void:
@@ -439,6 +483,7 @@ func _perform_gravefire_skill(skill_index: int, is_restrain: bool) -> void:
 	if not is_restrain:
 		_perform_dodge()
 	_attack_timer = 0.42
+	_flash_slash_arc(true)
 
 	if gravefire_vfx:
 		gravefire_vfx.visible = true

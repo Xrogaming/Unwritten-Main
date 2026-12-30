@@ -44,21 +44,63 @@ test('Step 1 & Arc 1 scenes reference existing scripts and shaders only', () => 
   }
 });
 
-test('Stylized anime face, world, and Gravefire textures exist in godot/assets/textures', () => {
+test('100+ Genshin/ZZZ-style anime textures exist across all 7 texture categories', () => {
+  const texRoot = path.join(ROOT, 'godot', 'assets', 'textures');
+  const walkPngs = (dir) => {
+    let out = [];
+    for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, ent.name);
+      if (ent.isDirectory()) out = out.concat(walkPngs(full));
+      else if (ent.name.endsWith('.png')) out.push(full);
+    }
+    return out;
+  };
+  const allPngs = walkPngs(texRoot);
+  assert.ok(allPngs.length >= 110, `Expected >= 110 anime textures, found ${allPngs.length}`);
+
   const expectedTextures = [
     'faces/rook_face.png',
+    'faces/rook_face_fierce.png',
+    'faces/rook_face_overburn.png',
     'faces/cassian_face.png',
+    'faces/cassian_face_phase2.png',
+    'faces/sable_face.png',
     'faces/harrow_face.png',
+    'faces/inquisitor_face.png',
     'faces/lise_face.png',
     'faces/bram_face.png',
     'faces/face_shadow_sdf.png',
+    'hair/hair_rook_black_gold.png',
+    'hair/hair_rook_cinder_tip.png',
+    'hair/hair_cassian_silver_blue.png',
+    'hair/hair_sable_crimson_dark.png',
+    'outfits/rook_coat_main.png',
+    'outfits/rook_belt_tech_straps.png',
+    'outfits/cassian_coat_navy_gold.png',
+    'outfits/sable_jacket_street.png',
+    'weapons/spade_blade_mourner.png',
+    'weapons/estoc_blade_froststeel.png',
+    'weapons/halberd_blade_harrow.png',
+    'eyes_decals/unwritten_spade_sigil.png',
+    'eyes_decals/house_harrow_crest.png',
     'world/cobble_albedo.png',
     'world/cottage_albedo.png',
+    'world/cottage_stained_glass.png',
     'world/roof_slate_albedo.png',
     'world/gravestone_albedo.png',
+    'world/gravestone_rune_glow.png',
+    'world/shrine_marble_cracked.png',
+    'world/banner_harrow_torn.png',
     'vfx/gravefire_flipbook_4x4.png',
+    'vfx/slash_arc_gold.png',
+    'vfx/slash_arc_black_ember.png',
+    'vfx/slash_arc_steel_blue.png',
+    'vfx/impact_speedlines.png',
+    'vfx/hit_flash_halftone.png',
+    'vfx/parry_spark_star.png',
+    'vfx/lockon_reticle_anime.png',
   ];
   for (const rel of expectedTextures) {
-    assert.equal(fs.existsSync(path.join(ROOT, 'godot', 'assets', 'textures', rel)), true, `Missing texture: ${rel}`);
+    assert.equal(fs.existsSync(path.join(texRoot, rel)), true, `Missing texture: ${rel}`);
   }
 });

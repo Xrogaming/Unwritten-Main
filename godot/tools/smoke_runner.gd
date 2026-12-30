@@ -75,6 +75,10 @@ func _ready() -> void:
 			if rook_node != null and cassian_node != null:
 				var rook_rig: Node = rook_node.get_node_or_null("VisualRoot/StylizedRig")
 				ok = _check(rook_rig != null, "Rook stylized anime character rig built") and ok
+				if rook_rig != null:
+					ok = _check(rook_rig.find_child("AnimeHair", true, false) != null, "Genshin/ZZZ spiky anime hair built") and ok
+					ok = _check(rook_rig.find_child("ScarfTail", true, false) != null, "Fluttering scarf tail built") and ok
+					ok = _check(rook_rig.find_child("CoatTails", true, false) != null, "Split coattails built") and ok
 				rook_node.cycle_stance()
 				cassian_node.load_enemy_config("boss_cassian_veyre")
 				cassian_node.begin_duel()

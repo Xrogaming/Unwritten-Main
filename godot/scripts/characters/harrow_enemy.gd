@@ -41,6 +41,9 @@ var _hit_applied_this_swing: bool = false
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _stylized_rig: Dictionary = {}
 var _anim_time: float = 0.0
+var _slash_arc: MeshInstance3D = null
+var _lockon_ring: MeshInstance3D = null
+var _slash_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -110,11 +113,28 @@ func _try_load_vrm() -> void:
 			fb_halberd.visible = false
 		StylizedRigBuilder.build_weapon_mesh(weapon_pivot, wkind)
 
+		var slash_tex: String = "res://assets/textures/vfx/slash_arc_gold.png"
+		if arch == "cassian":
+			slash_tex = "res://assets/textures/vfx/slash_arc_steel_blue.png"
+		elif arch == "inquisitor":
+			slash_tex = "res://assets/textures/vfx/slash_arc_black_ember.png"
+		if _slash_arc != null:
+			_slash_arc.queue_free()
+		_slash_arc = StylizedRigBuilder.create_slash_arc(visual_root, slash_tex)
+		if _lockon_ring != null:
+			_lockon_ring.queue_free()
+		_lockon_ring = StylizedRigBuilder.create_lockon_ring(visual_root)
+
 
 func begin_duel() -> void:
 	combat_engaged = true
 	if state == State.IDLE:
 		state = State.CHASE
+
+
+func set_locked(locked: bool) -> void:
+	if _lockon_ring != null:
+		_lockon_ring.visible = locked and hp > 0
 
 
 func _physics_process(delta: float) -> void:
@@ -160,6 +180,10 @@ func _physics_process(delta: float) -> void:
 				_hit_applied_this_swing = false
 				if telegraph_glow:
 					telegraph_glow.visible = false
+				if _slash_arc != null:
+					_slash_arc.rotation_degrees = Vector3(0.0, 0.0, -24.0 if (_attack_idx % 2 == 0) else 24.0)
+					_slash_arc.visible = true
+					_slash_timer = 0.20
 		State.ACTIVE:
 			weapon_pivot.rotation_degrees.x = 35.0
 			if not _hit_applied_this_swing and dist <= attack_range + 0.65:
@@ -197,6 +221,11 @@ func _physics_process(delta: float) -> void:
 				if telegraph_glow:
 					telegraph_glow.visible = false
 				state = State.CHASE
+
+	if _slash_timer > 0.0:
+		_slash_timer -= delta
+		if _slash_timer <= 0.0 and _slash_arc != null:
+			_slash_arc.visible = false
 
 	_anim_time += delta
 	var h_spd: float = Vector2(velocity.x, velocity.z).length()
@@ -262,6 +291,7 @@ func receive_rook_hit(damage: int, posture_damage: float, is_finisher: bool) -> 
 
 	if is_boss and phase == 1 and hp > 0 and hp <= int(float(max_hp) * _phase2_hp_ratio):
 		phase = 2
+		StylizedRigBuilder.set_face_texture(_stylized_rig, "res://assets/textures/faces/cassian_face_phase2.png")
 		emit_signal("boss_phase_changed", 2, _phase2_cutin)
 
 	if hp == 0:
@@ -269,6 +299,10 @@ func receive_rook_hit(damage: int, posture_damage: float, is_finisher: bool) -> 
 		combat_engaged = false
 		if telegraph_glow:
 			telegraph_glow.visible = false
+		if _lockon_ring != null:
+			_lockon_ring.visible = false
+		if _slash_arc != null:
+			_slash_arc.visible = false
 		visual_root.rotation_degrees.x = -80.0
 		emit_signal("enemy_defeated", enemy_id)
 	_emit_stats()
