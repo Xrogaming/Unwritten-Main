@@ -14,6 +14,7 @@ on:
 jobs:
   validate-and-build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
 
@@ -66,19 +67,19 @@ jobs:
 
       - name: Pre-heat Godot Import Cache
         run: |
-          godot --headless --path "${GODOT_PROJECT_DIR}" --import
+          timeout 120s godot --headless --path "${GODOT_PROJECT_DIR}" --import
 
       - name: Step 1 Headless Data & Smoke Playthrough
         run: |
           set +e
-          godot --headless --path "${GODOT_PROJECT_DIR}" --scene res://tools/smoke_runner.tscn > smoke.log 2>&1
+          timeout 90s godot --headless --path "${GODOT_PROJECT_DIR}" --quit-after 60 res://tools/smoke_runner.tscn > smoke.log 2>&1
           EXIT_CODE=$?
           set -e
           cat smoke.log
-          if [ "$EXIT_CODE" -ne 0 ]; then
+          if [ "$EXIT_CODE" -ne 0 ] || ! grep -q "\[smoke_runner\] PASS" smoke.log; then
             ERR_TAIL=$(tail -n 20 smoke.log | tr '\n' ' ')
-            echo "::error::smoke_runner.tscn exited with ${EXIT_CODE}: ${ERR_TAIL}"
-            exit "$EXIT_CODE"
+            echo "::error::smoke_runner.tscn failed (exit ${EXIT_CODE}): ${ERR_TAIL}"
+            exit 1
           fi
 
       - name: Configure Godot Android SDK & Keystore
