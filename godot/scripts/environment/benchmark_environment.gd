@@ -356,7 +356,7 @@ func _build_anime_world_dressing(root_node: Node) -> void:
 				dressing.add_child(fence)
 
 	# 6. Physical Anime Lantern Posts at every OmniLight3D in Lanterns group
-	var lanterns_root: Node = get_node_or_null(lanterns_group_path)
+	var lanterns_root: Node = get_node_or_null(lanterns_group_path) if not lanterns_group_path.is_empty() else null
 	if lanterns_root != null:
 		var iron_mat: ShaderMaterial = _make_world_mat(
 			_safe_tex("res://assets/textures/outfits/metal_forged_iron.png"),
@@ -527,7 +527,7 @@ func _build_arc2_tourney_dressing(dressing: Node3D, bark_mat: Material, canopy_m
 		_spawn_stylized_tree(dressing, tpos, bark_mat, canopy_mat)
 
 	# Iron Tourney Braziers at every OmniLight3D in Lanterns group
-	var lanterns_root: Node = get_node_or_null(lanterns_group_path)
+	var lanterns_root: Node = get_node_or_null(lanterns_group_path) if not lanterns_group_path.is_empty() else null
 	if lanterns_root != null:
 		var iron_mat: ShaderMaterial = _make_world_mat(
 			_safe_tex("res://assets/textures/outfits/metal_forged_iron.png"),
@@ -579,13 +579,13 @@ func apply_preset(preset_id: String) -> void:
 	var cfg: Dictionary = presets.get(preset_id, {}) as Dictionary
 	GameState.active_lighting_preset = preset_id
 
-	var sun: DirectionalLight3D = get_node_or_null(sun_path) as DirectionalLight3D
+	var sun: DirectionalLight3D = (get_node_or_null(sun_path) as DirectionalLight3D) if not sun_path.is_empty() else null
 	if sun != null:
 		sun.light_energy = maxf(0.85, float(cfg.get("sun_energy", 1.0)))
 		sun.light_color = Color.html(String(cfg.get("sun_color", "#ffffff")))
 		sun.rotation_degrees.x = float(cfg.get("sun_pitch_deg", -45.0))
 
-	var world_env: WorldEnvironment = get_node_or_null(world_env_path) as WorldEnvironment
+	var world_env: WorldEnvironment = (get_node_or_null(world_env_path) as WorldEnvironment) if not world_env_path.is_empty() else null
 	if world_env != null and world_env.environment != null:
 		var env: Environment = world_env.environment
 		env.ambient_light_color = Color.html(String(cfg.get("ambient_color", "#6e829c")))
@@ -613,13 +613,13 @@ func apply_preset(preset_id: String) -> void:
 			env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 			env.ambient_light_sky_contribution = 0.55
 
-	var rain: GPUParticles3D = get_node_or_null(rain_particles_path) as GPUParticles3D
+	var rain: GPUParticles3D = (get_node_or_null(rain_particles_path) as GPUParticles3D) if not rain_particles_path.is_empty() else null
 	if rain != null:
 		rain.emitting = bool(cfg.get("rain_active", false))
 		rain.visible = rain.emitting
 
 	var lantern_energy: float = float(cfg.get("lantern_energy", 0.0))
-	var lanterns_root: Node = get_node_or_null(lanterns_group_path)
+	var lanterns_root: Node = get_node_or_null(lanterns_group_path) if not lanterns_group_path.is_empty() else null
 	if lanterns_root != null:
 		for child: Node in lanterns_root.get_children():
 			if child is OmniLight3D:

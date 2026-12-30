@@ -77,8 +77,11 @@ jobs:
           set -e
           cat smoke.log
           if [ "$EXIT_CODE" -ne 0 ] || ! grep -q "\[smoke_runner\] PASS" smoke.log; then
-            ERR_TAIL=$(tail -n 40 smoke.log | tr '\n' ' ')
-            echo "::error::smoke_runner.tscn failed (exit ${EXIT_CODE}): ${ERR_TAIL}"
+            ERR_LINES=$(grep -E "\[FAIL\]|ERROR:|Parse Error|Script error|\[smoke_runner\] FAIL" smoke.log | tail -n 25 | tr '\n' ' ')
+            if [ -z "$ERR_LINES" ]; then
+              ERR_LINES=$(tail -n 30 smoke.log | tr '\n' ' ')
+            fi
+            echo "::error::smoke_runner.tscn failed (exit ${EXIT_CODE}): ${ERR_LINES}"
             exit 1
           fi
 

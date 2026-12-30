@@ -159,3 +159,65 @@ test('Arc 5 Crown choice provides 3 distinct endings', () => {
   assert.deepEqual(endingIds, ['unwritten_dawn', 'gravediggers_crown', 'autumn_candle']);
 });
 
+function parseTscnNodeTree(scenePath) {
+  const text = fs.readFileSync(scenePath, 'utf8');
+  const extMap = new Map();
+  for (const m of text.matchAll(/^\[ext_resource\s+([^\]]+)\]/gm)) {
+    const idM = m[1].match(/id="([^"]+)"/);
+    const pathM = m[1].match(/path="res:\/\/([^"]+)"/);
+    if (idM && pathM) extMap.set(idM[1], pathM[1]);
+  }
+  const nodes = new Map();
+  for (const m of text.matchAll(/^\[node\s+([^\]]+)\]/gm)) {
+    const nameM = m[1].match(/name="([^"]+)"/);
+    const parentM = m[1].match(/parent="([^"]*)"/);
+    const instM = m[1].match(/instance=ExtResource\("([^"]+)"\)/);
+    if (!nameM) continue;
+    const key = !parentM ? '' : (parentM[1] === '.' ? nameM[1] : `${parentM[1]}/${nameM[1]}`);
+    nodes.set(key, instM ? instM[1] : null);
+  }
+  const expanded = new Set(nodes.keys());
+  for (const [nodePath, instId] of nodes.entries()) {
+    if (!instId || !extMap.has(instId)) continue;
+    const subRel = extMap.get(instId);
+    if (!subRel.endsWith('.tscn')) continue;
+    const subTree = parseTscnNodeTree(path.join(ROOT, 'godot', subRel));
+    for (const sp of subTree) {
+      if (sp) expanded.add(nodePath ? `${nodePath}/${sp}` : sp);
+    }
+  }
+  return expanded;
+}
+
+test('Smoke runner get_node_or_null paths match actual .tscn node trees', () => {
+  const smokeGd = fs.readFileSync(path.join(ROOT, 'godot', 'tools', 'smoke_runner.gd'), 'utf8');
+  const varToScene = {
+    title_inst: path.join(ROOT, 'godot', 'scenes', 'ui', 'title_screen.tscn'),
+    arc1_inst: path.join(ROOT, 'godot', 'scenes', 'arc1', 'gallowmere_arc1.tscn'),
+    arc2_inst: path.join(ROOT, 'godot', 'scenes', 'arc2', 'ducal_marches_arc2.tscn'),
+    arc3_inst: path.join(ROOT, 'godot', 'scenes', 'arc3', 'vaunt_capital_arc3.tscn'),
+    arc4_inst: path.join(ROOT, 'godot', 'scenes', 'arc4', 'shattered_register_arc4.tscn'),
+    arc5_inst: path.join(ROOT, 'godot', 'scenes', 'arc5', 'eclipse_spire_arc5.tscn'),
+    hud: path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'),
+    hud2: path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'),
+    hud3: path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'),
+    hud5: path.join(ROOT, 'godot', 'scenes', 'ui', 'touch_hud.tscn'),
+  };
+  const expectedMissing = new Set(['Enemies/SerAldric', 'Enemies/LadyIsoldeVael']);
+  const treeCache = new Map();
+  for (const [k, sc] of Object.entries(varToScene)) {
+    treeCache.set(k, parseTscnNodeTree(sc));
+  }
+  const missing = [];
+  for (const m of smokeGd.matchAll(/(\w+)\.get_node_or_null\("([^"]+)"\)/g)) {
+    const [, varName, nodePath] = m;
+    assert.ok(treeCache.has(varName), `Unmapped smoke_runner var: ${varName}`);
+    if (expectedMissing.has(nodePath)) continue;
+    if (!treeCache.get(varName).has(nodePath)) {
+      missing.push(`${varName}.get_node_or_null("${nodePath}")`);
+    }
+  }
+  assert.deepEqual(missing, [], `Missing scene nodes referenced by smoke_runner.gd: ${missing.join(', ')}`);
+});
+
+

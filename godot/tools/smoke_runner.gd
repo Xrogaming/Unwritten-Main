@@ -265,7 +265,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		var hud3: CanvasLayer = arc3_inst.get_node_or_null("TouchHUD") as CanvasLayer
-		var enemy_box3: Control = hud3.get_node_or_null("TopCenter/EnemyBox") as Control
+		var enemy_box3: Control = hud3.get_node_or_null("TopCenter/EnemyBox") as Control if hud3 != null else null
 		ok = _check(enemy_box3 != null and not enemy_box3.visible, "Enemy bar hidden at Arc 3 open") and ok
 		var vesper_node: Node = arc3_inst.get_node_or_null("Enemies/HighInquisitorVesper")
 		ok = _check(vesper_node != null, "High Inquisitor Vesper present in Arc 3") and ok
@@ -287,7 +287,7 @@ func _ready() -> void:
 		add_child(arc4_inst)
 		await get_tree().process_frame
 		await get_tree().process_frame
-		var aldric_node: Node = arc4_inst.get_node_or_null("Enemies/KingAldric")
+		var aldric_node: Node = arc4_inst.get_node_or_null("Enemies/KingAldricIV")
 		ok = _check(aldric_node != null, "King Aldric IV present in Arc 4") and ok
 		if aldric_node != null:
 			aldric_node.load_enemy_config("boss_king_aldric")
@@ -316,10 +316,11 @@ func _ready() -> void:
 			varek_node.receive_rook_hit(650, 120.0, false)
 			ok = _check(int(varek_node.get("phase")) == 2, "Lord Regent Varek enters Phase 2") and ok
 		var hud5: CanvasLayer = arc5_inst.get_node_or_null("TouchHUD") as CanvasLayer
-		var ending_ov: Control = hud5.get_node_or_null("EndingOverlay") as Control
+		var ending_ov: Control = hud5.get_node_or_null("EndingOverlay") as Control if hud5 != null else null
 		ok = _check(ending_ov != null, "EndingOverlay exists on TouchHUD") and ok
-		hud5.show_ending_screen("Ending I — The Unwritten Dawn", "Smoke epilogue.")
-		ok = _check(ending_ov.visible and get_tree().paused == true, "EndingOverlay shows and pauses game tree") and ok
+		if hud5 != null and ending_ov != null:
+			hud5.show_ending_screen("Ending I — The Unwritten Dawn", "Smoke epilogue.")
+			ok = _check(ending_ov.visible and get_tree().paused == true, "EndingOverlay shows and pauses game tree") and ok
 		get_tree().paused = false
 		arc5_inst.queue_free()
 		await get_tree().process_frame
