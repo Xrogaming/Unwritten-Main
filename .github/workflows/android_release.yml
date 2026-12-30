@@ -119,21 +119,45 @@ jobs:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           mkdir -p "${{ github.workspace }}/build/android"
-          sed -i "s|__RELEASE_KEYSTORE_PATH__|${HOME}/.android/release.keystore|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
-          sed -i "s|__RELEASE_KEYSTORE_USER__|${KEY_ALIAS:-unwritten}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
-          sed -i "s|__RELEASE_KEYSTORE_PASS__|${KEYSTORE_PASSWORD:-android}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
-          godot --headless --path "${GODOT_PROJECT_DIR}" --export-release "Android" "${{ github.workspace }}/build/android/${APK_NAME}"
+          KS_PATH="${HOME}/.android/release.keystore"
+          KS_USER="${KEY_ALIAS:-unwritten}"
+          KS_PASS="${KEYSTORE_PASSWORD:-android}"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="${KS_PATH}"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="${KS_USER}"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="${KS_PASS}"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="${KS_PATH}"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER="${KS_USER}"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="${KS_PASS}"
+
+          sed -i "s|__RELEASE_KEYSTORE_PATH__|${KS_PATH}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
+          sed -i "s|__RELEASE_KEYSTORE_USER__|${KS_USER}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
+          sed -i "s|__RELEASE_KEYSTORE_PASS__|${KS_PASS}|g" "${GODOT_PROJECT_DIR}/export_presets.cfg"
+
+          set +e
+          timeout 180s godot --headless --verbose --path "${GODOT_PROJECT_DIR}" --export-release "Android" "${{ github.workspace }}/build/android/${APK_NAME}" > export.log 2>&1
+          EXIT_CODE=$?
+          set -e
+          cat export.log
+
+          if [ "$EXIT_CODE" -ne 0 ] || [ ! -s "${{ github.workspace }}/build/android/${APK_NAME}" ]; then
+            ERR_TAIL=$(tail -n 25 export.log | tr '\n' ' ')
+            echo "::error::Android APK export failed (exit ${EXIT_CODE}): ${ERR_TAIL}"
+            exit 1
+          fi
+          ls -lh "${{ github.workspace }}/build/android/${APK_NAME}"
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: unwritten-android-apk
-          path: "build/android/${APK_NAME}"
+          path: build/android/${{ env.APK_NAME }}
+          if-no-files-found: error
 
-      - name: Publish GitHub Release (on Tag or Manual Tag Input)
-        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != ''
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event.inputs.release_tag || github.ref_name }}
-          files: "build/android/${APK_NAME}"
+          tag_name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('build-{0}', github.run_number) }}
+          name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('Unwritten Step 1 (Build {0})', github.run_number) }}
+          files: build/android/${{ env.APK_NAME }}
+          fail_on_unmatched_files: true
           generate_release_notes: true
