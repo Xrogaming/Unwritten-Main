@@ -68,23 +68,16 @@ jobs:
         run: |
           godot --headless --path "${GODOT_PROJECT_DIR}" --import
 
-      - name: Validate Godot Data (GDScript)
+      - name: Step 1 Headless Data & Smoke Playthrough
         run: |
-          godot --headless --path "${GODOT_PROJECT_DIR}" --script res://tools/validate_data.gd 2>&1 | tee validate.log
-          EXIT_CODE=${PIPESTATUS[0]}
+          set +e
+          godot --headless --path "${GODOT_PROJECT_DIR}" --scene res://tools/smoke_runner.tscn > smoke.log 2>&1
+          EXIT_CODE=$?
+          set -e
+          cat smoke.log
           if [ "$EXIT_CODE" -ne 0 ]; then
-            echo "::error::validate_data.gd exited with ${EXIT_CODE}"
-            tail -n 30 validate.log
-            exit "$EXIT_CODE"
-          fi
-
-      - name: Step 1 Headless Smoke Playthrough
-        run: |
-          godot --headless --path "${GODOT_PROJECT_DIR}" --scene res://tools/smoke_runner.tscn 2>&1 | tee smoke.log
-          EXIT_CODE=${PIPESTATUS[0]}
-          if [ "$EXIT_CODE" -ne 0 ]; then
-            echo "::error::smoke_runner.tscn exited with ${EXIT_CODE}"
-            tail -n 40 smoke.log
+            ERR_TAIL=$(tail -n 20 smoke.log | tr '\n' ' ')
+            echo "::error::smoke_runner.tscn exited with ${EXIT_CODE}: ${ERR_TAIL}"
             exit "$EXIT_CODE"
           fi
 

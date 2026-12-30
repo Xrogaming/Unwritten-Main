@@ -8,7 +8,7 @@ const CombatMathScript := preload("res://scripts/combat/combat_math.gd")
 
 func _ready() -> void:
 	print("[smoke_runner] Starting Step 1 headless playthrough verification...")
-	var ok := true
+	var ok := _validate_all_json_folders()
 
 	var rook_json: Dictionary = DataRegistry.get_character("rook_halden")
 	var enemy_json: Dictionary = DataRegistry.get_enemy("harrow_warden_scout")
@@ -76,3 +76,38 @@ func _check(cond: bool, label: String) -> bool:
 	else:
 		push_error("  [FAIL] " + label)
 	return cond
+
+
+func _validate_all_json_folders() -> bool:
+	var all_ok := true
+	var folders := [
+		"res://data/characters",
+		"res://data/enemies",
+		"res://data/areas",
+		"res://data/quests",
+		"res://data/dialogue",
+	]
+	for folder in folders:
+		var dir := DirAccess.open(folder)
+		if dir == null:
+			push_error("  [FAIL] Missing data folder: " + folder)
+			all_ok = false
+			continue
+		dir.list_dir_begin()
+		var fname := dir.get_next()
+		while fname != "":
+			if not dir.current_is_dir() and fname.ends_with(".json"):
+				var path := folder.path_join(fname)
+				var f := FileAccess.open(path, FileAccess.READ)
+				if f == null:
+					push_error("  [FAIL] Cannot read: " + path)
+					all_ok = false
+				else:
+					var parsed = JSON.parse_string(f.get_as_text())
+					f.close()
+					if not (parsed is Dictionary) or not parsed.has("id"):
+						push_error("  [FAIL] Invalid JSON or missing id: " + path)
+						all_ok = false
+			fname = dir.get_next()
+		dir.list_dir_end()
+	return _check(all_ok, "All JSON data folders parsed with valid IDs")
