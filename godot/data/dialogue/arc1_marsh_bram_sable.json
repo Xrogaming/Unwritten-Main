@@ -1,0 +1,22 @@
+{
+  "id": "arc1_marsh_bram_sable",
+  "title": "Gallowmere Fen — Bram & Sable",
+  "lines": [
+    {
+      "speaker": "Sable",
+      "text": "Easy with that spade, ash-boy. Struck from the Register for a loaf of bread, and I still know better than setting marsh reeds on fire."
+    },
+    {
+      "speaker": "Brother Bram Oake",
+      "text": "You lit black-gold flame in front of Cassian Veyre? God help us... Sit by the brazier, Rook. Cool that Overburn before it chars every name you remember."
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "They took Lise to Vaunt. Tell me how a dead man gets inside the capital walls."
+    },
+    {
+      "speaker": "Sable",
+      "text": "You don't sneak in as a gravedigger. Bram still keeps the Register ink—we forge you a minor noble's name and march straight into the Grand Tourney."
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "arc1_q3_grave_echo_father",
+  "title": "The Spade Takes Fire",
+  "arc": 1,
+  "order": 3,
+  "region": "gallowmere_arc1",
+  "estimated_minutes": 75,
+  "real_minutes": null,
+  "dialogue_id": "arc1_fathers_stand",
+  "steps": [
+    {
+      "id": "enter_graveyard",
+      "objective": "Meet Thomas Halden at Gallowmere Graveyard before Cassian arrives.",
+      "trigger_type": "interact",
+      "target_id": "npc_father",
+      "dialogue_id": "arc1_fathers_stand"
+    },
+    {
+      "id": "read_grave_echo",
+      "objective": "Use Echo Sight at the fresh plot to replay Thomas's Grave Echo & awaken Buried Hands.",
+      "trigger_type": "echo",
+      "target_id": "echo_thomas_lantern",
+      "unlock_skill": "gravefire_buried_hands"
+    }
+  ],
+  "rewards": {
+    "station_delta": 0,
+    "legend_delta": 20,
+    "skill_points": 1
+  }
+}

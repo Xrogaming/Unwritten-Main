@@ -1,0 +1,36 @@
+{
+  "id": "arc1_q1_parish_parley",
+  "title": "The Clearing Order",
+  "arc": 1,
+  "order": 1,
+  "region": "gallowmere_arc1",
+  "estimated_minutes": 45,
+  "real_minutes": null,
+  "dialogue_id": "arc1_parish_lise",
+  "steps": [
+    {
+      "id": "speak_lise",
+      "objective": "Speak with Lise near the cottage on Old Parish Row.",
+      "trigger_type": "interact",
+      "target_id": "npc_lise",
+      "dialogue_id": "arc1_parish_lise"
+    },
+    {
+      "id": "inspect_parish_ledger",
+      "objective": "Examine the Gallowmere Parish Book beside the shrine arch.",
+      "trigger_type": "clue",
+      "target_id": "clue_missing_name"
+    },
+    {
+      "id": "drive_off_bailiff",
+      "objective": "Defeat the House Harrow Bailiff threatening the outer stones.",
+      "enemy_id": "harrow_warden_scout",
+      "trigger_type": "enemy_defeated"
+    }
+  ],
+  "rewards": {
+    "station_delta": -4,
+    "legend_delta": 15,
+    "skill_points": 1
+  }
+}

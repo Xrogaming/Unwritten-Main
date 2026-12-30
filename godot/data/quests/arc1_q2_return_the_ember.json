@@ -1,0 +1,30 @@
+{
+  "id": "arc1_q2_return_the_ember",
+  "title": "Return the Ember",
+  "arc": 1,
+  "order": 2,
+  "region": "gallowmere_arc1",
+  "estimated_minutes": 70,
+  "real_minutes": null,
+  "dialogue_id": "arc1_warden_camp",
+  "steps": [
+    {
+      "id": "reach_tithe_shrine",
+      "objective": "Cross to the Parish Tithe Shrine in the west lane.",
+      "trigger_type": "interact",
+      "target_id": "shrine_warden_bell",
+      "dialogue_id": "arc1_warden_camp"
+    },
+    {
+      "id": "defeat_warden_captain",
+      "objective": "Defeat the Harrow Tithe-Warden to free Gallowmere's Ember share.",
+      "enemy_id": "harrow_warden_captain",
+      "trigger_type": "enemy_defeated"
+    }
+  ],
+  "rewards": {
+    "station_delta": -6,
+    "legend_delta": 25,
+    "skill_points": 1
+  }
+}

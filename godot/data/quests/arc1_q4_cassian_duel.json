@@ -1,0 +1,30 @@
+{
+  "id": "arc1_q4_cassian_duel",
+  "title": "Steel Meets Iron",
+  "arc": 1,
+  "order": 4,
+  "region": "gallowmere_arc1",
+  "estimated_minutes": 85,
+  "real_minutes": null,
+  "dialogue_id": "arc1_cassian_duel",
+  "steps": [
+    {
+      "id": "confront_cassian",
+      "objective": "Face Lord Cassian Veyre among the tombstones.",
+      "trigger_type": "interact",
+      "target_id": "npc_cassian",
+      "dialogue_id": "arc1_cassian_duel"
+    },
+    {
+      "id": "duel_cassian",
+      "objective": "Survive and break Lord Cassian Veyre in a two-phase duel.",
+      "enemy_id": "boss_cassian_veyre",
+      "trigger_type": "enemy_defeated"
+    }
+  ],
+  "rewards": {
+    "station_delta": 5,
+    "legend_delta": 35,
+    "skill_points": 2
+  }
+}

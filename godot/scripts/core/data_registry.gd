@@ -1,13 +1,14 @@
 extends Node
 
 # Central JSON data loader for Unwritten: The Gravedigger's Crown.
-# Keeps characters, enemies, areas, quests, and dialogue purely data-driven.
+# Keeps characters, enemies, areas, quests, dialogue, and skill trees purely data-driven.
 
 var characters: Dictionary = {}
 var enemies: Dictionary = {}
 var areas: Dictionary = {}
 var quests: Dictionary = {}
 var dialogues: Dictionary = {}
+var skills: Dictionary = {}
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func reload_all() -> void:
 	areas = _load_category("res://data/areas", m_dict.get("areas", []))
 	quests = _load_category("res://data/quests", m_dict.get("quests", []))
 	dialogues = _load_category("res://data/dialogue", m_dict.get("dialogue", []))
+	skills = _load_category("res://data/skills", m_dict.get("skills", []))
 
 
 func _load_category(dir_path: String, manifest_paths: Array) -> Dictionary:
@@ -29,16 +31,16 @@ func _load_category(dir_path: String, manifest_paths: Array) -> Dictionary:
 	var dir := DirAccess.open(dir_path)
 	if dir != null:
 		dir.list_dir_begin()
-		var file_name := dir.get_next()
+		var file_name: String = dir.get_next()
 		while file_name != "":
 			if not dir.current_is_dir() and file_name.ends_with(".json"):
-				var full_path := dir_path.path_join(file_name)
+				var full_path: String = dir_path.path_join(file_name)
 				_register_json_entry(full_path, result)
 			file_name = dir.get_next()
 		dir.list_dir_end()
 
 	if result.is_empty():
-		for path_var in manifest_paths:
+		for path_var: Variant in manifest_paths:
 			_register_json_entry(String(path_var), result)
 	return result
 
@@ -56,10 +58,10 @@ func _read_json_file(path: String) -> Variant:
 	if f == null:
 		push_error("DataRegistry: cannot open " + path)
 		return null
-	var text := f.get_as_text()
+	var text: String = f.get_as_text()
 	f.close()
 	var json := JSON.new()
-	var err := json.parse(text)
+	var err: Error = json.parse(text)
 	if err != OK:
 		push_error("DataRegistry: JSON parse error in %s at line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
 		return null
@@ -84,3 +86,7 @@ func get_quest(id: String) -> Dictionary:
 
 func get_dialogue(id: String) -> Dictionary:
 	return dialogues.get(id, {})
+
+
+func get_skill_tree(id: String) -> Dictionary:
+	return skills.get(id, {})

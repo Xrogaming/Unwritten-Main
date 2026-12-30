@@ -44,8 +44,27 @@ export function validateGameData() {
   const areas = loadCategory('areas');
   const quests = loadCategory('quests');
   const dialogues = loadCategory('dialogue');
+  const skills = loadCategory('skills');
 
   const errors = [];
+  const skillNodeIds = new Set();
+
+  for (const [id, { data }] of skills) {
+    if (!data.branches || typeof data.branches !== 'object') {
+      errors.push(`Skill tree '${id}' missing branches`);
+      continue;
+    }
+    for (const [bKey, branch] of Object.entries(data.branches)) {
+      if (!Array.isArray(branch.nodes) || branch.nodes.length === 0) {
+        errors.push(`Skill tree '${id}' branch '${bKey}' has no nodes`);
+        continue;
+      }
+      for (const n of branch.nodes) {
+        if (!n.id) errors.push(`Skill node in '${bKey}' missing id`);
+        else skillNodeIds.add(n.id);
+      }
+    }
+  }
 
   for (const [id, { data }] of characters) {
     if (!data.stances || !data.stances.digger || !data.stances.knight || !data.stances.cinder) {
@@ -90,6 +109,28 @@ export function validateGameData() {
       if (step.enemy_id && !enemies.has(step.enemy_id)) {
         errors.push(`Quest '${id}' step '${step.id}' references unknown enemy '${step.enemy_id}'`);
       }
+      if (step.dialogue_id && !dialogues.has(step.dialogue_id)) {
+        errors.push(`Quest '${id}' step '${step.id}' references unknown dialogue '${step.dialogue_id}'`);
+      }
+      if (step.unlock_skill && !skillNodeIds.has(step.unlock_skill)) {
+        errors.push(`Quest '${id}' step '${step.id}' references unknown skill '${step.unlock_skill}'`);
+      }
+    }
+  }
+
+  // Verify manifest lists every data file
+  const manifestPath = path.join(GODOT_DIR, 'data', 'manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    errors.push('Missing godot/data/manifest.json');
+  } else {
+    const manifest = readJson(manifestPath);
+    for (const cat of ['characters', 'enemies', 'areas', 'quests', 'dialogue', 'skills']) {
+      const list = manifest[cat] ?? [];
+      for (const resPath of list) {
+        if (!resExists(resPath)) {
+          errors.push(`Manifest entry missing on disk: ${resPath}`);
+        }
+      }
     }
   }
 
@@ -101,6 +142,7 @@ export function validateGameData() {
       areas: areas.size,
       quests: quests.size,
       dialogues: dialogues.size,
+      skills: skills.size,
     },
     errors,
   };

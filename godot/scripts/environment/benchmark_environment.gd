@@ -3,6 +3,7 @@ extends Node
 # Switches Step 1 Gallowmere benchmark lighting between Noon Sun, Rain, and Candlelight Night,
 # synchronizing sun, fog, lanterns, rain particles, and cel/world shader wetness uniforms.
 
+@export var area_id: String = "gallowmere_street_01"
 @export var sun_path: NodePath
 @export var world_env_path: NodePath
 @export var rain_particles_path: NodePath
@@ -14,7 +15,9 @@ var _preset_index: int = 1
 
 
 func _ready() -> void:
-	_area_data = DataRegistry.get_area("gallowmere_street_01")
+	_area_data = DataRegistry.get_area(area_id)
+	if _area_data.is_empty():
+		_area_data = DataRegistry.get_area("gallowmere_street_01")
 	apply_preset("rain")
 
 

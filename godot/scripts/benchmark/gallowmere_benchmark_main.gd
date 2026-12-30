@@ -50,7 +50,7 @@ func _on_advance_dialogue() -> void:
 		bailiff.begin_duel()
 
 
-func _on_bailiff_defeated() -> void:
+func _on_bailiff_defeated(_enemy_id: String = "") -> void:
 	var rewards: Dictionary = DataRegistry.get_enemy("harrow_warden_scout").get("rewards", {})
 	GameState.adjust_meters(
 		int(rewards.get("station_delta", -5)),

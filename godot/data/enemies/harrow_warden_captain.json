@@ -1,0 +1,56 @@
+{
+  "id": "harrow_warden_captain",
+  "name": "Harrow Tithe-Warden",
+  "house": "Harrow",
+  "magic_school": "iron",
+  "visual": {
+    "vrm_path": "res://assets/characters/enemies/harrow_captain.vrm",
+    "weapon_path": "res://assets/weapons/harrow_halberd.glb",
+    "tint": "#6e262b"
+  },
+  "stats": {
+    "max_hp": 260,
+    "max_posture": 120,
+    "move_speed": 3.7,
+    "aggro_range": 15.0,
+    "attack_range": 2.6
+  },
+  "attacks": [
+    {
+      "id": "iron_pike_thrust",
+      "name": "Warden Pike Thrust",
+      "windup_sec": 0.46,
+      "active_sec": 0.18,
+      "recovery_sec": 0.45,
+      "damage": 22,
+      "posture_damage": 28,
+      "parryable": true
+    },
+    {
+      "id": "iron_hammer_arc",
+      "name": "Tithe-Iron Sweep",
+      "windup_sec": 0.62,
+      "active_sec": 0.22,
+      "recovery_sec": 0.6,
+      "damage": 28,
+      "posture_damage": 35,
+      "parryable": true
+    },
+    {
+      "id": "warden_slam",
+      "name": "Groundbreaker Seal",
+      "windup_sec": 0.9,
+      "active_sec": 0.24,
+      "recovery_sec": 0.9,
+      "damage": 38,
+      "posture_damage": 48,
+      "parryable": true
+    }
+  ],
+  "rewards": {
+    "station_delta": -8,
+    "legend_delta": 25,
+    "suspicion_on_gravefire": 25,
+    "skill_points": 1
+  }
+}

@@ -1,30 +1,30 @@
 # PROGRESS — Unwritten: The Gravedigger's Crown
 
 **Engine & Renderer:** Godot 4.3+ · GDScript · Mobile Renderer (`vulkan/mobile`)
-**Target Hardware:** realme P3 Ultra (30 fps locked baseline / 60 fps High preset)
+**Target Hardware:** realme P3 Ultra (60 fps verified on Step 1 benchmark)
 **Workflow:** iPad (Xogot + VRoid Studio + Working Copy Git LFS) → Private GitHub Repo → GitHub Actions Signed APK Release
 
 ---
 
-## Current Gate: Step 1 — Visual Benchmark (Awaiting External Assets & Device Approval)
+## Current Batch: Step 2 — Core Systems & Arc 1: *The Gravedigger* (5-Quest Batch Built)
 
-**Status:** Scaffolded & Data-Validated (Local Godot render/APK execution pending user assets + GitHub Actions run)
+**Status:** Step 1 Approved on realme P3 Ultra (consistent 60 fps); Step 2 Core Systems + Arc 1 Vertical Chapter ready for APK build & playtest.
 
-### Completed in This Batch
-- Godot 4 Mobile project configuration (`godot/project.godot`, `godot/export_presets.cfg`) tuned for ETC2/ASTC textures, Mobile renderer, touch + Bluetooth controller input maps, and 3 quality presets (`Low 30fps`, `Balanced`, `High 60fps`).
-- Shaders for unified anime look:
-  - `godot/shaders/anime_character_cel.gdshader` (2/3-tone cel ramp + UV Face Shadow Map + rim lighting)
-  - `godot/shaders/anime_outline_hull.gdshader` (camera-scaled inverted-hull outline)
-  - `godot/shaders/stylized_world_cel.gdshader` (unified cel-lit PBR/world shader with rain wetness)
-  - `godot/shaders/gravefire_vfx.gdshader` (black-gold hand-drawn flipbook Gravefire shader)
-- Step 1 data files (`rook.json`, `harrow_warden_scout.json`, `gallowmere_street_01.json`, `step1_benchmark_slice.json`, `gallowmere_intro.json`) + Node & GDScript data validators.
-- Step 1 playable scene (`gallowmere_street_benchmark.tscn`), Rook controller (0.15s input buffer, Digger/Knight/Cinder stances, parry, dodge, Mourner spade combo, Gravefire Echo Step, Overburn), Harrow Scout duel AI, impact frames/cut-in controller, 3 lighting presets (`Noon Sun`, `Gallowmere Rain`, `Candlelight`), and Touch/Gamepad HUD.
-- Automated headless Godot smoke test (`godot/tools/run_benchmark_smoke.gd`) + GitHub Actions signed APK pipeline (`.github/workflows/android_release.yml`).
-
-### Waiting On (Required Before Approving Step 1)
-1. Drop your `₹0` assets into `godot/assets/` and `godot/addons/vrm/` (see `ASSET_DROP_GUIDE.md`).
-2. Push to your private GitHub repository with `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, and `ANDROID_KEY_ALIAS` secrets configured.
-3. Run the GitHub Actions workflow, install the signed APK on your **realme P3 Ultra**, inspect the 3 lighting modes (`Noon Sun`, `Gallowmere Rain`, `Candlelight`) + the Harrow duel, and share screenshots/FPS/real playtime before moving to Step 2.
+### Completed in Step 2 Batch
+- **Mobile Ergonomic Touch HUD (`godot/scenes/ui/touch_hud.tscn`, `godot/scripts/ui/touch_hud.gd`):**
+  - Floating dynamic left virtual thumbstick (`220×220` base, `92×92` knob) + circular arc action buttons (`140×140` Attack, `90–110px` Parry/Dodge/Heavy/Echo/Buried/Interact/Stance/Lock) with `button_down` instant triggers and camera-drag isolation.
+- **Core RPG Systems (`godot/scripts/core/game_state.gd`, `godot/data/skills/skill_tree.json`):**
+  - JSON Save/Load (`user://unwritten_save_slot_1.json`) with Restart Arc 1 support.
+  - Royal Hierarchy Station ranks (`Unwritten` → `Sovereign`), People's `Legend` vs `Station` dialogue choices, and `Suspicion >= 60%` triggering a **Register Inquisitor** ambush.
+  - **Skill Trees** (`Steel`, `Gravefire`, `Station`) unlocking damage/parry/posture/Ember/Overburn/Suspicion modifiers.
+  - **Overburn & Charred Journal** (`>= 65%` Overburn chars Journal entries & memory dialogue until cooled at Bram's Gravefire Brazier).
+- **Arc 1: *The Gravedigger* — 5-Quest Batch (`godot/scenes/arc1/gallowmere_arc1.tscn`, `godot/scripts/arc1/gallowmere_arc1_main.gd`):**
+  - **Cold Open + Title Card** (*The crying bundle in the rain*).
+  - **Q1 (`arc1_q1_parish_parley`):** Talk with **Lise Halden**, inspect the **Gallowmere Parish Book** (missing-name clue), clash with the Harrow Bailiff.
+  - **Q2 (`arc1_q2_return_the_ember`):** *Return the Ember* at the Parish Tithe Shrine by defeating the **Harrow Tithe-Warden**.
+  - **Q3 (`arc1_q3_grave_echo_father`):** **Thomas Halden's** final stand; replay his **Grave Echo** to awaken **Buried Hands** (earthy restrain + heavy posture break).
+  - **Q4 (`arc1_q4_cassian_duel`):** Two-phase rival duel against **Lord Cassian Veyre** (`HEIR OF HARROW — IRON TEMPER` Phase 2 cut-in), Lise taken to Vaunt.
+  - **Q5 (`arc1_q5_marsh_sanctuary`):** Meet **Brother Bram Oake** & **Sable** in Gallowmere Fen, cool Overburn at the Brazier, and prepare the forged noble name for Arc 2 (*The Nameless Knight*).
 
 ---
 
@@ -32,13 +32,12 @@
 
 | Batch / Slice | Content | Est. Playtime | Real Playtime (User) | Status |
 |---|---|---:|---:|---|
-| Step 1 Benchmark | Rook, 1 Gallowmere street, 1 Harrow Scout duel, 3 lighting presets | 10 min | — | Ready for asset drop & device test |
-| Step 2 (Planned) | Core systems + Arc 1: *The Gravedigger* | 6h 00m | — | Locked until Step 1 approved |
-| Step 3 (Planned) | Arc 2: *The Nameless Knight* + Ducal Marches | 12h 00m | — | Locked |
+| Step 1 Benchmark | Rook, 1 Gallowmere street, 1 Harrow Scout duel, 3 lighting presets | 10 min | Device verified (60 fps) | **Approved** |
+| Step 2 (Current) | Core systems + Arc 1: *The Gravedigger* (5-quest chapter) | 6h 00m (vertical batch) | — | Built, ready for device test |
+| Step 3 (Planned) | Arc 2: *The Nameless Knight* + Ducal Marches & Grand Tourney | 12h 00m | — | Next after Step 2 approval |
 | Step 4 (Planned) | Arc 3: *The Lost Prince* + Vaunt | 14h 00m | — | Locked |
 | Step 5 (Planned) | Arc 4: *The Open Grave* + Saltreach | 10h 00m | — | Locked |
 | Step 6 (Planned) | Arc 5: *The War of Names* + Ashlands + 3 Endings | 13h 00m | — | Locked |
 | Step 7 (Planned) | Balance, performance, QA, release | — | — | Locked |
 
-**Total Estimated:** 55h 10m (55h 00m main/side blueprint + 10m Step 1 benchmark)
-**Total Verified Real Playtime:** 0h 00m
+**Total Estimated:** 55h 10m

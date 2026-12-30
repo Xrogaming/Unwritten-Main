@@ -1,0 +1,86 @@
+{
+  "id": "rook_skill_trees",
+  "branches": {
+    "steel": {
+      "label": "Steel",
+      "description": "Grave spade forms, parry precision, and posture-breaking strikes.",
+      "nodes": [
+        {
+          "id": "steel_heavy_edge",
+          "name": "Iron-Shod Edge",
+          "cost": 1,
+          "bonus_damage_mult": 0.15,
+          "description": "+15% Spade damage across all stances."
+        },
+        {
+          "id": "steel_parry_window",
+          "name": "Gravekeeper's Timing",
+          "cost": 1,
+          "bonus_parry_window": 0.06,
+          "description": "Widens timed Parry window by +0.06s and increases counter posture damage."
+        },
+        {
+          "id": "steel_posture_crush",
+          "name": "Turf-Breaker",
+          "cost": 2,
+          "bonus_posture_mult": 0.25,
+          "description": "+25% Posture damage on Heavy and Digger sweeps."
+        }
+      ]
+    },
+    "gravefire": {
+      "label": "Gravefire",
+      "description": "Unstolen black-gold Ember techniques drawn from Rook's un-Named birth.",
+      "nodes": [
+        {
+          "id": "gravefire_buried_hands",
+          "name": "Buried Hands",
+          "cost": 0,
+          "unlocks_skill": "buried_hands",
+          "description": "Unlocked in Arc 1 Quest 3. Earthen ash-arms erupt to restrain enemies and shatter posture."
+        },
+        {
+          "id": "gravefire_ember_well",
+          "name": "Deep Water Table",
+          "cost": 1,
+          "bonus_max_ember": 30.0,
+          "description": "+30 Max Ember and faster passive Ember recovery."
+        },
+        {
+          "id": "gravefire_cool_ash",
+          "name": "Ash Discipline",
+          "cost": 2,
+          "overburn_reduction_mult": 0.25,
+          "description": "Reduces Overburn buildup from Gravefire casts by 25%."
+        }
+      ]
+    },
+    "station": {
+      "label": "Station",
+      "description": "Speech, forged papers, and moving through the Royal Register unnoticed.",
+      "nodes": [
+        {
+          "id": "station_quiet_cast",
+          "name": "Hooded Ember",
+          "cost": 1,
+          "suspicion_reduction_mult": 0.3,
+          "description": "Reduces Suspicion gained from public Gravefire by 30%."
+        },
+        {
+          "id": "station_parish_ears",
+          "name": "Gravedigger's Ledger",
+          "cost": 1,
+          "bonus_legend_gain": 5,
+          "description": "Village rescues and clues grant +5 extra Legend."
+        },
+        {
+          "id": "station_noble_bearing",
+          "name": "Borrowed Crest",
+          "cost": 2,
+          "bonus_station_gain": 5,
+          "description": "Official parlies and duel respect grant +5 extra Station."
+        }
+      ]
+    }
+  }
+}

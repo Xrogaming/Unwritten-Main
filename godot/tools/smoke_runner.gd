@@ -1,48 +1,66 @@
 extends Node
 
-# Headless Step 1 automated playthrough smoke runner.
-# Launched via: godot --headless --path godot res://tools/smoke_runner.tscn
-# Because it launches a .tscn, Godot initializes DataRegistry and GameState autoloads normally.
+# Headless Step 1 + Step 2 (Arc 1) automated verification smoke runner.
+# Launched via: godot --headless --path godot --quit-after 60 res://tools/smoke_runner.tscn
 
 const CombatMathScript := preload("res://scripts/combat/combat_math.gd")
 
 func _ready() -> void:
-	print("[smoke_runner] Starting Step 1 headless playthrough verification...")
-	var ok := _validate_all_json_folders()
+	print("[smoke_runner] Starting Step 1 & Arc 1 headless verification...")
+	var ok: bool = _validate_all_json_folders()
 
 	var rook_json: Dictionary = DataRegistry.get_character("rook_halden")
 	var enemy_json: Dictionary = DataRegistry.get_enemy("harrow_warden_scout")
-	var area_json: Dictionary = DataRegistry.get_area("gallowmere_street_01")
-	var quest_json: Dictionary = DataRegistry.get_quest("step1_benchmark_slice")
+	var cassian_json: Dictionary = DataRegistry.get_enemy("boss_cassian_veyre")
+	var area_json: Dictionary = DataRegistry.get_area("gallowmere_arc1")
+	var quest_json: Dictionary = DataRegistry.get_quest("arc1_q4_cassian_duel")
+	var skill_json: Dictionary = DataRegistry.get_skill_tree("rook_skill_trees")
 
 	ok = _check(rook_json.get("id") == "rook_halden", "Rook data loaded via DataRegistry") and ok
-	ok = _check(enemy_json.get("id") == "harrow_warden_scout", "Enemy data loaded via DataRegistry") and ok
-	ok = _check(area_json.get("lighting_presets", {}).has("rain"), "Gallowmere rain lighting preset exists") and ok
-	ok = _check(int(quest_json.get("estimated_minutes", 0)) > 0, "Step 1 quest playtime estimate exists") and ok
+	ok = _check(enemy_json.get("id") == "harrow_warden_scout", "Harrow Bailiff data loaded") and ok
+	ok = _check(cassian_json.get("id") == "boss_cassian_veyre", "Cassian Boss data loaded") and ok
+	ok = _check(area_json.get("lighting_presets", {}).has("rain"), "Gallowmere Arc 1 rain preset exists") and ok
+	ok = _check(int(quest_json.get("estimated_minutes", 0)) > 0, "Arc 1 Quest 4 playtime estimate exists") and ok
+	ok = _check(skill_json.get("branches", {}).has("gravefire"), "Skill tree branches loaded") and ok
 
 	if ok:
 		var cinder_stance: Dictionary = rook_json["stances"]["cinder"]
-		var heavy_dmg: int = CombatMathScript.compute_attack_damage(26.0, cinder_stance, true, false)
-		ok = _check(heavy_dmg > 26, "Cinder heavy attack scales above base damage") and ok
+		var heavy_dmg: int = CombatMathScript.compute_attack_damage(26.0, cinder_stance, true, false, 0.15)
+		ok = _check(heavy_dmg > 26, "Cinder heavy attack with Steel skill bonus scales cleanly") and ok
 
 		var parry_res: Dictionary = CombatMathScript.evaluate_defend(0.10, 0.22, true, 22, 26.0, cinder_stance)
 		ok = _check(parry_res.get("result") == "parry" and int(parry_res.get("hp_damage", -1)) == 0, "Timed parry negates incoming damage") and ok
 
-		var ob: float = CombatMathScript.compute_overburn_after_cast(0.0, rook_json["gravefire_skills"][0], "cinder")
-		ok = _check(ob > 18.0, "Cinder stance amplifies Gravefire Overburn") and ok
+		var ob: float = CombatMathScript.compute_overburn_after_cast(0.0, rook_json["gravefire_skills"][0], "cinder", 0.25)
+		ok = _check(ob > 10.0 and ob < 20.0, "Ash Discipline reduces Gravefire Overburn buildup") and ok
 
-	var bench_packed := load("res://scenes/benchmark/gallowmere_street_benchmark.tscn") as PackedScene
-	ok = _check(bench_packed != null, "Benchmark scene resource loaded") and ok
+		# Verify GameState hierarchy, skill unlocks, Overburn charring, Suspicion alert, and Save/Load
+		GameState.reset_new_game("user://smoke_test_save.json")
+		ok = _check(GameState.get_station_rank_name() == "Unwritten", "Initial station rank is Unwritten") and ok
+		ok = _check(GameState.unlock_skill("steel_heavy_edge", 1), "Skill unlock spends Skill Point cleanly") and ok
+		GameState.add_overburn(70.0)
+		ok = _check(GameState.is_journal_charred(), "Overburn >= 65 chars Journal") and ok
+		GameState.cool_overburn(70.0)
+		ok = _check(not GameState.is_journal_charred(), "Cooling Overburn restores Journal") and ok
+		GameState.adjust_meters(25, 20, 65)
+		ok = _check(GameState.inquisitor_spawned and GameState.get_station_rank_name() == "Burgher", "Station rank & Suspicion Inquisitor alert trigger") and ok
+		ok = _check(GameState.save_game("user://smoke_test_save.json"), "Save game writes JSON slot") and ok
+		GameState.station = 0
+		ok = _check(GameState.load_game("user://smoke_test_save.json") and GameState.station == 25, "Load game restores saved state") and ok
+		GameState.reset_new_game("user://smoke_test_save.json")
 
-	if ok and bench_packed != null:
-		var bench_inst: Node = bench_packed.instantiate()
-		ok = _check(bench_inst != null, "Benchmark scene instantiated") and ok
-		if bench_inst != null:
-			add_child(bench_inst)
+	# Test Arc 1 Main Scene
+	var arc1_packed: PackedScene = load("res://scenes/arc1/gallowmere_arc1.tscn") as PackedScene
+	ok = _check(arc1_packed != null, "Arc 1 scene resource loaded") and ok
+	if ok and arc1_packed != null:
+		var arc1_inst: Node = arc1_packed.instantiate()
+		ok = _check(arc1_inst != null, "Arc 1 scene instantiated") and ok
+		if arc1_inst != null:
+			add_child(arc1_inst)
 			await get_tree().process_frame
 
-			var env_ctrl: Node = bench_inst.get_node_or_null("BenchmarkEnvironment")
-			ok = _check(env_ctrl != null, "BenchmarkEnvironment node present") and ok
+			var env_ctrl: Node = arc1_inst.get_node_or_null("BenchmarkEnvironment")
+			ok = _check(env_ctrl != null, "Arc 1 BenchmarkEnvironment present") and ok
 			if env_ctrl != null and env_ctrl.has_method("apply_preset"):
 				env_ctrl.apply_preset("noon_sun")
 				ok = _check(GameState.active_lighting_preset == "noon_sun", "Switched lighting to noon_sun") and ok
@@ -51,22 +69,25 @@ func _ready() -> void:
 				env_ctrl.apply_preset("rain")
 				ok = _check(GameState.active_lighting_preset == "rain", "Switched lighting to rain") and ok
 
-			var rook_node: Node = bench_inst.get_node_or_null("Rook")
-			var bailiff_node: Node = bench_inst.get_node_or_null("HarrowBailiff")
-			ok = _check(rook_node != null and bailiff_node != null, "Rook and HarrowBailiff spawned") and ok
-			if rook_node != null and bailiff_node != null:
+			var rook_node: Node = arc1_inst.get_node_or_null("Rook")
+			var cassian_node: Node = arc1_inst.get_node_or_null("Enemies/CassianVeyre")
+			ok = _check(rook_node != null and cassian_node != null, "Rook and CassianVeyre present in Arc 1") and ok
+			if rook_node != null and cassian_node != null:
 				rook_node.cycle_stance()
-				bailiff_node.begin_duel()
-				bailiff_node.receive_rook_hit(40, 95.0, false)
-				ok = _check(bool(bailiff_node.get("is_posture_broken")), "Bailiff posture breaks under heavy posture damage") and ok
+				cassian_node.load_enemy_config("boss_cassian_veyre")
+				cassian_node.begin_duel()
+				cassian_node.apply_buried_hands_restrain(1.5)
+				cassian_node.receive_rook_hit(240, 170.0, false)
+				ok = _check(bool(cassian_node.get("is_posture_broken")), "Cassian posture breaks under heavy posture damage") and ok
+				ok = _check(int(cassian_node.get("phase")) == 2, "Cassian transitions to Phase 2 below 55% HP") and ok
 
-			bench_inst.queue_free()
+			arc1_inst.queue_free()
 
 	if ok:
-		print("[smoke_runner] PASS: All Step 1 data, combat math, lighting presets, and duel flow verified.")
+		print("[smoke_runner] PASS: All Step 1 & Arc 1 data, combat, skills, save/load, and boss checks verified.")
 		get_tree().quit(0)
 	else:
-		push_error("[smoke_runner] FAIL: One or more Step 1 smoke checks failed.")
+		push_error("[smoke_runner] FAIL: One or more smoke checks failed.")
 		get_tree().quit(1)
 
 
@@ -79,13 +100,14 @@ func _check(cond: bool, label: String) -> bool:
 
 
 func _validate_all_json_folders() -> bool:
-	var all_ok := true
+	var all_ok: bool = true
 	var folders: Array[String] = [
 		"res://data/characters",
 		"res://data/enemies",
 		"res://data/areas",
 		"res://data/quests",
 		"res://data/dialogue",
+		"res://data/skills",
 	]
 	for folder: String in folders:
 		var dir := DirAccess.open(folder)
@@ -94,7 +116,7 @@ func _validate_all_json_folders() -> bool:
 			all_ok = false
 			continue
 		dir.list_dir_begin()
-		var fname := dir.get_next()
+		var fname: String = dir.get_next()
 		while fname != "":
 			if not dir.current_is_dir() and fname.ends_with(".json"):
 				var path: String = folder.path_join(fname)

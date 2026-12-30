@@ -2,6 +2,7 @@ extends CharacterBody3D
 
 signal stats_changed(hp: int, max_hp: int, posture: float, max_posture: float, ember: float, max_ember: float, stance_label: String)
 signal enemy_locked(target: Node3D)
+signal interact_requested
 
 @export var impact_controller_path: NodePath
 @export var target_enemy_path: NodePath
@@ -31,6 +32,7 @@ var sprint_speed: float = 7.2
 var dodge_speed: float = 10.5
 var input_buffer_sec: float = 0.15
 var parry_window_sec: float = 0.22
+var movement_frozen: bool = false
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var _buffered_action: String = ""
@@ -52,53 +54,74 @@ func _ready() -> void:
 	max_hp = int(stats.get("max_hp", 120))
 	hp = max_hp
 	max_posture = float(stats.get("max_posture", 100.0))
-	max_ember = float(stats.get("max_ember", 100.0))
-	ember = max_ember
 	move_speed = float(stats.get("move_speed", 4.6))
 	sprint_speed = float(stats.get("sprint_speed", 7.2))
 	dodge_speed = float(stats.get("dodge_speed", 10.5))
 	input_buffer_sec = float(stats.get("input_buffer_sec", 0.15))
-	parry_window_sec = float(stats.get("parry_window_sec", 0.22))
+	_refresh_skill_derived_stats()
+	ember = max_ember
 
+	GameState.skills_changed.connect(_refresh_skill_derived_stats)
 	_try_load_vrm_or_spade()
-	var impact := get_node_or_null(impact_controller_path)
+	var impact: Node = get_node_or_null(impact_controller_path)
 	if impact != null and impact.has_method("register_camera"):
 		impact.register_camera(camera)
 	_emit_stats()
 
 
+func _refresh_skill_derived_stats() -> void:
+	var stats: Dictionary = _data.get("stats", {})
+	parry_window_sec = float(stats.get("parry_window_sec", 0.22)) + GameState.get_skill_bonus("bonus_parry_window", 0.0)
+	max_ember = float(stats.get("max_ember", 100.0)) + GameState.get_skill_bonus("bonus_max_ember", 0.0)
+	ember = minf(ember, max_ember)
+	_emit_stats()
+
+
 func _try_load_vrm_or_spade() -> void:
 	var visual_cfg: Dictionary = _data.get("visual", {})
-	var vrm_path := String(visual_cfg.get("vrm_path", ""))
+	var vrm_path: String = String(visual_cfg.get("vrm_path", ""))
 	if vrm_path != "" and ResourceLoader.exists(vrm_path):
-		var packed := load(vrm_path) as PackedScene
+		var packed: PackedScene = load(vrm_path) as PackedScene
 		if packed != null:
-			var inst := packed.instantiate()
+			var inst: Node = packed.instantiate()
 			visual_root.add_child(inst)
 			if fallback_mesh:
 				fallback_mesh.visible = false
 			_collect_face_materials(inst)
 
-	var weapon_path := String(_data.get("weapon", {}).get("asset_path", ""))
+	var weapon_path: String = String(_data.get("weapon", {}).get("asset_path", ""))
 	if weapon_path != "" and ResourceLoader.exists(weapon_path):
-		var w_packed := load(weapon_path) as PackedScene
+		var w_packed: PackedScene = load(weapon_path) as PackedScene
 		if w_packed != null:
-			var w_inst := w_packed.instantiate()
+			var w_inst: Node = w_packed.instantiate()
 			spade_pivot.add_child(w_inst)
-			var fb_spade := spade_pivot.get_node_or_null("FallbackSpade")
+			var fb_spade: Node = spade_pivot.get_node_or_null("FallbackSpade")
 			if fb_spade:
 				fb_spade.visible = false
 
 
 func _collect_face_materials(node: Node) -> void:
 	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		for i in range(mi.get_surface_override_material_count()):
-			var mat := mi.get_surface_override_material(i)
+		var mi: MeshInstance3D = node as MeshInstance3D
+		for i: int in range(mi.get_surface_override_material_count()):
+			var mat: Material = mi.get_surface_override_material(i)
 			if mat is ShaderMaterial:
 				_face_materials.append(mat as ShaderMaterial)
-	for child in node.get_children():
+	for child: Node in node.get_children():
 		_collect_face_materials(child)
+
+
+func set_target_enemy(enemy_node: Node3D) -> void:
+	if enemy_node == null:
+		target_enemy_path = NodePath("")
+		if _locked_target != null:
+			_locked_target = null
+			emit_signal("enemy_locked", null)
+		return
+	target_enemy_path = get_path_to(enemy_node)
+	if _locked_target != null and not is_instance_valid(_locked_target):
+		_locked_target = null
+		emit_signal("enemy_locked", null)
 
 
 func set_touch_move(vec: Vector2) -> void:
@@ -113,6 +136,8 @@ func rotate_camera_by(delta_look: Vector2) -> void:
 
 
 func queue_action(action_name: String) -> void:
+	if movement_frozen:
+		return
 	_buffered_action = action_name
 	_buffer_timer = input_buffer_sec
 
@@ -129,7 +154,10 @@ func toggle_lock_on() -> void:
 	if _locked_target != null:
 		_locked_target = null
 	else:
-		_locked_target = get_node_or_null(target_enemy_path) as Node3D
+		var cand: Node3D = _find_nearest_active_enemy(18.0)
+		if cand == null:
+			cand = get_node_or_null(target_enemy_path) as Node3D
+		_locked_target = cand
 	emit_signal("enemy_locked", _locked_target)
 
 
@@ -148,7 +176,19 @@ func get_active_stance_data() -> Dictionary:
 	return stances.get(get_active_stance_id(), {})
 
 
+func cool_overburn_at_shrine() -> void:
+	GameState.cool_overburn(100.0)
+	hp = max_hp
+	ember = max_ember
+	posture = 0.0
+	_emit_stats()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact") or event.is_action_pressed("echo_sight"):
+		emit_signal("interact_requested")
+	if movement_frozen:
+		return
 	if event.is_action_pressed("attack_light"):
 		queue_action("attack_light")
 	elif event.is_action_pressed("attack_heavy"):
@@ -171,6 +211,12 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 
+	if movement_frozen:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		move_and_slide()
+		return
+
 	if _parry_elapsed >= 0.0:
 		_parry_elapsed += delta
 
@@ -190,48 +236,50 @@ func _physics_process(delta: float) -> void:
 	else:
 		spade_pivot.rotation_degrees.x = lerpf(spade_pivot.rotation_degrees.x, 15.0, minf(1.0, delta * 12.0))
 
-	# Consume buffered actions when free
 	if _buffered_action != "" and _attack_timer <= 0.05 and not _is_dodging:
-		var act := _buffered_action
+		var act: String = _buffered_action
 		_buffered_action = ""
 		_buffer_timer = 0.0
 		_execute_action(act)
 
-	# Movement
 	if not _is_dodging:
-		var input_dir := Vector2(
+		var input_dir: Vector2 = Vector2(
 			Input.get_action_strength("move_right") - Input.get_action_strength("move_left"),
 			Input.get_action_strength("move_down") - Input.get_action_strength("move_up")
 		)
 		if _touch_move_vec.length() > 0.05:
 			input_dir = _touch_move_vec
 
-		var speed := sprint_speed if input_dir.length() > 0.82 else move_speed
+		var speed: float = sprint_speed if input_dir.length() > 0.82 else move_speed
 		if _is_blocking:
 			speed *= 0.48
 
 		if input_dir.length() > 0.05:
-			var cam_basis := camera_pivot.global_transform.basis
-			var dir := (cam_basis.x * input_dir.x + cam_basis.z * input_dir.y).normalized()
+			var cam_basis: Basis = camera_pivot.global_transform.basis
+			var dir: Vector3 = (cam_basis.x * input_dir.x + cam_basis.z * input_dir.y).normalized()
 			dir.y = 0.0
 			velocity.x = dir.x * speed
 			velocity.z = dir.z * speed
-			var target_angle := atan2(dir.x, dir.z)
+			var target_angle: float = atan2(dir.x, dir.z)
 			visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_angle, minf(1.0, delta * 12.0))
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, speed * 8.0 * delta)
 			velocity.z = move_toward(velocity.z, 0.0, speed * 8.0 * delta)
 
-	if _locked_target != null and is_instance_valid(_locked_target):
-		var to_target := _locked_target.global_position - global_position
-		to_target.y = 0.0
-		if to_target.length() > 0.2:
-			var lock_yaw := atan2(-to_target.x, -to_target.z)
-			camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, lock_yaw, minf(1.0, delta * 7.5))
+	if _locked_target != null:
+		if not is_instance_valid(_locked_target) or int(_locked_target.get("hp")) <= 0:
+			_locked_target = null
+			emit_signal("enemy_locked", null)
+		else:
+			var to_target: Vector3 = _locked_target.global_position - global_position
+			to_target.y = 0.0
+			if to_target.length() > 0.2:
+				var lock_yaw: float = atan2(-to_target.x, -to_target.z)
+				camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, lock_yaw, minf(1.0, delta * 7.5))
 
-	# Regenerate ember slowly outside Overburn lock
 	if ember < max_ember:
-		ember = minf(max_ember, ember + 4.5 * delta)
+		var regen: float = 4.5 + (2.0 if GameState.has_skill("gravefire_ember_well") else 0.0)
+		ember = minf(max_ember, ember + regen * delta)
 	if posture > 0.0 and not _is_blocking:
 		posture = maxf(0.0, posture - 9.0 * delta)
 
@@ -242,9 +290,9 @@ func _physics_process(delta: float) -> void:
 func _sync_head_shader_vectors() -> void:
 	if _face_materials.is_empty():
 		return
-	var fwd := visual_root.global_transform.basis.z
-	var rgt := visual_root.global_transform.basis.x
-	for mat in _face_materials:
+	var fwd: Vector3 = visual_root.global_transform.basis.z
+	var rgt: Vector3 = visual_root.global_transform.basis.x
+	for mat: ShaderMaterial in _face_materials:
 		mat.set_shader_parameter("head_forward", fwd)
 		mat.set_shader_parameter("head_right", rgt)
 
@@ -258,16 +306,34 @@ func _execute_action(action_name: String) -> void:
 		"dodge":
 			_perform_dodge()
 		"gravefire_1":
-			_perform_echo_step()
+			_perform_gravefire_skill(0, false)
+		"gravefire_2":
+			if GameState.has_skill("gravefire_buried_hands"):
+				_perform_gravefire_skill(1, true)
+
+
+func _find_nearest_active_enemy(max_dist: float) -> Node3D:
+	var best: Node3D = null
+	var best_d: float = max_dist
+	for node: Node in get_tree().get_nodes_in_group("harrow_enemies"):
+		if node is Node3D and is_instance_valid(node) and int(node.get("hp")) > 0:
+			var d: float = global_position.distance_to((node as Node3D).global_position)
+			if d < best_d:
+				best_d = d
+				best = node as Node3D
+	if best != null:
+		return best
+	var fallback: Node3D = get_node_or_null(target_enemy_path) as Node3D
+	if fallback != null and is_instance_valid(fallback) and int(fallback.get("hp")) > 0:
+		if global_position.distance_to(fallback.global_position) <= max_dist:
+			return fallback
+	return null
 
 
 func _face_target_if_close() -> void:
 	var target: Node3D = _locked_target
-	if target == null or not is_instance_valid(target):
-		var candidate: Node3D = get_node_or_null(target_enemy_path) as Node3D
-		if candidate != null and is_instance_valid(candidate):
-			if global_position.distance_to(candidate.global_position) <= 4.5:
-				target = candidate
+	if target == null or not is_instance_valid(target) or int(target.get("hp")) <= 0:
+		target = _find_nearest_active_enemy(4.8)
 	if target != null and is_instance_valid(target):
 		var to_enemy: Vector3 = target.global_position - global_position
 		to_enemy.y = 0.0
@@ -278,19 +344,18 @@ func _face_target_if_close() -> void:
 func _collect_melee_targets(max_range: float) -> Array[Node]:
 	var hits: Array[Node] = []
 	for body: Node in attack_hitbox.get_overlapping_bodies():
-		if body.has_method("receive_rook_hit") and not hits.has(body):
+		if body.has_method("receive_rook_hit") and int(body.get("hp")) > 0 and not hits.has(body):
 			hits.append(body)
-	var candidate: Node3D = get_node_or_null(target_enemy_path) as Node3D
-	if candidate != null and is_instance_valid(candidate) and candidate.has_method("receive_rook_hit") and not hits.has(candidate):
+	var candidate: Node3D = _find_nearest_active_enemy(max_range)
+	if candidate != null and candidate.has_method("receive_rook_hit") and not hits.has(candidate):
 		var to_target: Vector3 = candidate.global_position - global_position
 		to_target.y = 0.0
 		var dist: float = to_target.length()
-		if dist <= max_range:
-			var fwd: Vector3 = visual_root.global_transform.basis.z
-			fwd.y = 0.0
-			fwd = fwd.normalized()
-			if dist < 0.35 or fwd.dot(to_target.normalized()) >= 0.25:
-				hits.append(candidate)
+		var fwd: Vector3 = visual_root.global_transform.basis.z
+		fwd.y = 0.0
+		fwd = fwd.normalized()
+		if dist < 0.35 or fwd.dot(to_target.normalized()) >= 0.25:
+			hits.append(candidate)
 	return hits
 
 
@@ -299,17 +364,19 @@ func _perform_spade_attack(is_heavy: bool) -> void:
 	_attack_timer = 0.52 if is_heavy else 0.34
 	_combo_step = (_combo_step + 1) % 3
 	spade_pivot.rotation_degrees.y = -55.0 if _combo_step % 2 == 0 else 55.0
-	var stance_data := get_active_stance_data()
-	var base_dmg := 26.0 if is_heavy else 16.0
-	var base_pos := 28.0 if is_heavy else 15.0
+	var stance_data: Dictionary = get_active_stance_data()
+	var base_dmg: float = 26.0 if is_heavy else 16.0
+	var base_pos: float = 28.0 if is_heavy else 15.0
+	var bonus_dmg: float = GameState.get_skill_bonus("bonus_damage_mult", 0.0)
+	var bonus_pos: float = GameState.get_skill_bonus("bonus_posture_mult", 0.0)
 
-	for body: Node in _collect_melee_targets(2.7):
-		var is_finisher := bool(body.get("is_posture_broken"))
-		var dmg := CombatMath.compute_attack_damage(base_dmg, stance_data, is_heavy, is_finisher)
-		var pos_dmg := CombatMath.compute_posture_damage(base_pos, stance_data, is_heavy)
+	for body: Node in _collect_melee_targets(2.8):
+		var is_finisher: bool = bool(body.get("is_posture_broken"))
+		var dmg: int = CombatMath.compute_attack_damage(base_dmg, stance_data, is_heavy, is_finisher, bonus_dmg)
+		var pos_dmg: float = CombatMath.compute_posture_damage(base_pos, stance_data, is_heavy, bonus_pos)
 		body.receive_rook_hit(dmg, pos_dmg, is_finisher)
 		if is_finisher:
-			var impact := get_node_or_null(impact_controller_path)
+			var impact: Node = get_node_or_null(impact_controller_path)
 			if impact != null and impact.has_method("trigger_finisher_cutin"):
 				impact.trigger_finisher_cutin("MOURNER — GRAVE SPLIT", camera)
 
@@ -317,48 +384,54 @@ func _perform_spade_attack(is_heavy: bool) -> void:
 func _perform_dodge() -> void:
 	_is_dodging = true
 	_dodge_timer = 0.28
-	var fwd := visual_root.global_transform.basis.z.normalized()
+	var fwd: Vector3 = visual_root.global_transform.basis.z.normalized()
 	velocity.x = fwd.x * dodge_speed
 	velocity.z = fwd.z * dodge_speed
 
 
-func _perform_echo_step() -> void:
+func _perform_gravefire_skill(skill_index: int, is_restrain: bool) -> void:
 	var skills: Array = _data.get("gravefire_skills", [])
-	if skills.is_empty():
+	if skill_index < 0 or skill_index >= skills.size():
 		return
-	var skill: Dictionary = skills[0]
-	var cost := float(skill.get("ember_cost", 22))
+	var skill: Dictionary = skills[skill_index]
+	var cost: float = float(skill.get("ember_cost", 22))
 	if ember < cost:
 		return
 
 	_face_target_if_close()
 	ember -= cost
-	var new_ob := CombatMath.compute_overburn_after_cast(GameState.overburn, skill, get_active_stance_id())
+	var ob_red: float = GameState.get_skill_bonus("overburn_reduction_mult", 0.0)
+	var new_ob: float = CombatMath.compute_overburn_after_cast(GameState.overburn, skill, get_active_stance_id(), ob_red)
 	GameState.overburn = new_ob
-	GameState.adjust_meters(0, 0, 10)
-	_perform_dodge()
-	_attack_timer = 0.38
+	GameState.adjust_meters(0, 0, 14 if is_restrain else 10)
+	if not is_restrain:
+		_perform_dodge()
+	_attack_timer = 0.42
 
 	if gravefire_vfx:
 		gravefire_vfx.visible = true
-		get_tree().create_timer(0.45).timeout.connect(func():
+		get_tree().create_timer(0.55).timeout.connect(func():
 			if is_instance_valid(gravefire_vfx):
 				gravefire_vfx.visible = false
 		)
 
-	for body: Node in _collect_melee_targets(3.1):
+	var range_m: float = 4.2 if is_restrain else 3.2
+	for body: Node in _collect_melee_targets(range_m):
 		body.receive_rook_hit(int(skill.get("damage", 32)), float(skill.get("posture_damage", 28)), false)
+		if is_restrain and body.has_method("apply_buried_hands_restrain"):
+			body.apply_buried_hands_restrain(2.2)
 
-	var impact := get_node_or_null(impact_controller_path)
+	var impact: Node = get_node_or_null(impact_controller_path)
 	if impact != null and impact.has_method("trigger_finisher_cutin"):
-		impact.trigger_finisher_cutin("GRAVEFIRE — ECHO STEP", camera)
+		var label: String = "GRAVEFIRE — BURIED HANDS" if is_restrain else "GRAVEFIRE — ECHO STEP"
+		impact.trigger_finisher_cutin(label, camera)
 	_emit_stats()
 
 
 func receive_enemy_attack(damage: int, posture_dmg: float, attacker: Node3D) -> void:
 	if _is_dodging:
 		return
-	var outcome := CombatMath.evaluate_defend(
+	var outcome: Dictionary = CombatMath.evaluate_defend(
 		_parry_elapsed,
 		parry_window_sec,
 		_is_blocking,
@@ -366,9 +439,9 @@ func receive_enemy_attack(damage: int, posture_dmg: float, attacker: Node3D) -> 
 		posture_dmg,
 		get_active_stance_data()
 	)
-	var result := String(outcome["result"])
+	var result: String = String(outcome["result"])
 	if result == "parry":
-		var impact := get_node_or_null(impact_controller_path)
+		var impact: Node = get_node_or_null(impact_controller_path)
 		if impact != null and impact.has_method("trigger_parry_impact"):
 			impact.trigger_parry_impact(camera)
 		if attacker != null and attacker.has_method("receive_parry_recoil"):
@@ -377,11 +450,11 @@ func receive_enemy_attack(damage: int, posture_dmg: float, attacker: Node3D) -> 
 		hp = maxi(0, hp - int(outcome["hp_damage"]))
 		posture = minf(max_posture, posture + float(outcome["self_posture"]))
 		if hp == 0:
-			hp = max_hp # Keep Step 1 benchmark playable without hard lockout
-			GameState.set_objective("Rook recovered. Press Parry on the Bailiff's glowing swing.")
+			hp = max_hp
+			GameState.set_objective("Rook steadied his breath. Time Parry or Dodge on the glowing swing.")
 	_emit_stats()
 
 
 func _emit_stats() -> void:
-	var stance_label := String(get_active_stance_data().get("label", "Digger"))
+	var stance_label: String = String(get_active_stance_data().get("label", "Digger"))
 	emit_signal("stats_changed", hp, max_hp, posture, max_posture, ember, max_ember, stance_label)

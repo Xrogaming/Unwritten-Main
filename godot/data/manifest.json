@@ -1,8 +1,36 @@
 {
   "id": "data_manifest",
-  "characters": ["res://data/characters/rook.json"],
-  "enemies": ["res://data/enemies/harrow_warden_scout.json"],
-  "areas": ["res://data/areas/gallowmere_street_01.json"],
-  "quests": ["res://data/quests/step1_benchmark_slice.json"],
-  "dialogue": ["res://data/dialogue/gallowmere_intro.json"]
+  "characters": [
+    "res://data/characters/rook.json"
+  ],
+  "enemies": [
+    "res://data/enemies/harrow_warden_scout.json",
+    "res://data/enemies/harrow_warden_captain.json",
+    "res://data/enemies/tithe_inquisitor.json",
+    "res://data/enemies/boss_cassian_veyre.json"
+  ],
+  "areas": [
+    "res://data/areas/gallowmere_street_01.json",
+    "res://data/areas/gallowmere_arc1.json"
+  ],
+  "quests": [
+    "res://data/quests/step1_benchmark_slice.json",
+    "res://data/quests/arc1_q1_parish_parley.json",
+    "res://data/quests/arc1_q2_return_the_ember.json",
+    "res://data/quests/arc1_q3_grave_echo_father.json",
+    "res://data/quests/arc1_q4_cassian_duel.json",
+    "res://data/quests/arc1_q5_marsh_sanctuary.json"
+  ],
+  "dialogue": [
+    "res://data/dialogue/gallowmere_intro.json",
+    "res://data/dialogue/cold_open.json",
+    "res://data/dialogue/arc1_parish_lise.json",
+    "res://data/dialogue/arc1_warden_camp.json",
+    "res://data/dialogue/arc1_fathers_stand.json",
+    "res://data/dialogue/arc1_cassian_duel.json",
+    "res://data/dialogue/arc1_marsh_bram_sable.json"
+  ],
+  "skills": [
+    "res://data/skills/skill_tree.json"
+  ]
 }

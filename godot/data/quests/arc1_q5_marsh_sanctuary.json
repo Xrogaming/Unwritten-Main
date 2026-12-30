@@ -1,0 +1,30 @@
+{
+  "id": "arc1_q5_marsh_sanctuary",
+  "title": "Flight to the Marsh",
+  "arc": 1,
+  "order": 5,
+  "region": "gallowmere_arc1",
+  "estimated_minutes": 85,
+  "real_minutes": null,
+  "dialogue_id": "arc1_marsh_bram_sable",
+  "steps": [
+    {
+      "id": "reach_marsh_hut",
+      "objective": "Flee north into Gallowmere Fen and speak with Brother Bram & Sable.",
+      "trigger_type": "interact",
+      "target_id": "npc_bram_sable",
+      "dialogue_id": "arc1_marsh_bram_sable"
+    },
+    {
+      "id": "cool_overburn_shrine",
+      "objective": "Cool your Overburn at Bram's Gravefire Brazier to steady the Journal for Arc 2.",
+      "trigger_type": "shrine",
+      "target_id": "shrine_marsh_brazier"
+    }
+  ],
+  "rewards": {
+    "station_delta": 0,
+    "legend_delta": 15,
+    "skill_points": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "arc1_parish_lise",
+  "title": "Old Parish Row — Lise & the Parish Book",
+  "lines": [
+    {
+      "speaker": "Lise Halden",
+      "text": "Rook! Harrow's surveyors are driving iron stakes past the lychgate. Father told me to stay indoors, but the neighbour's baby won't stop staring—ever since the Naming priest left."
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "Stay off the cobbles, Lise. Let them shout at mud. I'll check the parish book at the shrine first, then move the Bailiff off our fence."
+    }
+  ],
+  "choices": [
+    {
+      "id": "keep_cover",
+      "label": "Tell Lise to bow low if Harrow passes (+Station, -Legend)",
+      "station_delta": 8,
+      "legend_delta": -5,
+      "reply": "Lise frowns, tightening her shawl. 'Father doesn't bow to iron, Rook.'"
+    },
+    {
+      "id": "stand_tall",
+      "label": "Promise Gallowmere won't give an inch of soil (+Legend, -Station)",
+      "station_delta": -4,
+      "legend_delta": 10,
+      "reply": "Lise smiles fiercely. 'Then bring Father's spade back hot.'"
+    }
+  ]
+}

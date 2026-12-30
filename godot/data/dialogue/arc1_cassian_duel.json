@@ -1,0 +1,19 @@
+{
+  "id": "arc1_cassian_duel",
+  "title": "Graveyard Duel — Lord Cassian Veyre",
+  "lines": [
+    {
+      "speaker": "Lord Cassian Veyre",
+      "text": "Black-gold fire... in an Unwritten hand? Impossible. Only Named blood carries Ember."
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "Your men killed my father over a hunting lodge. Let my sister go and step out of the mud, Cassian!"
+    },
+    {
+      "speaker": "Lord Cassian Veyre",
+      "text": "Your sister rides to Vaunt as surety while the Crown decides what you are. Draw that spade—show me whether stolen ash holds against Harrow iron!"
+    }
+  ],
+  "charred_warning_line": "Wait—who was buried beneath the autumn stone? [Journal Overburn >= 65%: Memory charred!]"
+}

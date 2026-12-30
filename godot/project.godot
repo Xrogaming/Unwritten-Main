@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Unwritten: The Gravedigger's Crown"
-config/description="Step 1 Visual Benchmark — Rook, Gallowmere Street & House Harrow Duel"
-run/main_scene="res://scenes/benchmark/gallowmere_street_benchmark.tscn"
+config/description="Arc 1: The Gravedigger — Gallowmere, Core Combat, Gravefire & Cassian Duel"
+run/main_scene="res://scenes/arc1/gallowmere_arc1.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
 

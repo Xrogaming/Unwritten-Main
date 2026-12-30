@@ -1,0 +1,59 @@
+{
+  "id": "boss_cassian_veyre",
+  "name": "Lord Cassian Veyre",
+  "house": "Harrow",
+  "magic_school": "iron",
+  "is_boss": true,
+  "phase2_hp_ratio": 0.55,
+  "phase2_cutin": "HEIR OF HARROW — IRON TEMPER",
+  "visual": {
+    "vrm_path": "res://assets/characters/cassian/cassian.vrm",
+    "weapon_path": "res://assets/weapons/cassian_estoc.glb",
+    "tint": "#263656"
+  },
+  "stats": {
+    "max_hp": 420,
+    "max_posture": 160,
+    "move_speed": 4.3,
+    "aggro_range": 18.0,
+    "attack_range": 2.7
+  },
+  "attacks": [
+    {
+      "id": "duelist_lunge",
+      "name": "Harrow Lunge",
+      "windup_sec": 0.44,
+      "active_sec": 0.16,
+      "recovery_sec": 0.42,
+      "damage": 24,
+      "posture_damage": 26,
+      "parryable": true
+    },
+    {
+      "id": "silver_riposte",
+      "name": "Noble Riposte",
+      "windup_sec": 0.36,
+      "active_sec": 0.16,
+      "recovery_sec": 0.5,
+      "damage": 26,
+      "posture_damage": 30,
+      "parryable": true
+    },
+    {
+      "id": "iron_tempest",
+      "name": "Iron Tempest",
+      "windup_sec": 0.78,
+      "active_sec": 0.24,
+      "recovery_sec": 0.75,
+      "damage": 38,
+      "posture_damage": 44,
+      "parryable": true
+    }
+  ],
+  "rewards": {
+    "station_delta": 5,
+    "legend_delta": 35,
+    "suspicion_on_gravefire": 30,
+    "skill_points": 2
+  }
+}

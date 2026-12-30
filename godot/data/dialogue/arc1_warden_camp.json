@@ -1,0 +1,14 @@
+{
+  "id": "arc1_warden_camp",
+  "title": "Tithe Shrine — Return the Ember",
+  "lines": [
+    {
+      "speaker": "Harrow Tithe-Warden",
+      "text": "Another Unwritten dirt-scratcher sniffing around the Tithe Bell? This parish's Ember goes straight to House Harrow's hunting lodge!"
+    },
+    {
+      "speaker": "Rook Halden",
+      "text": "Every winter the tithe takes more and the sheep still freeze. Ring that bell again and I'll bury it with you."
+    }
+  ]
+}

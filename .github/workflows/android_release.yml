@@ -22,7 +22,7 @@ jobs:
       GODOT_VERSION: "4.3-stable"
       GODOT_TEMPLATE_FOLDER: "4.3.stable"
       GODOT_PROJECT_DIR: "godot"
-      APK_NAME: "unwritten-step1.apk"
+      APK_NAME: "unwritten-arc1.apk"
 
     steps:
       - name: Checkout Repository with Git LFS
@@ -157,7 +157,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('build-{0}', github.run_number) }}
-          name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('Unwritten Step 1 (Build {0})', github.run_number) }}
+          name: ${{ github.event.inputs.release_tag || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || format('Unwritten Arc 1 (Build {0})', github.run_number) }}
           files: build/android/${{ env.APK_NAME }}
           fail_on_unmatched_files: true
           generate_release_notes: true
